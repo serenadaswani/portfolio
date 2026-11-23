@@ -267,6 +267,68 @@ def first_concept():
             'aria-label="Prototype of my first concept: a seller types a title, starts autofill from a sidebar card, compares regenerated versions and toggles publishing platforms."></video>'
             '</div>' + _cap(_num(), 'Prototype of my first concept: autofill in a sidebar card, version compare and per-platform toggles.') + '</figure>')
 
+# ---------- TL;DR view: the story in five quick blocks, as on Procense (text left, visual right; each links to its Detailed section) ----------
+_tl_block = CP._tl_block
+
+def tldr_story():
+    survey = stats([('25%', 'Called cross-platform listing a nightmare'), ('27.9%', 'Hired virtual assistants to keep up'),
+                    ('25.2%', 'Outsourced listing to third parties')], ' pm-stats--sm om-tls__stats')
+    pins = ''.join(f'<span class="pr-mk om-pin" style="left:{x}%;top:{y}%" aria-hidden="true">{i + 1}</span>' for i, (k, q, d, x, y) in enumerate(FOCUS))
+    gaps = ('<div class="om-gap"><div class="om-gap__grid"><div class="om-gap__img">'
+            '<img class="om-shot" src="assets/screens/00-v3-listing-page.jpg" width="1600" height="1139" loading="lazy" '
+            'alt="The v3 listing page, marked in three places: the small Autofill link, AI text that looks typed, and the AI Generator button.">'
+            + pins + '</div><ol class="om-gap__notes">'
+            + ''.join(f'<li><span class="pr-mk" aria-hidden="true">{i + 1}</span><div><p class="om-gap__k">{k}</p><h4>{q}</h4></div></li>' for i, (k, q, d, x, y) in enumerate(FOCUS))
+            + '</ol></div></div>')
+    prio = ('<ol class="om-tlp">' + ''.join(f'<li><h4>{gt}</h4><p>{gd}</p></li>' for ft, src, fd, gt, gd in FINDINGS) + '</ol>')
+    # one coral marker per screen, on the part its note describes (positions as in the Detailed view's figures)
+    shots = [('empty', 'Placement', 'Autofill sits beside the two fields it needs, and lights up once they’re filled in.', 79.4, 20.5),
+             ('filled', 'Clarity', 'Purple highlights mark everything AI wrote, so sellers know what to check.', 66.0, 36.6),
+             ('menu', 'Control', 'Regenerate, change tone or clear fields, all from one menu.', 85.6, 25.5)]
+    screens = ('<ol class="pr-tlsc om-tlsc">' + ''.join(
+        f'<li><div class="pr-tlsc__img om-gap__img"><img class="om-shot" src="assets/screens/{SHOTS[k][0]}{V}" width="2000" height="1480" loading="lazy" alt="{SHOTS[k][1]}">'
+        f'<span class="pr-mk om-pin" style="left:{x}%;top:{y}%" aria-hidden="true">{i + 1}</span></div>'
+        f'<div class="pm-panel om-tlsc__note"><span class="pr-mk" aria-hidden="true">{i + 1}</span><div><p class="om-gap__k">{t}</p><p>{d}</p></div></div></li>'
+        for i, (k, t, d, x, y) in enumerate(shots)) + '</ol>')
+    compare = before_after(f'assets/screens/00-v3-listing-page-match.jpg{V}',
+                           'The v3 listing page: a small Autofill link, AI tools scattered across the page, and AI text that looks typed.',
+                           f'assets/screens/{SHOTS["filled"][0]}{V}', SHOTS['filled'][1],
+                           'v3: AI in three places, nothing marked.', 'Launch: one entry point, marked AI content, one menu.', w=2000, h=1480)
+    return ('<div class="pr-tls om-tls">'
+            + _tl_block('problem', 'The problem', 'Sellers listed every product by hand.',
+                        'Selling on more marketplaces means re-listing the same product for each one. In our survey of 456 sellers, many paid for help just to keep up.',
+                        survey, '#problem', 'See the survey')
+            + _tl_block('gaps', 'My role', 'Three gaps survived three versions.',
+                        'The team had built three versions of the listing flow. Each time, sellers missed autofill, couldn’t tell what it wrote and wanted more say. I took on all three.',
+                        gaps, '#role', 'See the earlier versions')
+            + _tl_block('research', 'Research', 'Five findings set five priorities.',
+                        'Desk research and a SWOT of Shopify’s and Trustana’s AI tools showed what sellers expect from AI.',
+                        prio, '#discover', 'See the research')
+            + _tl_block('solution', 'The solution', 'Easy to find, clear to read, simple to steer.',
+                        'One answer for each gap, built around the title and category, the only two fields AI needs.',
+                        screens, '#solution', 'See every screen')
+            + _tl_block('impact', 'Impact', 'Listing time fell 60%.',
+                        'Autofill shipped in the September 2024 soft launch. 78% of testers were satisfied with it, and listings got 20% more accurate.',
+                        compare, '#impact', 'Read the reflection')
+            + '<p class="pr-tls__cta"><a class="pm-btn pm-btn--secondary" href="#overview">Read the full case study</a></p>'
+            '</div>')
+
+TLS_CSS = """
+/* TL;DR story (Procense's blocks, PT_CSS) with OmniSynkAI's visuals */
+.om-tls__stats { margin: 0; }
+.om-tls .om-gap { padding: 0; }
+.om-tlp { list-style: none; margin: 0; padding: 0; display: grid; }
+.om-tlp li { display: grid; gap: var(--space-1); padding: var(--space-3) 0; border-top: 1px solid var(--color-border-subtle); }
+.om-tlp li:first-child { border-top: 0; padding-top: 0; } .om-tlp li:last-child { padding-bottom: 0; }
+.om-tlp h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.om-tlp p { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
+.om-tlsc .om-shot { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); box-shadow: var(--shadow-xs); }
+.om-tlsc__note { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+.om-tlsc__note > div { display: grid; gap: var(--space-1); }
+.om-tlsc__note p { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
+.om-tlsc__note .om-gap__k { color: var(--color-text-primary); font-weight: var(--weight-medium); font-family: inherit; font-size: var(--type-body-md); line-height: var(--line-body-md); }
+"""
+
 # ---------- content ----------
 SECTIONS = [('overview', 'Overview'), ('problem', 'The problem'), ('role', 'My role'), ('discover', 'Research'), ('concept', 'Concept'),
             ('solution', 'The solution'), ('impact', 'Impact &amp; reflection')]
@@ -561,8 +623,8 @@ CSS = r"""
 """
 
 OMNI = dict(page_title='OmniSynkAI Case Study', out='omnisynkai/index.html', sections=SECTIONS, body=BODY, header=HEADER, tldr=TLDR,
-            css=FLOW_CSS + MK_CSS + LB_CSS + BA_CSS + CSS + OH.CSS, js=FLOW_JS + ANN_JS + LB_JS + BA_JS + VIDEO_JS + TL_JS + OH.JS,
-            hero=OH.html(I=I))
+            css=FLOW_CSS + MK_CSS + LB_CSS + BA_CSS + CSS + CP.PT_CSS + TLS_CSS + OH.CSS, js=FLOW_JS + ANN_JS + LB_JS + BA_JS + VIDEO_JS + TL_JS + OH.JS,
+            hero=OH.html(I=I), tldr_after=tldr_story())
 
 if __name__ == '__main__':
     print(len(C.render(OMNI)))
