@@ -1321,7 +1321,7 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
    dots and arrow keys below are the accessible controls.) */
 @media (pointer: fine) { .cx-track { cursor: grab; } .cx-track.is-dragging { cursor: grabbing; } .cx-track.is-dragging * { user-select: none; } }
 .cx-copy > * { transform: translateX(var(--shift, 0px)); }
-.cx-img { position: absolute; left: 0; top: 0; width: var(--cx-img); transform-origin: 50% 50%; will-change: transform; } /* taps and swipes pass through to the track */
+.cx-img { position: absolute; left: 0; top: 0; width: var(--cx-img); transform-origin: 50% 50%; will-change: transform; visibility: hidden; } /* shown by the script once placed, so unplaced screenshots never stack in the corner */ /* taps and swipes pass through to the track */
 .cx-img__float { position: relative; display: block; }
 /* Side screenshots are solid (nothing shows through them, so no card edge or border runs across them) and dimmed with
    a tint of the active card's colour instead of transparency. --dim is set per screenshot by the script. */
@@ -1749,6 +1749,7 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
     setTimeout(function () { dragged = false; }, 0);
   }
   track.addEventListener('pointerup', endDrag); track.addEventListener('pointercancel', endDrag);
+  track.addEventListener('lostpointercapture', endDrag);  // never leave a drag (and its click-blocking) stuck on
   // Mouse shortcut: clicking a side screenshot brings that project to the centre (keyboard users have the buttons and keys)
   hero.addEventListener('click', function (e) {
     if (dragged || !sideRects || e.target.closest('a, button')) return;
