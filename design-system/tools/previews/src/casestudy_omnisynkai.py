@@ -6,6 +6,7 @@ Sources: Serena's presentation (OSAI_Case Study Presentation.pdf) and Framer cas
 for team context and results, cited as team results by role only, no names or links (Serena, 2026-11-19). Media: stills from the approved prototype video (PM's permission, team credited).
 Run: python3 design-system/tools/previews/src/casestudy_omnisynkai.py  ->  omnisynkai/index.html
 """
+import re
 import casestudy as C
 from casestudy import I, S, section, lede, panel, stats
 from lib import _l
@@ -268,7 +269,10 @@ def first_concept():
             '</div>' + _cap(_num(), 'Prototype of my first concept: autofill in a sidebar card, version compare and per-platform toggles.') + '</figure>')
 
 # ---------- TL;DR view: the story in five quick blocks, as on Procense (text left, visual right; each links to its Detailed section) ----------
-_tl_block = CP._tl_block
+def _tl_block(key, label, title, text, visual, href, link, after=''):
+    """Procense's TL;DR block; with no link, the 'See…' line is left out."""
+    html = CP._tl_block(key, label, title, text, visual, href or '#', link or '-', after=after)
+    return html if link else re.sub(r'<a class="pm-link pr-tl__more"[^>]*>.*?</a>', '', html, count=1)
 
 def tldr_story():
     survey = stats([('25%', 'Called cross-platform listing a nightmare'), ('27.9%', 'Hired virtual assistants to keep up'),
@@ -285,19 +289,22 @@ def tldr_story():
     shots = [('empty', 'Placement', 'Autofill sits beside the two fields it needs, and lights up once they’re filled in.', 79.4, 20.5),
              ('filled', 'Clarity', 'Purple highlights mark everything AI wrote, so sellers know what to check.', 66.0, 36.6),
              ('menu', 'Control', 'Regenerate, change tone or clear fields, all from one menu.', 85.6, 25.5)]
-    screens = ('<ol class="pr-tlsc om-tlsc">' + ''.join(
-        f'<li><div class="pr-tlsc__img om-gap__img"><img class="om-shot" src="assets/screens/{SHOTS[k][0]}{V}" width="2000" height="1480" loading="lazy" alt="{SHOTS[k][1]}">'
-        f'<span class="pr-mk om-pin" style="left:{x}%;top:{y}%" aria-hidden="true">{i + 1}</span></div>'
-        f'<div class="pm-panel om-tlsc__note"><span class="pr-mk" aria-hidden="true">{i + 1}</span><div><p class="om-gap__k">{t}</p><p>{d}</p></div></div></li>'
-        for i, (k, t, d, x, y) in enumerate(shots)) + '</ol>')
+    rows = ''.join(
+        f'<li><div class="pr-tlsc__img om-pinwrap"><img class="om-shot" src="assets/screens/{SHOTS[k][0]}{V}" width="2000" height="1480" loading="lazy" alt="{SHOTS[k][1]}">'
+        f'<button type="button" class="pr-mk pr-mk--btn" data-ann="{i}" style="left:{x}%;top:{y}%" aria-label="Annotation {i + 1}: {t}" aria-describedby="tl-ann-{i}">{i + 1}</button></div>'
+        f'<div class="pm-card pm-card--outlined pr-card pr-note-card" data-ann-card="{i}"><span class="pr-mk pr-mk--key" aria-hidden="true">{i + 1}</span>'
+        f'<div><h4 class="pm-card__title"><button type="button" class="pr-note-card__btn" data-ann-jump="{i}" aria-describedby="tl-ann-{i}">{t}</button></h4>'
+        f'<p class="pm-card__summary" id="tl-ann-{i}">{d}</p></div></div></li>'
+        for i, (k, t, d, x, y) in enumerate(shots))
+    screens = f'<div class="pr-sfig om-tlsfig" data-ann-fig><ol class="pr-tlsc om-tlsc">{rows}</ol></div>'
     compare = before_after(f'assets/screens/00-v3-listing-page-match.jpg{V}',
                            'The v3 listing page: a small Autofill link, AI tools scattered across the page, and AI text that looks typed.',
                            f'assets/screens/{SHOTS["filled"][0]}{V}', SHOTS['filled'][1],
                            'v3: AI in three places, nothing marked.', 'Launch: one entry point, marked AI content, one menu.', w=2000, h=1480)
     return ('<div class="pr-tls om-tls">'
             + _tl_block('problem', 'The problem', 'Sellers listed every product by hand.',
-                        'Selling on more marketplaces means re-listing the same product for each one. In our survey of 456 sellers, many paid for help just to keep up.',
-                        survey, '#problem', 'See the survey')
+                        'Selling on more marketplaces means re-listing the same product for each one. In a survey of 456 sellers, many paid for help just to keep up.',
+                        survey, None, None)
             + _tl_block('gaps', 'My role', 'Three gaps survived three versions.',
                         'The team had built three versions of the listing flow. Each time, sellers missed autofill, couldn’t tell what it wrote and wanted more say. I took on all three.',
                         gaps, '#role', 'See the earlier versions')
@@ -315,18 +322,15 @@ def tldr_story():
 
 TLS_CSS = """
 /* TL;DR story (Procense's blocks, PT_CSS) with OmniSynkAI's visuals */
-.om-tls__stats { margin: 0; }
+.om-tls__stats { margin: 0; padding-top: 0; border-top: 0; align-items: start; }
+.om-tls__stats .pm-stats__item { justify-content: flex-end; }  /* column-reverse: label under value, both from the top */
 .om-tls .om-gap { padding: 0; }
 .om-tlp { list-style: none; margin: 0; padding: 0; display: grid; }
 .om-tlp li { display: grid; gap: var(--space-1); padding: var(--space-3) 0; border-top: 1px solid var(--color-border-subtle); }
 .om-tlp li:first-child { border-top: 0; padding-top: 0; } .om-tlp li:last-child { padding-bottom: 0; }
 .om-tlp h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
 .om-tlp p { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
-.om-tlsc .om-shot { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); box-shadow: var(--shadow-xs); }
-.om-tlsc__note { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
-.om-tlsc__note > div { display: grid; gap: var(--space-1); }
-.om-tlsc__note p { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
-.om-tlsc__note .om-gap__k { color: var(--color-text-primary); font-weight: var(--weight-medium); font-family: inherit; font-size: var(--type-body-md); line-height: var(--line-body-md); }
+.om-tlsfig { margin: 0; }
 """
 
 # ---------- content ----------
