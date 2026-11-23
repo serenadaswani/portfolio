@@ -286,8 +286,8 @@ def tldr_story():
             + '</ol></div></div>')
     prio = ('<ol class="om-tlp">' + ''.join(f'<li><h4>{gt}</h4><p>{gd}</p></li>' for ft, src, fd, gt, gd in FINDINGS) + '</ol>')
     # one coral marker per screen, on the part its note describes (positions as in the Detailed view's figures)
-    shots = [('empty', 'Placement', 'Autofill sits beside the two fields it needs, and lights up once they’re filled in.', 79.4, 20.5),
-             ('filled', 'Clarity', 'Purple highlights mark everything AI wrote, so sellers know what to check.', 66.0, 36.6),
+    shots = [('empty', 'Placement', 'Autofill sits beside the two fields it needs, and lights up once they’re filled in.', 81.8, 14.6),  # just above the icon (on the bar's edge), not on it
+             ('filled', 'Clarity', 'Purple highlights mark everything AI wrote, so sellers know what to check.', 58.6, 94.2),  # beside the highlighted tags
              ('menu', 'Control', 'Regenerate, change tone or clear fields, all from one menu.', 85.6, 25.5)]
     rows = ''.join(
         f'<li><div class="pr-tlsc__img om-pinwrap"><img class="om-shot" src="assets/screens/{SHOTS[k][0]}{V}" width="2000" height="1480" loading="lazy" alt="{SHOTS[k][1]}">'
@@ -389,7 +389,7 @@ BODY = ''.join([
         + before_v4()
         + sub('placement', 'Placement', 'I moved autofill to where every listing starts.',
               'Sellers start with a title and a category, exactly what autofill needs, so I put autofill right beside them.',
-              shot('empty', 'Autofill sits in the title bar, beside the two fields it needs.', [(79.4, 20.5), (23.0, 18.6), (98.2, 14.6)],
+              shot('empty', 'Autofill sits in the title bar, beside the two fields it needs.', [(81.8, 14.6), (23.0, 18.6), (98.2, 14.6)],
                    [('Unlocks when ready', 'Lights up once both fields are filled in.'),
                     ('Explains itself', 'One line says what autofill does.'),
                     ('Always in reach', 'The bar stays fixed as sellers scroll.')])
