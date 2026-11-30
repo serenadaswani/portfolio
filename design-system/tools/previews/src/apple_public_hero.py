@@ -48,16 +48,16 @@ CSS = r"""
 .aq-base::before { content: ""; position: absolute; left: 50%; top: 0; width: calc(9 * var(--u)); height: calc(.5 * var(--u)); transform: translateX(-50%); border-radius: 0 0 calc(.6 * var(--u)) calc(.6 * var(--u)); background: #A9AEB7; }
 /* Screen content, sized from the screen's width (cqw) */
 .aq-in { position: absolute; inset: 0; }
-/* Final frame: the mark (14cqw wide) and the label as one group centred on the screen (64.64cqw tall) */
-.aq-mark { position: absolute; left: 50%; top: 32.32cqw; width: 14cqw; transform: translate(-50%, -50%) translateY(-3.6cqw); color: #F5F5F7; }
-.aq-nda { position: absolute; left: 50%; top: 43.4cqw; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 1cqw; font-family: var(--font-sans, system-ui, sans-serif); font-size: 2.4cqw; line-height: 1; font-weight: 500; color: rgb(245 245 247 / 80%); white-space: nowrap; }
+/* Final frame: the mark (10cqw wide) and the label as one group centred on the screen (64.64cqw tall) */
+.aq-mark { position: absolute; left: 50%; top: 32.32cqw; width: 10cqw; transform: translate(-50%, -50%) translateY(-2.7cqw); color: #F5F5F7; }
+.aq-nda { position: absolute; left: 50%; top: 39.9cqw; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 1cqw; font-family: var(--font-sans, system-ui, sans-serif); font-size: 2.4cqw; line-height: 1; font-weight: 500; color: rgb(245 245 247 / 80%); white-space: nowrap; }
 .aq-nda svg { width: 2.4cqw; height: 2.4cqw; }
 /* Pause / Play, outside the image role */
 .aq-toggle { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 2; }
 .aq-toggle[hidden], .aq-ic[hidden] { display: none; }
 .aq-ic { display: contents; }
 /* Wide hero: the same larger laptop as the other case-study heroes, running off the bottom edge (base dropped) */
-.aq:not(.aq--card) .aq-lap { --u: 1.27cqw; top: 1.2cqw; transform: none; }
+.aq:not(.aq--card) .aq-lap { --u: 1.18cqw; top: 2.4cqw; transform: none; }
 .aq:not(.aq--card) .aq-base { display: none; }
 @container (max-width: 700px) { .aq:not(.aq--card) .aq-lap { --u: 1.4cqw; top: 50%; transform: translateY(-50%); } .aq:not(.aq--card) .aq-base { display: block; } }
 
@@ -68,7 +68,7 @@ CSS = r"""
 .aq--anim .aq-mark { animation-name: aq-mark; }
 .aq--anim .aq-nda { animation-name: aq-nda; }
 """ + f"""
-@keyframes aq-mark {{ 0%, {pc(.3)} {{ opacity: 0; transform: translate(-50%, -50%) scale(.94); }} {pc(1.6)}, {pc(2.4)} {{ opacity: 1; transform: translate(-50%, -50%) scale(1); }} {pc(3.4)}, 100% {{ opacity: 1; transform: translate(-50%, -50%) translateY(-3.6cqw); }} }}
+@keyframes aq-mark {{ 0%, {pc(.3)} {{ opacity: 0; transform: translate(-50%, -50%) scale(.94); }} {pc(1.6)}, {pc(2.4)} {{ opacity: 1; transform: translate(-50%, -50%) scale(1); }} {pc(3.4)}, 100% {{ opacity: 1; transform: translate(-50%, -50%) translateY(-2.7cqw); }} }}
 @keyframes aq-nda {{ 0%, {pc(2.7)} {{ opacity: 0; transform: translate(-50%, -20%); }} {pc(3.6)}, 100% {{ opacity: 1; transform: translate(-50%, -50%); }} }}
 @keyframes aq-out {{ 0%, {pc(6.4)} {{ opacity: 1; }} 100% {{ opacity: 0; }} }}
 """

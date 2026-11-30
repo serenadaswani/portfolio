@@ -137,9 +137,9 @@ CSS = r"""
 .od-screen { position: absolute; left: calc(.9 * var(--u)); top: calc(1.1 * var(--u)); width: calc(50.2 * var(--u)); aspect-ratio: 1000 / 646.41; overflow: hidden; border-radius: calc(.2 * var(--u)); background: #FFFFFF; }
 .od-base { position: absolute; left: 0; top: calc(34.65 * var(--u)); width: 100%; height: calc(1.2 * var(--u)); border-radius: calc(.15 * var(--u)) calc(.15 * var(--u)) calc(1.6 * var(--u)) calc(1.6 * var(--u)) / calc(.15 * var(--u)) calc(.15 * var(--u)) calc(1 * var(--u)) calc(1 * var(--u));
   background: linear-gradient(var(--mist, #E2E7EE), var(--silver, #C5CDD8) 65%, var(--steel, #A4B0C0)); box-shadow: 0 calc(1.2 * var(--u)) calc(2.6 * var(--u)) rgb(0 0 0 / 28%); }
-/* Case-study hero: the larger laptop running off the bottom edge with its base dropped, as on the QA platform page (1.27cqw a
-   unit, 1.2cqw from the top; centred, since there is no rail). Narrow stages keep the whole laptop; the card keeps its own. */
-.oh:not(.oh--card) .od { --u: 1.27cqw; top: 1.2cqw; transform: translateX(-50%); }
+/* Case-study hero: the larger laptop running off the bottom edge with its base dropped, as on the QA platform page (1.18cqw a
+   unit, 2.4cqw from the top, Serena 2026-11-30: a touch smaller so it clears the Pause control; centred, since there is no rail). Narrow stages keep the whole laptop; the card keeps its own. */
+.oh:not(.oh--card) .od { --u: 1.18cqw; top: 2.4cqw; transform: translateX(-50%); }
 .oh:not(.oh--card) .od-base { display: none; }
 @container (max-width: 700px) { .oh:not(.oh--card) .od { --u: 1.4cqw; top: 50%; transform: translate(-50%, -50%); } .oh:not(.oh--card) .od-base { display: block; } }
 .od-base::before { content: ""; position: absolute; left: 50%; top: 0; width: calc(9 * var(--u)); height: calc(.5 * var(--u)); transform: translateX(-50%); border-radius: 0 0 calc(.6 * var(--u)) calc(.6 * var(--u)); background: #A9AEB7; }
