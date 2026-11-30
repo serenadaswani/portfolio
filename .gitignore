@@ -2,3 +2,12 @@ design-system/tools/previews/.local/
 __pycache__/
 .DS_Store
 omnisynkai/*.mp4
+
+# Apple case study, under NDA: plain content stays on this Mac only (encrypted copies live in apple/locked/)
+.private/
+qa-platform/
+apple/assets/
+apple/full.html
+design-system/tools/previews/src/casestudy_apple.py
+design-system/tools/previews/src/apple_hero.py
+design-system/tools/previews/src/casestudy_qa.py

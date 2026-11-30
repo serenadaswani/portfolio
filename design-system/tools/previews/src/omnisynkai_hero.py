@@ -1,4 +1,4 @@
-"""OmniSynkAI hero: one-click AI autofill on the full listing screen, on a laptop (14s).
+"""OmniSynkAI hero: one-click AI autofill on the full listing screen, on a laptop (16s).
 
 Serena's final prototype screens (2880px Figma exports) sit in a laptop frame; a camera inside the screen does the zooms,
 so each step is seen up close and in the context of the whole page:
@@ -125,17 +125,28 @@ CSS = r"""
 /* ===== OmniSynkAI hero (omnisynkai_hero.py): the full listing screen on a laptop, with a camera inside the screen ===== */
 .oh-wrap { position: relative; }
 .oh { --u: .946cqw; container-type: inline-size; overflow: hidden; background: radial-gradient(90% 120% at 50% 110%, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 0%) 60%), linear-gradient(160deg, #4745B0 0%, #5B43E8 40%, #755CFB 75%, #9B94E0 100%); }
-/* Laptop, front view (project art, like Procense's tablet): a 52-unit lid with a thin black bezel (no outline ring), the screen at the export's ratio, and a wider aluminium base with the thumb notch. 58 x 40.76 units. */
-.od { position: absolute; left: 50%; top: 50%; width: calc(58 * var(--u)); height: calc(40.76 * var(--u)); transform: translate(-50%, -50%); }
-.od-lid { position: absolute; left: calc(3 * var(--u)); top: 0; width: calc(52 * var(--u)); height: calc(39.56 * var(--u)); border-radius: calc(1.8 * var(--u)) calc(1.8 * var(--u)) calc(.3 * var(--u)) calc(.3 * var(--u)); background: #0B0D12;
-  box-shadow: 0 calc(2.4 * var(--u)) calc(6 * var(--u)) rgb(0 0 0 / 32%); }
+/* Laptop, front view: the same device as the QA platform's (apple_hero.py, Serena 2026-11-30): 58 x 35.85 units, a 52-unit
+   lid with a thin black bezel and a silver aluminium rim, a 16:10 screen, and a silver base with the thumb notch (the
+   design system's --mist, --silver, --steel). The listing page (1000 x 740.28) keeps its full height inside the camera;
+   the screen is a 16:10 window onto it, and the camera stops are re-aimed so each one centres the same point; whole-page
+   views show y 94-740 (from the listing bar down, so Brand and Tags stay in view) and the Brand and Tags stop centres y 515. */
+.od { position: absolute; left: 50%; top: 50%; width: calc(58 * var(--u)); height: calc(35.85 * var(--u)); transform: translate(-50%, -50%); }
+.od-lid { position: absolute; left: calc(3 * var(--u)); top: 0; width: calc(52 * var(--u)); height: calc(34.65 * var(--u)); border-radius: calc(1.8 * var(--u)) calc(1.8 * var(--u)) calc(.3 * var(--u)) calc(.3 * var(--u)); background: #0B0D12;
+  box-shadow: 0 0 0 calc(.28 * var(--u)) var(--silver, #C5CDD8), 0 0 0 calc(.36 * var(--u)) var(--steel, #A4B0C0), 0 calc(2.4 * var(--u)) calc(6 * var(--u)) rgb(0 0 0 / 32%); }
 .od-cam-dot { position: absolute; left: 50%; top: calc(.42 * var(--u)); width: calc(.34 * var(--u)); aspect-ratio: 1; border-radius: 50%; transform: translateX(-50%); background: #23272F; }
-.od-screen { position: absolute; left: calc(.9 * var(--u)); top: calc(1.1 * var(--u)); width: calc(50.2 * var(--u)); aspect-ratio: 1000 / 740.28; overflow: hidden; border-radius: calc(.2 * var(--u)); background: #FFFFFF; }
-.od-base { position: absolute; left: 0; top: calc(39.56 * var(--u)); width: 100%; height: calc(1.2 * var(--u)); border-radius: calc(.15 * var(--u)) calc(.15 * var(--u)) calc(1.6 * var(--u)) calc(1.6 * var(--u)) / calc(.15 * var(--u)) calc(.15 * var(--u)) calc(1 * var(--u)) calc(1 * var(--u));
-  background: linear-gradient(#E4E6EB, #BEC2CA 65%, #9298A3); box-shadow: 0 calc(1.2 * var(--u)) calc(2.6 * var(--u)) rgb(0 0 0 / 28%); }
+.od-screen { position: absolute; left: calc(.9 * var(--u)); top: calc(1.1 * var(--u)); width: calc(50.2 * var(--u)); aspect-ratio: 1000 / 646.41; overflow: hidden; border-radius: calc(.2 * var(--u)); background: #FFFFFF; }
+.od-base { position: absolute; left: 0; top: calc(34.65 * var(--u)); width: 100%; height: calc(1.2 * var(--u)); border-radius: calc(.15 * var(--u)) calc(.15 * var(--u)) calc(1.6 * var(--u)) calc(1.6 * var(--u)) / calc(.15 * var(--u)) calc(.15 * var(--u)) calc(1 * var(--u)) calc(1 * var(--u));
+  background: linear-gradient(var(--mist, #E2E7EE), var(--silver, #C5CDD8) 65%, var(--steel, #A4B0C0)); box-shadow: 0 calc(1.2 * var(--u)) calc(2.6 * var(--u)) rgb(0 0 0 / 28%); }
+/* Case-study hero: the larger laptop running off the bottom edge with its base dropped, as on the QA platform page (1.27cqw a
+   unit, 1.2cqw from the top; centred, since there is no rail). Narrow stages keep the whole laptop; the card keeps its own. */
+.oh:not(.oh--card) .od { --u: 1.27cqw; top: 1.2cqw; transform: translateX(-50%); }
+.oh:not(.oh--card) .od-base { display: none; }
+@container (max-width: 700px) { .oh:not(.oh--card) .od { --u: 1.4cqw; top: 50%; transform: translate(-50%, -50%); } .oh:not(.oh--card) .od-base { display: block; } }
 .od-base::before { content: ""; position: absolute; left: 50%; top: 0; width: calc(9 * var(--u)); height: calc(.5 * var(--u)); transform: translateX(-50%); border-radius: 0 0 calc(.6 * var(--u)) calc(.6 * var(--u)); background: #A9AEB7; }
-.oh-cam, .oh-ov, .oh-s2, .oh-skd, .oh-skm, .oh-skf { position: absolute; inset: 0; }
-.oh-cam { transform-origin: 50% 50%; will-change: transform; }
+.oh-ov, .oh-s2, .oh-skd, .oh-skm, .oh-skf { position: absolute; inset: 0; }
+.oh-cam { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1000 / 740.28; }
+.oh--anim .oh-cam { animation-timing-function: cubic-bezier(.45, 0, .25, 1) !important; }  /* the QA platform hero's camera ease */
+.oh-cam { transform-origin: 50% 43.660%; will-change: transform; }  /* the screen's centre */
 .oh-c, .oh-sk, .oh-skw, .oh-hl { position: absolute; }
 .oh-c { background-repeat: no-repeat; }
 .oh-s2, .oh-skd, .oh-skm, .oh-skf { opacity: 0; }
@@ -149,16 +160,16 @@ CSS = r"""
 .oh-st { transform-box: view-box; transform-origin: 0 0; }
 .oh-st--b { transform: translate(6.9px, 12.2px) scale(5.4, 5.9); }
 .oh-st--s { transform: translate(15.05px, 4.9px) scale(3.1, 3.5); }
-.oh-cursor { position: absolute; left: 55.97%; top: 45.16%; width: 4.5%; aspect-ratio: 1; opacity: 0; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); pointer-events: none; transform-origin: 17% 10%; }
+.oh-cursor { position: absolute; left: 55.97%; top: 44.46%; width: 4.5%; aspect-ratio: 1; opacity: 0; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); pointer-events: none; transform-origin: 17% 10%; }
 
 /* Pause / Play, outside the image role */
 .oh-toggle { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 2; }
 .oh-toggle[hidden], .oh-ic[hidden] { display: none; }
 .oh-ic { display: contents; }
 
-/* ---- The timeline (14s). The rules above are the final frame (screen 03, with the highlight); with motion every
+/* ---- The timeline (16s; 14s until 2026-11-30, stretched so the camera moves are as gradual as the QA platform hero's). The rules above are the final frame (screen 03, with the highlight); with motion every
    layer runs from its 0% frame, held paused until ready and in view. One ease-in-out throughout. ---- */
-.oh--anim * { animation-duration: 14s; animation-iteration-count: infinite; animation-fill-mode: both; animation-timing-function: cubic-bezier(.65, 0, .35, 1); animation-play-state: paused; }
+.oh--anim * { animation-duration: 16s; animation-iteration-count: infinite; animation-fill-mode: both; animation-timing-function: cubic-bezier(.65, 0, .35, 1); animation-play-state: paused; }
 .oh--anim.is-play:not(.is-paused) * { animation-play-state: running; }
 .oh--anim .oh-cam { animation-name: oh-cam; }
 .oh--anim .oh-ov { animation-name: oh-ov; }
@@ -183,14 +194,12 @@ CSS = r"""
    (418, 453) x1.45 -> down to Brand and Tags (418, 488.5) x1.47 -> up to the Listing Autofilled bar (372, 218) x1.7 ->
    the whole page. Media, Brand/Tags and the bar views keep the same left edge (x 73-80, just left of the sections at 89), so no section's left side is cut off; the
    Description and Media views start just below the title bar (y 198), so the bar first appears once it has changed. */
-@keyframes oh-cam { 0%, 4% { transform: scale(1) translate(0, 0); } 9.5%, 21% { transform: scale(1.9) translate(-.7%, 22.98%); } 26.5%, 30.5% { transform: scale(2.4) translate(-29%, 27.71%); }
-  36%, 49% { transform: scale(1) translate(0, 0); } 54%, 61.5% { transform: scale(1.8) translate(14%, -4.57%); } 65.5%, 69% { transform: scale(1.45) translate(8.2%, -11.19%); }
-  72.5%, 75.5% { transform: scale(1.47) translate(8.2%, -15.99%); } 80%, 84% { transform: scale(1.7) translate(12.79%, 20.55%); } 89.5%, 100% { transform: scale(1) translate(0, 0); } }
+@keyframes oh-cam { 0.00%, 1.88% { transform: scale(1) translate(0.00%, -12.70%); } 9.38%, 18.44% { transform: scale(1.9) translate(-0.70%, 16.64%); } 26.25%, 30.00% { transform: scale(2.4) translate(-29.00%, 21.37%); } 37.50%, 46.88% { transform: scale(1) translate(0.00%, -12.70%); } 54.37%, 60.00% { transform: scale(1.8) translate(14.00%, -10.91%); } 66.25%, 66.56% { transform: scale(1.45) translate(8.20%, -17.53%); } 72.50%, 74.38% { transform: scale(1.47) translate(8.20%, -25.91%); } 80.62%, 83.75% { transform: scale(1.7) translate(12.79%, 14.21%); } 92.50%, 100.00% { transform: scale(1) translate(0.00%, -12.70%); } }
 /* 1. Title, then Product category, type in (one character at a time, the same way) while zoomed in; the cursor glides to the AI autofill icon and clicks it */
 @keyframes oh-type { 0%, 9.5% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(15, end); } 15%, 100% { clip-path: inset(0 0 0 0); } }
 @keyframes oh-cat { 0%, 15.5% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(8, end); } 18.5%, 100% { clip-path: inset(0 0 0 0); } }
-@keyframes oh-cursor { 0%, 22% { opacity: 0; left: 72%; top: 84%; transform: none; } 24% { opacity: 1; } 28.5% { opacity: 1; left: 55.97%; top: 45.16%; transform: none; }
-  29.2% { transform: scale(.85); } 30% { opacity: 1; transform: none; } 32%, 100% { opacity: 0; left: 55.97%; top: 45.16%; transform: none; } }
+@keyframes oh-cursor { 0%, 22% { opacity: 0; left: 72%; top: 88.94%; transform: none; } 24% { opacity: 1; } 28.5% { opacity: 1; left: 55.97%; top: 44.46%; transform: none; }
+  29.2% { transform: scale(.85); } 30% { opacity: 1; transform: none; } 32%, 100% { opacity: 0; left: 55.97%; top: 44.46%; transform: none; } }
 /* 2. The loading screen (scrim + dialog) once the camera is back out; the icon's sparkles merge and split */
 @keyframes oh-s2 { 0%, 34.5% { opacity: 0; } 37.5%, 49% { opacity: 1; } 52%, 100% { opacity: 0; } }
 @keyframes oh-stb { 0%, 39.5% { transform: translate(6.9px, 12.2px) scale(5.4, 5.9); } 42% { transform: translate(10px, 10.4px) scale(6.3, 6.7); } 43.5% { transform: translate(10px, 10.4px) scale(6.7, 7.1); } 45% { transform: translate(10px, 10.4px) scale(6.3, 6.7); } 47.5%, 100% { transform: translate(6.9px, 12.2px) scale(5.4, 5.9); } }
