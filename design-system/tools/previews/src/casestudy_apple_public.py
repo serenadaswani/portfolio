@@ -58,9 +58,9 @@ VEIL = f'''  <section class="aq-veil" aria-labelledby="aq-veil-h">
   </section>
 '''
 
-BODY = section('confidential', 'Confidential', 'The full case study is private.',
-    lede('This project was an internal tool, and its details are confidential. '
-         'I’m happy to walk you through it at a high level: the problem, how I approached it and what I learned. I can’t share the final designs.')
+BODY = section('overview', 'Overview', 'The full case study is confidential.',
+    lede('The work itself is confidential, but the story isn’t. I’d love to walk you through it: the problem we set out to solve, '
+         'how I got to the solution and what I learned along the way. I just can’t show the final designs.')
     + f'<p class="aq-cta">{_contact("pm-btn--primary")}</p>')
 
 CSS = r"""
@@ -176,7 +176,7 @@ NDA_JS = r"""
   })();
 """.replace('__STORE__', STORE).replace('__IT__', str(ITERATIONS))
 
-PAGE = dict(page_title='QA Reporting Case Study', out='apple/index.html', sections=[('confidential', 'Confidential')], body=BODY, header=HEADER, tldr=TLDR,
+PAGE = dict(page_title='QA Reporting Case Study', out='apple/index.html', sections=[('overview', 'Overview')], body=BODY, header=HEADER, tldr=TLDR,
             css=AQ.CSS + CSS, js=AQ.JS + NDA_JS, hero=AQ.html(I=I), head_extra=HEAD, tldr_after=VEIL)
 
 if __name__ == '__main__':
