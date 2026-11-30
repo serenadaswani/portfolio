@@ -59,8 +59,8 @@ VEIL = f'''  <section class="aq-veil" aria-labelledby="aq-veil-h">
 '''
 
 BODY = section('overview', 'Overview', 'The full case study is confidential.',
-    lede('The work itself is confidential, but the story isn’t. I’d love to walk you through it: the problem we set out to solve, '
-         'how I got to the solution and what I learned along the way. I just can’t show the final designs.')
+    lede('Because this work is confidential, the final designs aren’t shared here. I’d be glad to walk you through the project '
+         'at a high level, from the problem we set out to solve to how I approached it and what I learned along the way.')
     + f'<p class="aq-cta">{_contact("pm-btn--primary")}</p>')
 
 CSS = r"""
