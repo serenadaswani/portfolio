@@ -33,7 +33,8 @@ def _rect(cls, r, extra=''):
 
 
 def html(I):
-    words = ' '.join(f'<span class="mh-w{" mh-ph mh-ph--" + k if k else ""}"{" data-ph=" + chr(34) + k + chr(34) if k else ""}>{w}</span>'
+    chars = lambda txt: ''.join(f'<i class="mh-c">{c}</i>' for c in txt)
+    words = '<i class="mh-c"> </i>'.join(f'<span class="mh-w{" mh-ph mh-ph--" + k if k else ""}"{" data-ph=" + chr(34) + k + chr(34) if k else ""}>{chars(w)}</span>'
                      for w, k in SENTENCE)
     guided = ''.join(f'<img class="mh-g" data-f="{n}" src="{A}hero-{n}.webp" alt="" width="1200" height="1138" decoding="async">' for n, _ in GUIDED)
     masks = ''.join(_rect('mh-mask', CHIP[k], f' data-mask="{k}"') for _, k in GUIDED if k)
@@ -61,6 +62,11 @@ CSS = r"""
 .mh-q__who { margin: 0 0 .7cqw; display: flex; align-items: center; gap: .6cqw; font-size: 1.15cqw; line-height: 1.3; color: #5B6472; }
 .mh-q__who .pm-icon { width: 1.3cqw; height: 1.3cqw; }
 .mh-q__t { margin: 0; font-size: 2.05cqw; line-height: 1.35; font-weight: var(--weight-medium); letter-spacing: -.01em; color: #0F1726; }
+.mh-c { font-style: normal; position: relative; }
+/* Caret: solid while typing, blinking once the line is done, then gone */
+.mh-c.is-caret::after { content: ""; position: absolute; right: -.08em; top: .12em; bottom: .08em; width: .09em; border-radius: 1px; background: #1F5BFF; }
+.mh-q.is-done .mh-c.is-caret::after { animation: mh-blink 1s steps(1) infinite; }
+@keyframes mh-blink { 50% { opacity: 0; } }
 .mh-ph { border-radius: .3cqw; padding: 0 .15em; margin: 0 -.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 /* Lit phrases take their chip's colours from the product: metric cobalt, date range red, filter green */
 .mh-ph.is-lit.mh-ph--m { background: #E6EEFF; box-shadow: inset 0 -.18cqw 0 #1F5BFF; }
@@ -100,26 +106,36 @@ JS = r"""
     var hero = document.querySelector('[data-mh]'); if (!hero) return;
     var btn = document.querySelector('[data-mh-toggle]'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var T = 14000, FINAL = 12600;
-    var words = [].slice.call(hero.querySelectorAll('.mh-w')), modal = hero.querySelector('[data-modal]');
+    var chars = [].slice.call(hero.querySelectorAll('.mh-c')), card = hero.querySelector('.mh-q'), caret = null, modal = hero.querySelector('[data-modal]');
     var path = hero.querySelector('[data-f="choose-path"]'), chart = hero.querySelector('[data-f="chart"]');
     var g = {}; [].forEach.call(hero.querySelectorAll('.mh-g'), function (e) { g[e.dataset.f] = e; });
     var ph = {}, pill = {}, mask = {};
     ['m', 'd', 'f'].forEach(function (k) { ph[k] = hero.querySelector('[data-ph="' + k + '"]'); pill[k] = hero.querySelector('[data-pill="' + k + '"]'); mask[k] = hero.querySelector('[data-mask="' + k + '"]'); });
     // When each phrase flies (ms) and when its frame shows
     var FLY = { m: [3150, 3800], d: [5050, 5700], f: [6950, 7600] };
+    var STEPS = ['metrics', 'date-range', 'filters', 'review'];
     var WIN = { 'metrics': [2900, 5000], 'date-range': [4800, 6900], 'filters': [6700, 8800], 'review': [8600, 10300] };
     function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     function ease(v) { return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; }
     function win(t, a, b, f) { f = f || 300; return Math.min(cl((t - a) / f), cl((b - t) / f)); }
     function rel(el) { var r = el.getBoundingClientRect(), h = hero.getBoundingClientRect(); return { x: r.left - h.left, y: r.top - h.top, w: r.width, h: r.height }; }
     function render(t) {
-      var typed = Math.floor((t - 250) / 140);
-      words.forEach(function (w, i) { w.style.opacity = (i < typed && t < 13700) || t >= FINAL - 1 && t < 13700 ? 1 : 0; });
+      // Typing: a character every 30ms from 0.3s, each fading in over 45ms; the caret sits on the last settled one, blinks, then goes
+      var CH = 30, T0 = 300, n = chars.length, done = T0 + n * CH, out = t >= 13700;
+      chars.forEach(function (c, i) { c.style.opacity = out ? 0 : cl((t - T0 - i * CH) / 45); });
+      var ci = Math.max(0, Math.min(n - 1, Math.floor((t - T0) / CH) - 1)), cn = t >= T0 && t < 2800 && !out ? chars[ci] : null;
+      if (cn !== caret) { if (caret) caret.classList.remove('is-caret'); if (cn) cn.classList.add('is-caret'); caret = cn; }
+      card.classList.toggle('is-done', t >= done);
       ['m', 'd', 'f'].forEach(function (k) { ph[k].classList.toggle('is-lit', t >= FLY[k][0] && t < 13700); });
-      var po = win(t, 1700, 3100); path.style.opacity = po; path.style.transform = 'translateY(' + (1 - cl((t - 1700) / 400)) * 2 + 'cqw)';
-      var mo = Math.max(win(t, 2900, 10300, 250), 0); modal.style.opacity = mo;
-      modal.style.transform = t > 10000 ? 'scale(' + (1 - .05 * cl((t - 10000) / 300)) + ')' : 'none';
-      Object.keys(WIN).forEach(function (n) { g[n].style.opacity = win(t, WIN[n][0], WIN[n][1], 200); });
+      var pin = ease(cl((t - 1700) / 450));
+      path.style.opacity = t < 3300 ? pin : 0; path.style.transform = 'translateY(' + (1 - pin) * 2 + 'cqw)';
+      var min = ease(cl((t - 2900) / 400)), mout = ease(cl((t - 10000) / 350)), mo = t < 2900 || t >= 10350 ? 0 : min * (1 - mout);
+      modal.style.opacity = mo;
+      modal.style.transform = 'translateY(' + (1 - min) * 1.5 + 'cqw) scale(' + (1 - .05 * mout) + ')';
+      STEPS.forEach(function (n, i) {
+        var a = WIN[n][0], next = STEPS[i + 1], gone = next ? WIN[next][0] + 260 : Infinity;
+        g[n].style.opacity = i === 0 ? (t < gone ? 1 : 0) : (t < a || t >= gone ? 0 : ease(cl((t - a) / 260)));
+      });
       ['m', 'd', 'f'].forEach(function (k) {
         var a = FLY[k][0], b = FLY[k][1];
         mask[k].style.opacity = t < b ? 1 : 1 - cl((t - b) / 150);
