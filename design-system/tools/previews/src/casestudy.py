@@ -64,7 +64,7 @@ def panel(title, body, cls='', pid=''):
             f'<div class="pm-panel__body">{body}</div></section>')
 
 SECTIONS = [  # id, TOC label (the older Mensio page's structure and labels, 2026-11-30)
-    ('overview', 'Overview'), ('assumption', 'Starting assumption'), ('problem', 'The problem'), ('insight', 'The insight'),
+    ('overview', 'Overview'), ('groups', 'Customer groups'), ('assumption', 'Starting assumption'), ('problem', 'The problem'), ('insight', 'The insight'),
     ('interviews', 'Analyst interviews'), ('roadmap', 'Wishlist to roadmap'), ('exploration', 'Navigating the mess'),
     ('solution', 'The solution'), ('engineering', 'Design × engineering'), ('reflection', 'Impact &amp; reflection')]
 
@@ -112,6 +112,11 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
                               f'{A}screens/metrics-expanded.webp', 'After: Guided Setup on the Metrics step, with a metric group chosen and its usual metrics pre-selected',
                               'Every metric in one dialog, with no order and no guidance.', 'Five steps in a fixed order, with the usual metrics pre-selected.', w=1440, h=821))),
 
+    # Customer groups came first (Serena, 2026-11-30): the first conversations with the analytics team sorted customers into groups
+    section('groups', 'Customer groups', 'First, we learned who uses Mensio.',
+        lede('Our first conversations with the analytics team sorted customers into four groups by how they use Mensio. Usage and common requests varied by group.')
+        + vis(MP.customer_map(), 'How often they use Mensio vs. how much they trust themselves')),
+
     section('assumption', 'Starting assumption', 'We assumed customers were our primary users. We were wrong.',
         lede('New to Mensio, we planned to start with customer pain points. Our first stakeholder conversations changed that.')
         # Each panel holds its evidence (Serena, 2026-11-30): the emails customers sent analysts in What we assumed,
@@ -140,8 +145,9 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
     section('interviews', 'Analyst interviews', 'We studied the analyst workflow to rebuild it for customers.',
         lede('Since analysts were doing the work, we studied their workflow to understand what customers actually received. We used Mensio daily and interviewed the media analysts who handled customer requests.')
         + vis(MP.stickies(), 'What analysts told us')
-        + '<figure class="cs-quote"><blockquote><p>“There is no checklist, so you are trying to remember off the top of your head…”</p></blockquote><figcaption>Analyst</figcaption></figure>'
-        + CS.callout('Insight', 'The analysts’ follow-up questions became the structure of the wizard.')),
+        # the quote sits with the notes and the insight it led to (Serena, 2026-11-30)
+        + MP.quote_insight('“There is no checklist, so you are trying to remember off the top of your head…”', 'Analyst',
+                           'The analysts’ follow-up questions became the structure of the wizard.')),
 
     section('roadmap', 'Wishlist to roadmap', 'We merged stakeholder requests and research findings into one roadmap.',
         lede('Stakeholders brought a wishlist, led by a left-to-right flow. We validated each item against the interviews and prioritized what to build.')
@@ -149,10 +155,8 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
         + CS.roadmap([('Streamlined left-to-right flow', 'Build a chart in sequence, not all at once', 'Same questions, every request', 'Analysts asked the same follow-ups, in the same order', 'Guided Setup', 'Five sequential steps, from metrics to review'),
                       ('Show only what’s relevant', 'Guide customers through filter choices', 'Hidden nuances in data', 'Filters confused customers; 1 in 3 requests needed rework', 'Progressive options', 'Each step shows only what fits, with tooltips and guardrails'),
                       ('Offer pre-set views', 'Answers to the questions customers ask most', 'Repeated requests', 'Most were a metric plus a brand or program', 'Six presets', 'Based on the most common use cases')])
-        + lede('We chose a wizard as the core pattern. It matched the stakeholders’ left-to-right vision and mirrored how analysts already worked.')
-        + sub('Customer groups', 'Customer groups shaped the wizard’s two branches.')
-        + lede('Usage and common requests varied by group. From one entry point, people choose how to build a chart: a preset for recurring questions, or Guided Setup for everything else.')
-        + vis(MP.customer_map(), 'How often they use Mensio vs. how much they trust themselves')),
+        + lede('We chose a wizard as the core pattern. It matched the stakeholders’ left-to-right vision and mirrored how analysts already worked.',
+               'Customer groups shaped the wizard’s two branches. From one entry point, people choose how to build a chart: a preset for recurring questions, or Guided Setup for everything else.')),
 
     section('exploration', 'Navigating the mess', 'Three flow variations led to our final wizard.',
         lede('Feedback from analysts, engineers and stakeholders shaped each version.')
@@ -173,7 +177,6 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
         points([('New chart types', 'Clients now use scatterplots and heatmaps the team never built for them before.'),
                 ('No more stitching', 'Multiple date ranges replace stitching several charts together in Excel.'),
                 ('Filters understood', 'Customers know where the exclusion filters are, and why they matter.')])
-        + '<div class="cs-pair">' + vis(MP.scatter(), 'Scatterplot preset') + vis(MP.heatmap(), 'Heatmap preset') + '</div>'
         + '<div class="cs-pair">'
         + panel('Encode expert knowledge into the product', '<p>Presets, defaults and tooltips now ask what analysts used to ask over email.</p>', ' pm-panel--tonal', 'p-l1')
         + panel('Design with constraints, not against them', '<p>Working within the backend’s rules shaped a simpler flow.</p>', ' pm-panel--tonal', 'p-l2')

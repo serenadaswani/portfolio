@@ -15,36 +15,55 @@ def _pause(target):
     return (f'<div class="ms-ctl"><button type="button" class="pm-btn pm-btn--ghost pm-btn--sm" data-pause="{target}" aria-pressed="false">'
             f'<span data-pause-icon>{_l("pause")}</span><span data-pause-label>Pause</span></button></div>')
 
-# ---------- What analysts told us: sticky-note clusters (select a note to bring it to the front) ----------
+# ---------- What analysts told us: a board with two views, after the Apple case study's Round 1 board (same structure and
+# sticky treatment, Mensio content). "Grouped" (default, works without JS): a picker of the four findings, one cluster
+# shown (finding, what it meant, its notes). "Raw notes": every note, mixed, like the wall after the interviews; switching
+# moves the notes between views (FLIP), no motion with reduced motion. Note colour = who said it (legend). ----------
+SPEAKERS = [('analyst', 'Analyst'), ('senior', 'Senior analyst')]
 CLUSTERS = [
-    ('warning', 'Follow-up questions were consistent', 'Date range, live vs. replay, competitors, asset breakdown. Customers rarely specified these upfront.', [
-        ('“Customers would email us with a one sentence that usually just included the metric and TV program or brand.”', 'Analyst'),
-        ('“We then have to follow up and ask for the date range… whether they want live events…”', 'Analyst'),
-        ('“0–2 [clarifications], depending how specific they are in the original ask.”', 'Senior analyst')]),
-    ('error', 'Analysts over-pulled data', 'To avoid missing something, they pulled extra and filtered it in Excel.', [
-        ('“We pull way more data than required… because we are afraid to miss something.”', 'Analyst'),
-        ('“We export more data than we need and manually filter out what we don’t need in Excel.”', 'Analyst'),
-        ('35% of the day went to exporting and cleaning up data.', 'Analyst estimate')]),
-    ('info', 'Errors surfaced a month later', 'Finding a missing filter took about an hour, plus explaining the change to the customer.', [
-        ('“The bulk of the time is when we have to go back and add a metric about a month later.”', 'Analyst'),
-        ('About 1 in 3 requests needed rework.', 'Analyst estimate'),
-        ('Finding the missing filter took about an hour, plus explaining the change.', 'Analyst')]),
-    ('success', 'Customers didn’t understand the data model', 'Groupings and filters, such as programs vs. episodes, caused the most confusion.', [
-        ('Customers relied on analysts to explain Brands, Programs, Episodes and Asset Types.', 'Senior analyst'),
-        ('“Users often don’t understand how to interpret the data when segmented in different ways.”', 'Senior analyst'),
-        ('Clients didn’t know where exclusion filters were, or why they mattered.', 'Analyst')])]
-_ROT = [(-2.2, 1.6, -0.8), (1.8, -1.4, 0.9), (-1.5, 2.0, -0.6), (2.1, -1.2, 1.1)]
+    ('Follow-up questions were consistent', 'Date range, live vs. replay, competitors, asset breakdown. Customers rarely specified these upfront.', [
+        ('analyst', '“Customers would email us with a one sentence that usually just included the metric and TV program or brand.”'),
+        ('analyst', '“We then have to follow up and ask for the date range… whether they want live events…”'),
+        ('senior', '“0–2 [clarifications], depending how specific they are in the original ask.”')]),
+    ('Analysts over-pulled data', 'To avoid missing something, they pulled extra and filtered it in Excel.', [
+        ('analyst', '“We pull way more data than required… because we are afraid to miss something.”'),
+        ('analyst', '“We export more data than we need and manually filter out what we don’t need in Excel.”'),
+        ('analyst', '35% of the day went to exporting and cleaning up data.')]),
+    ('Errors surfaced a month later', 'Finding a missing filter took about an hour, plus explaining the change to the customer.', [
+        ('analyst', '“The bulk of the time is when we have to go back and add a metric about a month later.”'),
+        ('analyst', 'About 1 in 3 requests needed rework.'),
+        ('analyst', 'Finding the missing filter took about an hour, plus explaining the change.')]),
+    ('Customers didn’t understand the data model', 'Groupings and filters, such as programs vs. episodes, caused the most confusion.', [
+        ('senior', 'Customers relied on analysts to explain Brands, Programs, Episodes and Asset Types.'),
+        ('senior', '“Users often don’t understand how to interpret the data when segmented in different ways.”'),
+        ('analyst', 'Clients didn’t know where exclusion filters were, or why they mattered.')])]
+RAW_ORDER = [4, 9, 0, 7, 2, 11, 5, 1, 10, 6, 3, 8]  # a mixed order for the raw view
 
 def stickies():
-    out = '<div class="ms-sn">'
-    for k, (tone, title, desc, notes) in enumerate(CLUSTERS):
-        stack = ''.join(
-            f'<li><button type="button" class="ms-sn__note" style="--i:{i};--r:{_ROT[k][i]}deg;z-index:{i + 1}" aria-pressed="{"true" if i == len(notes) - 1 else "false"}">'
-            f'<span class="ms-sn__q">{q}</span><span class="ms-sn__w">{w}</span></button></li>' for i, (q, w) in enumerate(notes))
-        out += (f'<section class="ms-sn__cluster ms-sn--{tone}" aria-labelledby="sn-{k}"><header><span class="pm-meta-text">{k + 1:02d}</span>'
-                f'<div><h4 id="sn-{k}">{title}</h4><p>{desc}</p></div></header>'
-                f'<ol class="ms-sn__stack" aria-label="Notes: select one to bring it to the front">{stack}</ol></section>')
-    return out + '</div><p class="pm-meta-text ms-hint">Select a note to bring it to the front.</p>'
+    i, clusters, picks = 0, '', ''
+    for k, (t, d, notes) in enumerate(CLUSTERS):
+        lis = ''
+        for who, txt in notes:
+            lis += (f'<li class="ms-st ms-st--{who}" data-st="{i}" style="--o:{RAW_ORDER.index(i)}"><span class="ms-st__k">{dict(SPEAKERS)[who]}</span>'
+                    f'<span class="ms-st__t">{txt}</span></li>')
+            i += 1
+        picks += (f'<button type="button" class="ms-ins__b" aria-pressed="{"true" if k == 0 else "false"}" aria-controls="ms-cl-{k}" data-ins="{k}">'
+                  f'<span class="pm-meta-text">Finding {k + 1}</span><span class="ms-ins__t">{t}</span></button>')
+        clusters += (f'<section class="ms-cl" id="ms-cl-{k}" aria-label="{t}"><div class="ms-cl__head"><h4 class="ms-cl__t">{t}</h4><p class="ms-cl__d">{d}</p></div>'
+                     f'<ul class="ms-cl__notes">{lis}</ul></section>')
+    legend = ('<ul class="ms-board__legend" aria-label="Note colours">' + ''.join(
+        f'<li><span class="ms-st__chip ms-st--{c}" aria-hidden="true"></span>{l}</li>' for c, l in SPEAKERS) + '</ul>')
+    toggle = ('<div class="pm-tabs pm-tabs--segmented ms-seg2 ms-board__toggle" hidden><div class="pm-tabs__list" role="group" aria-label="Board view">'
+              '<button type="button" class="pm-tabs__tab" aria-pressed="false" aria-controls="ms-board-view" data-view="raw">Raw notes</button>'
+              '<button type="button" class="pm-tabs__tab" aria-pressed="true" aria-controls="ms-board-view" data-view="grouped">Grouped</button></div></div>')
+    return (f'<div class="ms-board" data-board><div class="ms-board__bar">{legend}{toggle}</div>'
+            '<div id="ms-board-view"><ul class="ms-board__raw" data-raw hidden aria-label="Raw notes"></ul>'
+            f'<div class="ms-board__groups" data-groups><div class="ms-ins" role="group" aria-label="Choose a finding" hidden>{picks}</div>{clusters}</div></div></div>')
+
+def quote_insight(quote, who, insight):
+    """The analyst's words and the insight they led to, in one callout panel under the board."""
+    return (f'<aside class="pm-panel pm-panel--tonal pm-panel--callout ms-qi"><figure style="margin:0"><blockquote><p>{quote}</p></blockquote><figcaption>{who}</figcaption></figure>'
+            f'<div class="ms-qi__in"><p class="ms-qi__k">Insight</p><p class="ms-qi__t">{insight}</p></div></aside>')
 
 # ---------- Customer groups: usage vs. self-trust ----------
 GROUPS = [('Super users', '5–10 people, about 5%', 'Live in Data Explorer, but still make mistakes they don’t know about.', 70, 12, False),
@@ -67,19 +86,20 @@ def customer_map():
             + key + '</div>')
 
 # ---------- The stakeholders' left-to-right vision: a six-step wizard that steps itself ----------
-WIZ = ['Data type', 'Visualization', 'Metrics', 'Groupings', 'Filters', 'Date range']
+WIZ = ['Chart type', 'Metrics', 'Data groupings', 'Date range', 'Filters', 'Schedule', 'Review']  # Serena, 2026-11-30
 def _sk(w, cls=''): return f'<i class="ms-sk{cls}" style="width:{w}%"></i>'
 def wizard():
     steps = ''.join(f'<li><span class="ms-wiz__dot"><b>{i + 1}</b>{_l("check")}</span><span class="ms-wiz__lab">{s}</span></li>' for i, s in enumerate(WIZ))
-    panes = [f'<div class="ms-wiz__g2"><div class="ms-wiz__card">{_sk(58)}</div><div class="ms-wiz__card">{_sk(46)}</div></div>',
-             '<div class="ms-wiz__g3">' + '<div class="ms-wiz__tile"></div>' * 6 + '</div>',
-             f'<div class="ms-wiz__g2"><div class="ms-wiz__card">{_sk(52)}</div><div class="ms-wiz__card">{_sk(64)}</div></div>',
-             '<div class="ms-wiz__rows">' + ''.join(f'<div class="ms-wiz__row"><span class="ms-wiz__cb"></span>{_sk(w)}</div>' for w in (44, 58, 36)) + '</div>',
-             '<div class="ms-wiz__rows">' + ''.join(f'<div class="ms-wiz__dd">{_sk(w)}{_l("chevron-down")}</div>' for w in (40, 54)) + '</div>',
-             '<div class="ms-wiz__g2">' + ''.join(f'<div class="ms-wiz__dd">{_sk(w)}{_l("calendar")}</div>' for w in (46, 52)) + '</div>']
+    panes = ['<div class="ms-wiz__g3">' + '<div class="ms-wiz__tile"></div>' * 6 + '</div>',                                    # chart type
+             f'<div class="ms-wiz__g2"><div class="ms-wiz__card">{_sk(52)}</div><div class="ms-wiz__card">{_sk(64)}</div></div>',      # metrics
+             '<div class="ms-wiz__rows">' + ''.join(f'<div class="ms-wiz__row"><span class="ms-wiz__cb"></span>{_sk(w)}</div>' for w in (44, 58, 36)) + '</div>',  # groupings
+             '<div class="ms-wiz__g2">' + ''.join(f'<div class="ms-wiz__dd">{_sk(w)}{_l("calendar")}</div>' for w in (46, 52)) + '</div>',  # date range
+             '<div class="ms-wiz__rows">' + ''.join(f'<div class="ms-wiz__dd">{_sk(w)}{_l("chevron-down")}</div>' for w in (40, 54)) + '</div>',  # filters
+             '<div class="ms-wiz__rows">' + f'<div class="ms-wiz__dd">{_sk(38)}{_l("chevron-down")}</div>' + f'<div class="ms-wiz__row"><span class="ms-wiz__cb"></span>{_sk(50)}</div></div>',  # schedule
+             '<div class="ms-wiz__rows">' + ''.join(f'<div class="ms-wiz__sum">{_sk(22)}{_sk(w)}</div>' for w in (48, 36, 54)) + '</div>']  # review
     body = ''.join(f'<div class="ms-wiz__pane">{p}</div>' for p in panes)
     return ('<div class="ms-wiz" data-wiz>'
-            '<div class="ms-wiz__win" role="img" aria-label="Animation of the six-step wizard stakeholders asked for: Data type, Visualization, Metrics, Groupings, Filters and Date range, then Submit.">'
+            '<div class="ms-wiz__win" role="img" aria-label="Animation of the seven-step wizard stakeholders asked for: Chart type, Metrics, Data groupings, Date range, Filters, Schedule and Review, then Submit.">'
             f'<div class="ms-wiz__bar">{_sk(30)}{_l("x")}</div>'
             f'<ol class="ms-wiz__steps" aria-hidden="true">{steps}<span class="ms-wiz__track"><span class="ms-wiz__fill"></span></span></ol>'
             f'<div class="ms-wiz__body" aria-hidden="true">{body}<div class="ms-wiz__done"><span>{_l("check")}</span>Chart ready</div></div>'
@@ -248,27 +268,56 @@ MP_CSS = r"""
 .ms-hint { margin: var(--space-4) 0 0; text-align: center; }
 .ms-sk { display: block; height: 8px; border-radius: var(--radius-sm); background: var(--color-bg-sunken); }
 
-/* Sticky notes: two by two from a 600px stage; each cluster's notes fan out, the selected one sits in front */
-.ms-sn { container: ms-sn / inline-size; display: grid; gap: var(--space-8) var(--space-6); grid-template-columns: minmax(0, 1fr); }
-@container (min-width: 600px) { .ms-sn { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.ms-sn__cluster { display: grid; gap: var(--space-4); align-content: start; }
-.ms-sn__cluster header { display: grid; grid-template-columns: var(--space-6) minmax(0, 1fr); gap: var(--space-2); }
-.ms-sn__cluster header .pm-meta-text { line-height: var(--line-body-md); }
-.ms-sn__cluster h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.ms-sn__cluster header p { margin: var(--space-1) 0 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
-.ms-sn__stack { list-style: none; margin: 0; padding: 0; position: relative; height: 13rem; }
-.ms-sn--warning { --sn: var(--color-state-warning-bg); } .ms-sn--error { --sn: var(--color-state-error-bg); }
-.ms-sn--info { --sn: var(--color-state-info-bg); } .ms-sn--success { --sn: var(--color-state-success-bg); }
-.ms-sn__note { position: absolute; left: calc(var(--i) * var(--space-3)); top: calc(var(--i) * var(--space-6)); width: calc(100% - var(--space-6)); min-height: 8.5rem;
-  display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); padding: var(--space-4); border: 0; border-radius: var(--radius-sm); text-align: left;
-  background: var(--sn); color: var(--color-text-primary); box-shadow: 0 0 0 1px var(--color-border-subtle), var(--shadow-sm); transform: rotate(var(--r)); cursor: pointer; font: inherit; }
-.ms-sn__note[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--color-border-default), var(--shadow-md); }
-.ms-sn__note:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
-@media (hover: hover) { .ms-sn__note:hover { box-shadow: 0 0 0 1px var(--color-border-default), var(--shadow-md); } }
-@media (prefers-reduced-motion: no-preference) { .ms-sn__note { transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .2s ease; }
-  .ms-sn__note[aria-pressed="true"] { transform: rotate(0deg) translateY(-2px); } }
-.ms-sn__q { font-size: var(--type-body-sm); line-height: var(--line-body-sm); text-wrap: pretty; }
-.ms-sn__w { font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-secondary); }
+/* Analyst board (after the Apple case study's Round 1 board): classic sticky colours by speaker (illustration: exempt from
+   token-only colour, pinned light in both themes so the ink stays dark), a segmented Raw notes | Grouped toggle with the
+   page's selected state, a picker of the four findings, one cluster at a time; notes three across from a 480px stage. */
+.ms-board { container: msb / inline-size; }
+.ms-board__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); margin-bottom: var(--space-5); }
+.ms-board__legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.ms-board__legend li { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-secondary); }
+.ms-st__chip { width: 14px; height: 14px; border-radius: 3px; background: var(--st); box-shadow: inset 0 0 0 1px rgb(30 35 43 / 22%); }
+.ms-board__toggle { margin-left: auto; } .ms-board__toggle[hidden] { display: none; }
+.ms-seg2 .pm-tabs__tab[aria-pressed="true"] { background: var(--color-bg-elevated); box-shadow: var(--shadow-xs); color: var(--color-text-primary); }
+.ms-st--analyst { --st: #FAEDB3; } .ms-st--senior { --st: #D8E7F8; }
+.ms-st { list-style: none; box-sizing: border-box; min-width: 0; min-height: 8.5rem; display: grid; gap: var(--space-2); align-content: start; padding: var(--space-2) var(--space-3) var(--space-3); background: var(--st);
+  color: #1E232B; box-shadow: 0 1px 1px rgb(11 18 32 / 10%), 0 10px 10px -9px rgb(11 18 32 / 30%); transform: rotate(-1deg); }
+.ms-st:nth-child(3n+2) { transform: rotate(1.1deg); } .ms-st:nth-child(3n) { transform: rotate(-.4deg); }
+.ms-st__k { font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: #4A5160; }
+.ms-st__t { font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); text-wrap: pretty; }
+.ms-board__groups[hidden], .ms-board__raw[hidden] { display: none; }
+.ms-board__groups { display: grid; gap: var(--space-4); }
+.ms-cl { display: grid; gap: var(--space-4); align-content: start; padding: var(--space-5); border-radius: var(--radius-md); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-xs); }
+.ms-cl[hidden] { display: none; }
+.ms-cl__head { display: grid; gap: var(--space-2); }
+.ms-cl__t { margin: 0; font-size: var(--type-h3); line-height: var(--line-h3); font-weight: var(--weight-medium); letter-spacing: var(--tracking-h3); color: var(--color-text-primary); }
+.ms-cl__d { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); color: var(--color-text-secondary); text-wrap: pretty; }
+.ms-cl__notes, .ms-board__raw { list-style: none; margin: 0; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+.ms-cl__notes { padding: var(--space-1) 0 0; }
+@container msb (min-width: 480px) { .ms-cl__notes, .ms-board__raw { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ms-board__raw { padding: var(--space-2) var(--space-5); }
+.ms-board__raw .ms-st:nth-child(4n+1) { transform: rotate(-2deg) translateY(4px); } .ms-board__raw .ms-st:nth-child(4n+2) { transform: rotate(1.6deg); }
+.ms-board__raw .ms-st:nth-child(4n+3) { transform: rotate(-.8deg) translateY(-3px); } .ms-board__raw .ms-st:nth-child(4n) { transform: rotate(2.2deg) translateY(2px); }
+@media (prefers-reduced-motion: reduce) { .ms-st, .ms-board__raw .ms-st { transform: none !important; } }
+.ms-ins { display: grid; gap: var(--space-2); grid-template-columns: minmax(0, 1fr); margin-bottom: var(--space-4); }
+.ms-ins[hidden] { display: none; }
+@container msb (min-width: 640px) { .ms-ins { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container msb (max-width: 639px) { .ms-ins { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px var(--space-1); scrollbar-width: none; }
+  .ms-ins::-webkit-scrollbar { display: none; } .ms-ins .ms-ins__b { flex: 0 0 10.5rem; scroll-snap-align: start; } .ms-ins[hidden] { display: none; } }
+.ms-ins__b { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: var(--space-1); align-content: start; padding: var(--space-3) var(--space-4) var(--space-4); border-radius: var(--radius-md);
+  background: var(--color-bg-surface); box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
+.ms-ins__t { font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); text-wrap: balance; }
+.ms-ins__b[aria-pressed="true"] { background: var(--color-bg-elevated); box-shadow: inset 0 0 0 2px var(--color-selected-indicator), var(--shadow-xs); }
+.ms-ins__b:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+@media (hover: hover) { .ms-ins__b:not([aria-pressed="true"]):hover { background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-default), var(--shadow-sm); } }
+@media (pointer: coarse) { .ms-ins__b { min-height: 44px; } }
+/* Quote + insight: the analyst's words, then what they meant for the design, in one callout under the board */
+.ms-qi { display: grid; gap: var(--space-4); padding: var(--space-5) var(--space-6); }
+.ms-qi blockquote { margin: 0; }
+.ms-qi blockquote p { margin: 0; font-size: var(--type-h3); line-height: var(--line-h3); font-weight: var(--weight-medium); letter-spacing: var(--tracking-h3); color: var(--color-text-primary); text-wrap: balance; }
+.ms-qi figcaption { margin-top: var(--space-2); font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.ms-qi__in { display: grid; gap: var(--space-1); padding-top: var(--space-4); border-top: 1px solid var(--color-border-subtle); }
+.ms-qi__k { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-secondary); }
+.ms-qi__t { margin: 0; font-size: var(--type-h4); line-height: var(--line-h4); font-weight: var(--weight-medium); color: var(--color-text-primary); text-wrap: balance; }
 
 /* Customer map: a 2x2 plot with labelled dots from a 480px stage; numbered dots and a key with descriptions below */
 .ms-map { container: ms-map / inline-size; display: grid; gap: var(--space-6); }
@@ -309,7 +358,7 @@ MP_CSS = r"""
 .ms-wiz__win { max-width: 640px; margin: 0 auto; display: grid; border-radius: var(--radius-md); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-sm); overflow: hidden; }
 .ms-wiz__bar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-subtle); color: var(--color-text-tertiary); }
 .ms-wiz__bar .pm-icon { width: 14px; height: 14px; }
-.ms-wiz__steps { position: relative; list-style: none; margin: 0; padding: var(--space-5) var(--space-4) var(--space-4); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.ms-wiz__steps { position: relative; list-style: none; margin: 0; padding: var(--space-5) var(--space-4) var(--space-4); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .ms-wiz__steps li { position: relative; z-index: 1; display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
 .ms-wiz__dot { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-default), 0 0 0 4px var(--color-bg-elevated);
   font-family: var(--font-meta); font-size: var(--type-label); font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
@@ -319,7 +368,7 @@ MP_CSS = r"""
 .ms-wiz__steps li.is-current .ms-wiz__lab { color: var(--color-text-primary); }
 .ms-wiz__steps li.is-done .ms-wiz__dot { background: var(--color-action-primary); color: var(--color-text-on-accent); box-shadow: 0 0 0 4px var(--color-bg-elevated); }
 .ms-wiz__steps li.is-done .ms-wiz__dot b { opacity: 0; } .ms-wiz__steps li.is-done .ms-wiz__dot .pm-icon { opacity: 1; }
-.ms-wiz__track { position: absolute; z-index: 0; left: calc(100% / 12); right: calc(100% / 12); top: calc(var(--space-5) + 11px); height: 2px; background: var(--color-border-default); }
+.ms-wiz__track { position: absolute; z-index: 0; left: calc(var(--space-4) + (100% - 2 * var(--space-4)) / 14); right: calc(var(--space-4) + (100% - 2 * var(--space-4)) / 14); top: calc(var(--space-5) + 11px); height: 2px; background: var(--color-border-default); }
 .ms-wiz__fill { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--color-action-primary); }
 .ms-wiz__body { position: relative; min-height: 9rem; margin: 0 var(--space-4); }
 .ms-wiz__pane { position: absolute; inset: 0; opacity: 0; transform: translateX(12px); }
@@ -330,6 +379,8 @@ MP_CSS = r"""
 .ms-wiz__card { min-height: 4.5rem; align-items: flex-start; } .ms-wiz__card:first-child { box-shadow: inset 0 0 0 2px var(--color-action-primary); background: var(--color-action-selected-bg); }
 .ms-wiz__tile { aspect-ratio: 16 / 9; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--color-border-default); } .ms-wiz__tile:first-child { box-shadow: inset 0 0 0 2px var(--color-action-primary); background: var(--color-action-selected-bg); }
 .ms-wiz__rows { display: grid; gap: var(--space-2); }
+.ms-wiz__sum { display: grid; grid-template-columns: 30% 1fr; gap: var(--space-3); align-items: center; padding: var(--space-3); border-bottom: 1px solid var(--color-border-subtle); }
+.ms-wiz__lab { text-wrap: balance; }
 .ms-wiz__row { padding-block: var(--space-2); } .ms-wiz__cb { flex: none; width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--color-border-control); }
 .ms-wiz__dd { justify-content: space-between; padding-block: var(--space-3); color: var(--color-text-tertiary); } .ms-wiz__dd .pm-icon { width: 14px; height: 14px; flex: none; }
 .ms-wiz__done { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); opacity: 0;
@@ -338,7 +389,7 @@ MP_CSS = r"""
 .ms-wiz__done .pm-icon { width: 16px; height: 16px; }
 .ms-wiz.is-done .ms-wiz__pane { opacity: 0; } .ms-wiz.is-done .ms-wiz__done { opacity: 1; }
 .ms-wiz__foot { display: flex; justify-content: space-between; padding: var(--space-3) var(--space-4); margin-top: var(--space-4); border-top: 1px solid var(--color-border-subtle); background: var(--color-bg-surface); }
-.ms-wiz__btn { display: inline-grid; align-items: center; height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-sm); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-button);
+.ms-wiz__btn { display: inline-grid; align-items: center; justify-items: center; width: 5.5rem; height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-sm); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-button);
   font-size: var(--type-label); font-weight: var(--weight-medium); color: var(--color-text-primary); }
 .ms-wiz__btn--primary { background: var(--color-action-primary); box-shadow: none; color: var(--color-text-on-accent); }
 .ms-wiz__btn--primary.is-press { background: var(--color-action-pressed); }
@@ -349,6 +400,7 @@ MP_CSS = r"""
   .ms-wiz__fill { transition: width .5s cubic-bezier(.22,1,.36,1); } .ms-wiz__dot, .ms-wiz__dot b, .ms-wiz__dot .pm-icon { transition: background-color .3s ease, opacity .2s ease; } }
 @container ms-wiz (max-width: 479px) { .ms-wiz__lab { display: none; } .ms-wiz__steps li.is-current .ms-wiz__lab { display: block; position: absolute; top: calc(100% + var(--space-1)); left: 50%; transform: translateX(-50%); white-space: nowrap; }
   .ms-wiz__steps { padding-bottom: var(--space-8); } .ms-wiz__g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ms-wiz__g3 .ms-wiz__tile:nth-child(n+5) { display: none; } }
+@container ms-wiz (max-width: 559px) { .ms-wiz__lab { display: none; } .ms-wiz__steps li.is-current .ms-wiz__lab { display: block; position: absolute; top: calc(100% + var(--space-1)); left: 50%; transform: translateX(-50%); white-space: nowrap; } .ms-wiz__steps { padding-bottom: var(--space-8); } }
 
 /* Explored vs. final: a scaled wireframe (sized in em from the stage width) with a segmented toggle; the key turn beside it from 768px */
 .ms-ex { margin: 0; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: center; }
@@ -496,10 +548,34 @@ MP_JS = r"""
   // re-check when the Detailed tab is shown or hidden
   document.querySelectorAll('[data-views] > [role="tablist"] > [role="tab"]').forEach(function (t) { t.addEventListener('click', function () { setTimeout(function () { for (var k in msLoops) msLoops[k](); }, 0); }); });
 
-  // Sticky notes: select one to bring it to the front of its stack
-  document.querySelectorAll('.ms-sn__stack').forEach(function (st) {
-    var notes = [].slice.call(st.querySelectorAll('.ms-sn__note')), z = notes.length;
-    notes.forEach(function (n) { n.addEventListener('click', function () { notes.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); n.style.zIndex = ++z; n.setAttribute('aria-pressed', 'true'); }); });
+  // Analyst board: Raw notes | Grouped. The same note elements move between the views and glide (FLIP); the picker shows
+  // one finding at a time. Without JS every cluster shows (grouped). No motion with reduced motion.
+  document.querySelectorAll('.ms-board[data-board]').forEach(function (bd) {
+    var tog = bd.querySelector('.ms-board__toggle'), raw = bd.querySelector('[data-raw]'), groups = bd.querySelector('[data-groups]');
+    var notes = [].slice.call(bd.querySelectorAll('[data-st]')), homes = notes.map(function (n) { return n.parentNode; });
+    var btns = [].slice.call(tog.querySelectorAll('[data-view]')); tog.hidden = false;
+    function set(view) {
+      var first = notes.map(function (n) { return n.getBoundingClientRect(); });
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === view)); });
+      if (view === 'raw') { notes.slice().sort(function (a, b) { return a.style.getPropertyValue('--o') - b.style.getPropertyValue('--o'); }).forEach(function (n) { raw.appendChild(n); }); raw.hidden = false; groups.hidden = true; }
+      else { notes.forEach(function (n, i) { homes[i].appendChild(n); }); raw.hidden = true; groups.hidden = false; }
+      if (reduce) return;
+      notes.forEach(function (n, i) { var l = n.getBoundingClientRect(), dx = first[i].left - l.left, dy = first[i].top - l.top;
+        if (!n.animate || !l.width) return;
+        if (!first[i].width) { n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: 120 + (i % 6) * 18, easing: 'ease-out', fill: 'backwards' }); return; }
+        if (!dx && !dy) return;
+        n.animate([{ translate: dx + 'px ' + dy + 'px' }, { translate: '0 0' }], { duration: 560, delay: (i % 6) * 18, easing: 'cubic-bezier(.22,1,.36,1)' }); });
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { if (b.getAttribute('aria-pressed') !== 'true') set(b.dataset.view); }); });
+    var picker = bd.querySelector('.ms-ins'), picks = [].slice.call(picker.querySelectorAll('[data-ins]')), cls = [].slice.call(bd.querySelectorAll('.ms-cl'));
+    picker.hidden = false;
+    function pick(i, anim) {
+      picks.forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === i)); });
+      cls.forEach(function (c, j) { c.hidden = j !== i; });
+      if (anim && !reduce && cls[i].animate) cls[i].animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.22,1,.36,1)' });
+    }
+    picks.forEach(function (b, i) { b.addEventListener('click', function () { pick(i, true); if (picker.scrollWidth > picker.clientWidth) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }); });
+    pick(0, false);
   });
 
   // Customer map: the description sits beside the dot it belongs to (hover or focus)
