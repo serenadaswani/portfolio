@@ -14,6 +14,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 import procense_hero as PH
 import omnisynkai_hero as OH
 import apple_public_hero as AH
+import mensio_hero as MH
 from lib import I
 
 PROJECTS = L.FEATURED + L.MORE
@@ -52,7 +53,7 @@ def shot(j):
     # placeholder of the same size and shape for the others until their art exists)
     art = (PH.card("procense/assets/screens") if pid == 'procense'
            else OH.card("omnisynkai/assets/hero", uid=str(j)) if pid == 'omni'
-           else AH.card(uid=str(j)) if pid == 'apple' else '<span class="cx-shot__ph"></span>')
+           else AH.card(uid=str(j)) if pid == 'apple' else MH.card() if pid == 'mensio' else '<span class="cx-shot__ph"></span>')
     inner = f'<span class="cx-shot__img cx-shot__img--device">{art}</span>'
     return f'<div class="cx-img cx-img--{pid}" data-j="{j}"><span class="cx-img__float">{inner}</span></div>'
 
@@ -371,6 +372,8 @@ page = f'''<!doctype html>
 {OH.CARD_CSS}
 {AH.CSS}
 {AH.CARD_CSS}
+{MH.CSS}
+{MH.CARD_CSS}
 </style>
 
 <div class="cxp lp">
@@ -416,7 +419,7 @@ page = f'''<!doctype html>
 </main>
 </div>
 
-<script>{SCRIPT}{PH.CARD_JS}{OH.CARD_JS}{AH.CARD_JS}</script>
+<script>{SCRIPT}{PH.CARD_JS}{OH.CARD_JS}{AH.CARD_JS}{MH.RIG_JS}{MH.CARD_JS}</script>
 '''
 out = os.path.join(L.REPO, 'index.html')  # the landing is the site's root page
 open(out, 'w').write(page)

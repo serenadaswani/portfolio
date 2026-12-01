@@ -32,22 +32,31 @@ def _rect(cls, r, extra=''):
     return f'<span class="{cls}" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%"{extra}></span>'
 
 
-def html(I):
+def _stage(base, obj=''):
+    """The animated pieces. base = path to the screens; obj: optional extra class on each piece."""
     chars = lambda txt: ''.join(f'<i class="mh-c">{c}</i>' for c in txt)
     words = '<i class="mh-c"> </i>'.join(f'<span class="mh-w{" mh-ph mh-ph--" + k if k else ""}"{" data-ph=" + chr(34) + k + chr(34) if k else ""}>{chars(w)}</span>'
                      for w, k in SENTENCE)
-    guided = ''.join(f'<img class="mh-g" data-f="{n}" src="{A}hero-{n}.webp" alt="" width="1200" height="1138" decoding="async">' for n, _ in GUIDED)
+    guided = ''.join(f'<img class="mh-g" data-f="{n}" src="{base}hero-{n}.webp" alt="" width="1200" height="1138" decoding="async">' for n, _ in GUIDED)
     masks = ''.join(_rect('mh-mask', CHIP[k], f' data-mask="{k}"') for _, k in GUIDED if k)
     glows = ''.join(_rect(f'mh-glow mh-glow--{k}', CHIP[k], f' data-glow="{k}"') for _, k in GUIDED if k)
+    return (f'<div class="mh-q{obj}"><p class="mh-q__who">Brand partner</p><p class="mh-q__t">{words}</p></div>'
+            f'<div class="mh-f mh-path{obj}" data-f="choose-path"><img src="{base}hero-choose-path.webp" alt="" width="900" height="787" decoding="async"></div>'
+            f'<div class="mh-f mh-modal{obj}" data-modal>{guided}{masks}{glows}{_rect("mh-press", FETCH, " data-press")}</div>'
+            f'<div class="mh-f mh-chart{obj}" data-f="chart"><img src="{base}hero-chart.webp" alt="" width="1400" height="583" decoding="async"></div>')
+
+
+def html(I):
     return ('  <div class="cs-hero-well mh-wrap">'
-            f'<div class="pm-media pm-media--21x9 mh" data-mh role="img" aria-label="{LABEL}">'
-            f'<div class="mh-q"><p class="mh-q__who">Brand partner</p><p class="mh-q__t">{words}</p></div>'
-            f'<div class="mh-f mh-path" data-f="choose-path"><img src="{A}hero-choose-path.webp" alt="" width="900" height="787" decoding="async"></div>'
-            f'<div class="mh-f mh-modal" data-modal>{guided}{masks}{glows}{_rect("mh-press", FETCH, " data-press")}</div>'
-            f'<div class="mh-f mh-chart" data-f="chart"><img src="{A}hero-chart.webp" alt="" width="1400" height="583" decoding="async"></div>'
-            '</div>'
+            f'<div class="pm-media pm-media--21x9 mh" data-mh role="img" aria-label="{LABEL}">{_stage(A)}</div>'
             '<button type="button" class="pm-btn pm-btn--secondary pm-btn--icon pm-btn--sm mh-toggle" aria-pressed="false" aria-label="Pause animation" data-mh-toggle hidden>'
             f'<span class="mh-ic" data-ic="pause">{I["pause"]}</span><span class="mh-ic" data-ic="play" hidden>{I["play"]}</span></button></div>\n')
+
+
+def card(base='mensio/assets/screens/'):
+    """The same animation in the landing card's media spot (like Procense's and OmniSynkAI's): no stage colour (the card
+    is already Mensio blue), sized to the slot; rests on the final frame and plays once each time its card becomes active."""
+    return f'<div class="mh mh--card" data-mhc aria-hidden="true">{_stage(base)}</div>'
 
 
 CSS = r"""
@@ -85,22 +94,35 @@ CSS = r"""
 .mh-glow--m { box-shadow: 0 0 0 .16cqw rgb(31 91 255 / 12%); } .mh-glow--d { box-shadow: 0 0 0 .16cqw rgb(229 72 77 / 12%); } .mh-glow--g { box-shadow: 0 0 0 .16cqw rgb(230 140 20 / 14%); } .mh-glow--f { box-shadow: 0 0 0 .16cqw rgb(31 157 85 / 13%); }
 /* Phones and narrow columns: a square stage, the need on top, the frames below it */
 @container (max-width: 767px) {
-  .mh-q { left: 5cqw; top: 5cqw; width: 90cqw; padding: 3.4cqw 4cqw 4cqw; border-radius: 2.4cqw; }
-  .mh-q__who { font-size: 3cqw; margin-bottom: 1.4cqw; gap: 1.4cqw; }
-  .mh-q__t { font-size: 4.6cqw; }
-  .mh-path { left: 8cqw; top: 33cqw; width: 84cqw; }
-  .mh-modal { left: 4cqw; top: 32cqw; width: 92cqw; }
-  .mh-chart { left: 4cqw; top: 40cqw; width: 92cqw; }
-  .mh-f { border-radius: 1.8cqw; }
+  .mh:not(.mh--card) .mh-q { left: 5cqw; top: 5cqw; width: 90cqw; padding: 3.4cqw 4cqw 4cqw; border-radius: 2.4cqw; }
+  .mh:not(.mh--card) .mh-q__who { font-size: 3cqw; margin-bottom: 1.4cqw; gap: 1.4cqw; }
+  .mh:not(.mh--card) .mh-q__t { font-size: 4.6cqw; }
+  .mh:not(.mh--card) .mh-path { left: 8cqw; top: 33cqw; width: 84cqw; }
+  .mh:not(.mh--card) .mh-modal { left: 4cqw; top: 32cqw; width: 92cqw; }
+  .mh:not(.mh--card) .mh-chart { left: 4cqw; top: 40cqw; width: 92cqw; }
+  .mh:not(.mh--card) .mh-f { border-radius: 1.8cqw; }
 }
 .mh-toggle { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 5; }
 """
 
-JS = r"""
-  // Mensio hero: one 14s clock; render(t) sets every element, so Pause holds the exact frame. Plays only in view.
-  (function () {
-    var hero = document.querySelector('[data-mh]'); if (!hero) return;
-    var btn = document.querySelector('[data-mh-toggle]'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+CARD_CSS = r"""
+/* Landing card (landing_carousel.py): the hero's pieces inside the other cards' device footprint (11.5-88.5cqw) (the slot is a size container, so cqw is
+   the slot's width); no stage colour, the card is Mensio blue already. Side cards are tinted through .ph-obj. */
+.mh.mh--card { position: absolute; inset: 0; background: none; overflow: visible; }
+.mh--card .mh-q { left: 12cqw; top: 9cqw; width: 37cqw; padding: 2cqw 2.4cqw 2.4cqw; border-radius: 1.4cqw; }
+.mh--card .mh-q__who { font-size: 1.6cqw; margin-bottom: .9cqw; }
+.mh--card .mh-q__t { font-size: 2.8cqw; }
+.mh--card .mh-path { left: 46cqw; top: 6cqw; width: 40cqw; }
+.mh--card .mh-modal { left: 40cqw; top: 3cqw; width: 48.5cqw; }
+.mh--card .mh-chart { left: 19cqw; top: 25cqw; width: 69.5cqw; }
+.mh--card .mh-f { border-radius: 1.2cqw; }
+/* Side cards: each piece takes the carousel's tint (--cx-tint at --dim), like the other cards' media */
+.mh--card .mh-q::after, .mh--card .mh-f::after { content: ""; position: absolute; inset: 0; z-index: 6; border-radius: inherit; background: var(--cx-tint); opacity: var(--dim, 0); pointer-events: none; }
+"""
+
+RIG_JS = r"""
+  // Mensio animation rig: one 15.5s clock; render(t) sets every element, so pausing holds the exact frame
+  window.mhRig = function (hero) {
     var T = 15500, FINAL = 14100;
     var chars = [].slice.call(hero.querySelectorAll('.mh-c')), card = hero.querySelector('.mh-q'), line = hero.querySelector('.mh-q__t'), caret = null, modal = hero.querySelector('[data-modal]');
     var press = hero.querySelector('[data-press]'), path = hero.querySelector('[data-f="choose-path"]'), chart = hero.querySelector('[data-f="chart"]');
@@ -144,7 +166,17 @@ JS = r"""
       var co = win(t, 11650, 15200, 400); chart.style.opacity = co; chart.style.transform = 'translateY(' + (1 - cl((t - 11650) / 500)) * 2 + 'cqw) scale(' + (.97 + .03 * cl((t - 11650) / 500)) + ')';
     }
     hero.mhRender = render;  // lets a frame be checked by hand
-    if (still) { render(FINAL); return; }
+    return { render: render, T: T, FINAL: FINAL };
+  };
+"""
+
+HERO_JS = r"""
+  // Mensio case-study hero: loops while in view, once the frames have decoded; Pause/Play (WCAG 2.2.2)
+  (function () {
+    var hero = document.querySelector('[data-mh]'); if (!hero) return;
+    var btn = document.querySelector('[data-mh-toggle]'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var rig = window.mhRig(hero), render = rig.render, T = rig.T;
+    if (still) { render(rig.FINAL); return; }
     btn.hidden = false;
     var user = false, inView = false, start = null, at = 0, raf = 0, ready = false;
     function frame(now) { if (start === null) start = now - at; at = (now - start) % T; render(at); raf = requestAnimationFrame(frame); }
@@ -163,3 +195,32 @@ JS = r"""
     Promise.all([].map.call(hero.querySelectorAll('img'), function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { ready = true; sync(); });
   })();
 """
+
+CARD_JS = r"""
+  // Mensio landing card: rest on the final frame; play the animation once whenever the card becomes the active card
+  (function () {
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('[data-mhc]').forEach(function (el) {
+      var rig = window.mhRig(el), shot = el.closest('.cx-img'), raf = 0, ready;
+      rig.render(rig.FINAL);
+      if (still || !shot) return;
+      function load() { return ready || (ready = Promise.race([Promise.all([].map.call(el.querySelectorAll('img'), function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })), new Promise(function (r) { setTimeout(r, 2500); })])); }
+      function active() { return shot.getAttribute('data-active') === 'true'; }
+      function rest() { if (raf) cancelAnimationFrame(raf); raf = 0; rig.render(rig.FINAL); }
+      function play() {
+        rest(); rig.render(0);
+        load().then(function () {
+          if (!active()) return;
+          var start = null;
+          (function frame(now) { if (start === null) start = now; var t = now - start;
+            if (t >= rig.FINAL) { raf = 0; rig.render(rig.FINAL); return; }
+            rig.render(t); raf = requestAnimationFrame(frame); })(performance.now());
+        });
+      }
+      new MutationObserver(function () { if (active()) { if (!raf) play(); } else rest(); }).observe(shot, { attributes: true, attributeFilter: ['data-active'] });
+      if (active()) play();
+    });
+  })();
+"""
+
+JS = RIG_JS + HERO_JS
