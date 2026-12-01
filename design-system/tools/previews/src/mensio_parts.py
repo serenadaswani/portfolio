@@ -235,6 +235,36 @@ def tour():
             f'<div class="ms-tour__frame"><div class="ms-tour__layer">{imgs}<span class="ms-tour__ring" aria-hidden="true"></span></div></div></div>'
             + _pause('tour') + '</div>')
 
+# ---------- Guided Setup, step by step (Serena, 2026-11-30): the whole path from question to chart on the real screens.
+# Numbered tabs with a progress track; plays through while in view unless paused; arrow keys move between steps.
+# Steps without an export yet show a labelled placeholder. Replaces the select-screens tour. ----------
+WALK = [  # screen (None = export to come), tab label, what the customer decides there
+    ('flowtype', 'Choose a path', 'Preset Templates for recurring questions, or Guided Setup for everything else.'),
+    ('metrics-expanded', 'Metrics', 'Pick a metric group; its usual metrics come pre-selected.'),
+    ('seasons', 'Date range', 'Type dates, pick a preset range, or choose a league and season.'),
+    (None, 'Data grouping', 'Choose how the data is broken out, such as by brand, network or episode.'),
+    (None, 'Filters', 'Narrow the data, with each filter explaining what it includes and leaves out.'),
+    ('review', 'Review', 'Check every choice in one place, and edit any step, before fetching the data.'),
+    ('viewchart', 'Your chart', 'A live chart with its own filters, not a one-off Excel file.')]
+WALK_ALT = {'flowtype': 'Create New Chart: Guided Setup or Preset Templates, then a chart style', 'metrics-expanded': 'Guided Setup’s Metrics step',
+            'seasons': 'Guided Setup’s Date Range step with presets and a league and season picker', 'review': 'Guided Setup’s Review step',
+            'viewchart': 'The finished table with its own filters'}
+
+def walkthrough():
+    tabs = ''.join(
+        f'<button type="button" class="ms-tour__tab" role="tab" id="walk-t{i}" aria-controls="walk-p{i}" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}">'
+        f'<span class="pm-meta-text">{i + 1:02d}</span><span class="ms-tour__lab">{lab}</span><span class="ms-tour__trk" aria-hidden="true"><i></i></span></button>'
+        for i, (k, lab, d) in enumerate(WALK))
+    panels = ''
+    for i, (k, lab, d) in enumerate(WALK):
+        shot = (f'<img src="{A}screens/{k}.webp" alt="{WALK_ALT[k]}" width="1440" height="1024" loading="lazy">' if k else
+                f'<div class="pm-media__fallback">{I["image"]}<span>Export to come</span><span>The {lab} step</span></div>')
+        panels += (f'<div class="ms-walk__p" role="tabpanel" id="walk-p{i}" aria-labelledby="walk-t{i}"{"" if i == 0 else " hidden"}>'
+                   f'<p class="ms-walk__d"><b>Step {i + 1} · {lab}.</b> {d}</p>'
+                   f'<div class="pm-media ms-walk__shot{"" if k else " ms-walk__shot--ph"}" style="--pm-ratio:1440 / 1024">{shot}</div></div>')
+    return (f'<div class="ms-tour ms-walk" data-walk><div class="ms-tour__tabs" role="tablist" aria-label="Guided Setup, step by step">{tabs}</div>{panels}'
+            + _pause('walk') + '</div>')
+
 # ---------- Impact: the scatterplot and heatmap presets, drawn from illustrative data ----------
 def _rnd(seed):
     s = [seed]
@@ -515,7 +545,7 @@ MP_CSS = r"""
 /* Bento: five columns from a 640px stage (01 and 05 full width, 02 tall beside 03 and 04, 06 and 07 share a row); one column below */
 .ms-bento-wrap { container: ms-bento / inline-size; }
 .ms-bento { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
-.ms-bc { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5) var(--space-5) 0; overflow: hidden; }
+.ms-bc { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-5) var(--space-5) 0; overflow: hidden; }
 .ms-bc header { display: grid; gap: var(--space-1); }
 .ms-bc h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
 .ms-bc header p { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
@@ -525,7 +555,8 @@ MP_CSS = r"""
 .ms-bc__chip { text-decoration: none; cursor: pointer; }
 @media (hover: hover) { .ms-bc__chip:hover { box-shadow: inset 0 0 0 1px var(--color-border-strong); color: var(--color-text-primary); } }
 .ms-bc__chip:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
-.ms-bc__fr { position: relative; overflow: hidden; margin: 0 calc(var(--space-5) * -1); border-top: 1px solid var(--color-border-subtle); background: var(--color-bg-surface); }
+.ms-bc__fr { position: relative; overflow: hidden; margin-top: auto; border-radius: var(--radius-md) var(--radius-md) 0 0; background: var(--color-bg-elevated);
+  box-shadow: 0 0 0 1px var(--color-border-default), var(--shadow-sm); }  /* a cropped screen sitting on the card's bottom edge */
 .ms-bc__fr img { position: absolute; top: 0; left: 0; max-width: none; height: auto; }
 @container ms-bento (min-width: 640px) {
   .ms-bento { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -570,6 +601,17 @@ MP_CSS = r"""
 .ms-tour__ring { position: absolute; border-radius: var(--radius-sm); box-shadow: 0 0 0 2px var(--color-annotation); opacity: 0; pointer-events: none; }
 .ms-tour__ring.is-on { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { .ms-tour__layer { transition: transform .7s cubic-bezier(.45,0,.25,1); } .ms-tour__layer img { transition: opacity .35s ease; } .ms-tour__ring { transition: opacity .3s ease; } }
+
+/* Walk-through: one step at a time (tabs and progress track shared with the tour) */
+.ms-walk__p[hidden] { display: none; }
+.ms-walk .ms-tour__tabs { grid-auto-columns: minmax(5.25rem, 1fr); }  /* all seven fit at the column width */
+.ms-walk .ms-tour__lab { white-space: normal; text-wrap: balance; text-align: left; justify-self: start; }
+.ms-walk .ms-tour__tab { align-items: start; grid-template-rows: 1fr auto; }
+.ms-walk__d { margin: 0 0 var(--space-4); min-height: calc(2 * var(--line-body-sm) * var(--type-body-sm)); font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
+.ms-walk__d b { font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-walk__shot { border-radius: var(--radius-md); box-shadow: 0 0 0 1px var(--color-border-subtle), var(--shadow-sm); background: var(--color-bg-elevated); }
+.ms-walk__shot--ph { background: var(--color-bg-surface); }
+.ms-walk.is-playing .ms-tour__tab[aria-selected="true"] .ms-tour__trk i { animation: ms-seg var(--walk-dur, 4500ms) linear forwards; }
 
 /* Charts: the system's cobalt (heatmap ramp) and inks, on a white panel */
 .ms-chart { position: relative; padding: var(--space-5); display: grid; gap: var(--space-1); align-content: start; }
@@ -753,6 +795,26 @@ MP_JS = r"""
     go(0);
     msLoop('tour', tour, function () { if (!playing) { playing = true; tour.classList.add('is-playing'); go(i); } },
                          function () { playing = false; tour.classList.remove('is-playing'); clearTimeout(timer); });
+  });
+
+  // Walk-through: tabs switch steps; it plays through while in view unless paused; arrow keys move between tabs
+  document.querySelectorAll('[data-walk]').forEach(function (w) {
+    var tabs = [].slice.call(w.querySelectorAll('[role="tab"]')), panels = [].slice.call(w.querySelectorAll('[role="tabpanel"]')), i = 0, timer = null, playing = false, DUR = 4500;
+    w.style.setProperty('--walk-dur', DUR + 'ms');
+    function go(k, focus) {
+      i = (k + tabs.length) % tabs.length;
+      tabs.forEach(function (t, j) { t.setAttribute('aria-selected', String(j === i)); t.tabIndex = j === i ? 0 : -1; t.classList.toggle('is-done', j < i); });
+      panels.forEach(function (p, j) { p.hidden = j !== i; });
+      var bar = tabs[i].querySelector('.ms-tour__trk i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+      if (!reduce && panels[i].animate) panels[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+      if (focus) { tabs[i].focus(); tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }
+      clearTimeout(timer); if (playing) timer = setTimeout(function () { go(i + 1); }, DUR);
+    }
+    tabs.forEach(function (t, k) {
+      t.addEventListener('click', function () { go(k); });
+      t.addEventListener('keydown', function (e) { var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); go(i + d, true); });
+    });
+    msLoop('walk', w, function () { if (!playing) { playing = true; w.classList.add('is-playing'); go(i); } }, function () { playing = false; w.classList.remove('is-playing'); clearTimeout(timer); });
   });
 
   // Charts: hover a point or cell for its value; hover or focus a legend item to pick out one brand

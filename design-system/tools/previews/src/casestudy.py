@@ -170,8 +170,8 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 
     section('solution', 'The solution', 'Six design decisions shaped Guided Setup.',
         vis(MP.bento())
-        + sub('Select screens', 'Building a chart, from first click to the finished table.')
-        + vis(MP.tour())),
+        + sub('Step by step', 'Building a chart, from first click to the finished table.')
+        + vis(MP.walkthrough(), 'Guided Setup, step by step')),
 
     section('engineering', 'Design × engineering', 'We designed within the backend’s rules.',
         CS.icon_cards([('layers', 'Backend rules', 'We designed within the rules for valid chart combinations, and asked for a Seasons API.'),
