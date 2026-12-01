@@ -458,6 +458,116 @@ MENSIO = dict(page_title='Mensio Case Study', out='mensio/index.html', sections=
       </dl>
       {stats([('14 wks', 'from research to ship'), ('8 → 5', 'steps from question to chart'), ('6', 'presets for common questions')], ' pm-stats--sm cs-tldr__stats')}''')
 
+# ---------- TL;DR view: the story in five quick blocks, as on Procense and OmniSynkAI ----------
+# Text left, visual right on a surface stage from a 900px column; each block links to its Detailed section.
+# Built from Procense's parts (block, PT_CSS, annotation badges and cards, before/after slider). Imported lazily,
+# because casestudy_procense imports this module.
+# Solution screens, one per row: file, alt, note title, note text, badge x %, badge y % (of the 1440 x 1024 export)
+MS_SHOTS = [
+    ('flowtype', 'Create New Chart: choose Guided Setup (recommended) or Preset Templates, then a chart style.',
+     'Two paths', 'Presets answer the common questions. Guided Setup walks through everything else.', 26.1, 43.1),
+    ('metrics-expanded', 'Guided Setup’s Metrics step: five steps down the left, each metric group phrased as a question.',
+     'One question at a time', 'Metrics, date range, grouping, filters, review. Each step shows only the options that fit.', 15.5, 33.0),
+    ('review', 'Guided Setup’s Review step: every choice as a chip and in a summary, with Edit on each step.',
+     'Check before you fetch', 'Every choice shows up for review, so a missing filter is caught before the data is pulled.', 30.6, 11.2)]
+# What analysts asked over email, and the Guided Setup step that now asks it
+MS_ASKS = [('Which metrics?', 'Metrics'), ('Over what dates?', 'Date range'), ('Broken out by asset or network?', 'Data grouping'),
+           ('Live or replay? Which competitors?', 'Filters')]
+
+def tldr_story():
+    """Returns (html, css, js) for the TL;DR view's story."""
+    import casestudy_procense as CP
+    from cs_parts import STEPS8, LANES, before_after
+    blk = CP._tl_block
+    steps = ('<ol class="ms-tlr">' + ''.join(
+        f'<li><span class="ms-tlr__n">{i + 1}</span><p class="ms-tlr__who">{LANES[lane]}</p>'
+        f'<p class="ms-tlr__t"><span>{t[0]}</span> <span>{t[1]}</span></p></li>' for i, (lane, t, _, _) in enumerate(STEPS8)) + '</ol>')
+    problem = steps + stats([('~1 day', 'per request, end to end'), ('85%', 'of an analyst’s day on requests'),
+                             ('1 in 3', 'requests came back for rework')], ' pm-stats--sm ms-tls__stats')
+    asks = ('<p class="ms-tla__head"><span>What analysts asked</span><span>Guided Setup step</span></p><ol class="ms-tla">'
+            + ''.join(f'<li><p class="ms-tla__q">“{q}”</p>{I["arrow"]}<p class="ms-tla__s">{s}</p></li>' for q, s in MS_ASKS) + '</ol>')
+    research_after = ('<div class="pm-panel pm-panel--accent ms-tl-goal"><p class="pr-tl__k">Design goal</p>'
+                      '<p class="ms-tl-goal__t">Have the product ask the questions an analyst would.</p></div>')
+    road = ('<ol class="ms-tlm">' + ''.join(
+        f'<li><div><p class="ms-tlm__k">Stakeholders wanted</p><h4>{w}</h4></div><div><p class="ms-tlm__k">Interviews showed</p><p>{e}</p></div>'
+        f'<div class="ms-tlm__b"><p class="ms-tlm__k">We built</p><h4>{b}</h4></div></li>' for w, e, b in [
+            ('A left-to-right flow', 'Analysts asked the same follow-ups, in the same order', 'Guided Setup'),
+            ('Only what’s relevant', 'Filters confused customers; 1 in 3 requests needed rework', 'Options that fit each step'),
+            ('Pre-set views', 'Most requests were a metric plus a brand or program', 'Six presets')]) + '</ol>')
+    rows = ''.join(
+        f'<li><div class="pr-tlsc__img ms-pinwrap"><img class="ms-shot" src="{A}screens/{f}.webp" width="1440" height="1024" loading="lazy" alt="{alt}">'
+        f'<button type="button" class="pr-mk pr-mk--btn" data-ann="{i}" style="left:{x}%;top:{y}%" aria-label="Annotation {i + 1}: {t}" aria-describedby="tl-ann-{i}">{i + 1}</button></div>'
+        f'<div class="pm-card pm-card--outlined pr-card pr-note-card" data-ann-card="{i}"><span class="pr-mk pr-mk--key" aria-hidden="true">{i + 1}</span>'
+        f'<div><h4 class="pm-card__title"><button type="button" class="pr-note-card__btn" data-ann-jump="{i}" aria-describedby="tl-ann-{i}">{t}</button></h4>'
+        f'<p class="pm-card__summary" id="tl-ann-{i}">{d}</p></div></div></li>'
+        for i, (f, alt, t, d, x, y) in enumerate(MS_SHOTS))
+    screens = f'<div class="pr-sfig ms-tlsfig" data-ann-fig><ol class="pr-tlsc">{rows}</ol></div>'
+    compare = before_after(f'{A}screens/old-addmetric.webp', 'The old Add Metric dialog: every metric in every category, all at once, as checkboxes.',
+                           f'{A}screens/metrics-expanded.webp', MS_SHOTS[1][1],
+                           'Before: every metric, all at once.', 'After: one question at a time.', w=1440, h=821)
+    html = ('<div class="pr-tls ms-tls">'
+            + blk('problem', 'The problem', 'Every custom chart went through an analyst.',
+                  'Data Explorer showed every metric, grouping and filter at once. So customers emailed a one-line request, and it became eight steps across two people and three tools.',
+                  problem, '#problem', 'See the request process')
+            + blk('research', 'Research', 'The process lived in analysts’ heads.',
+                  'We interviewed the media analysts who handled requests. They asked every customer the same follow-up questions, but none of it was written down.',
+                  asks, '#research', 'See the research', after=research_after)
+            + blk('roadmap', 'Roadmap', 'We built the wishes the interviews backed up.',
+                  'Stakeholders brought a wishlist. We checked each item against the interviews and kept the three that held up.',
+                  road, '#roadmap', 'See the roadmap')
+            + blk('solution', 'The solution', 'One entry point, two paths.',
+                  'Guided Setup asks what an analyst would, one step at a time, and presets cover the most common questions.',
+                  screens, '#solution', 'See every decision')
+            + blk('impact', 'Impact', 'Customers now build their own charts.',
+                  'Shipped in 14 weeks. Customers now make scatterplots and heatmaps the team never built for them, and compare date ranges without stitching charts together in Excel.',
+                  compare, '#impact', 'Read the reflection')
+            + '<p class="pr-tls__cta"><a class="pm-btn pm-btn--secondary" href="#overview">Read the full case study</a></p></div>')
+    mk_css = (CP._between(CP.CSS, '/* Annotation badges', '/* Expand control')
+              + CP._between(CP.CSS, '/* Feature cards: Card --outlined', '/* Thumbnail:'))
+    ann_js = CP._between(CP.JS, '  // Final-screen annotations', '  // Lightbox:').replace(
+        'window.TabletScreen.reveal(btns[i]);', "btns[i].scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });")
+    return html, mk_css + CP.BA_CSS + CP.PT_CSS + MS_TL_CSS, ann_js + CP.BA_JS
+
+MS_TL_CSS = """
+/* ===== Mensio TL;DR story (Procense's blocks, PT_CSS) ===== */
+/* The request: eight steps, number + who + a two-line title; four across from a 480px stage, two below */
+.ms-tlr { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5) var(--space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container pr-tlv (min-width: 480px) { .ms-tlr { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ms-tlr li { display: grid; gap: var(--space-1); align-content: start; }
+.ms-tlr__n { display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: var(--space-2); border-radius: 50%; background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-default); font-family: var(--font-meta); font-size: var(--type-label); font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
+.ms-tlr__who { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.ms-tlr__t { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-tlr__t > span { display: block; }
+.pm-stats.ms-tls__stats { margin: var(--space-6) 0 0; padding-top: var(--space-6); border-top: 1px solid var(--color-border-subtle); align-items: start; }
+.ms-tls__stats .pm-stats__item { justify-content: flex-end; }
+/* What analysts asked -> the step that asks it now */
+.ms-tla__head { margin: 0 0 var(--space-3); display: grid; grid-template-columns: minmax(0, 1fr) 16px 8.5rem; gap: var(--space-3); font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.ms-tla__head span:last-child { grid-column: 3; }
+.ms-tla { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.ms-tla li { display: grid; grid-template-columns: minmax(0, 1fr) 16px 8.5rem; gap: var(--space-3); align-items: center; }
+.ms-tla li > .pm-icon { width: 16px; height: 16px; color: var(--color-text-tertiary); }
+.ms-tla__q { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
+.ms-tla__s { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-xs); font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-tl-goal { display: grid; gap: var(--space-2); padding: var(--panel-p); }
+.ms-tl-goal__t { margin: 0; font-size: var(--type-h4); line-height: var(--line-h4); font-weight: var(--weight-medium); color: var(--color-text-primary); text-wrap: balance; }
+/* Roadmap: wish -> evidence -> built; three columns from a 560px stage, stacked below */
+.ms-tlm { list-style: none; margin: 0; padding: 0; display: grid; }
+.ms-tlm li { display: grid; gap: var(--space-3); padding: var(--space-4) 0; border-top: 1px solid var(--color-border-subtle); }
+.ms-tlm li:first-child { border-top: 0; padding-top: 0; } .ms-tlm li:last-child { padding-bottom: 0; }
+@container pr-tlv (min-width: 560px) { .ms-tlm li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); column-gap: var(--space-5); } }
+.ms-tlm__k { margin: 0 0 var(--space-1); font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.ms-tlm h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-tlm p:not(.ms-tlm__k) { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
+.ms-tlm__b h4 { color: var(--color-action-selected-text); }
+/* Solution screens with coral badges */
+.ms-tlsfig { margin: 0; }
+.ms-pinwrap { position: relative; isolation: isolate; }
+.ms-pinwrap .pr-mk--btn { z-index: 1; }
+.ms-shot { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-sm); }
+"""
+
 if __name__ == '__main__':
+    _h, _c, _j = tldr_story()
+    MENSIO.update(tldr_after=_h, css=_c, js=_j)
     print(len(render(MENSIO)))
 
