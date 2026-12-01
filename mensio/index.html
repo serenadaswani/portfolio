@@ -1291,6 +1291,10 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
 .cs-tl__dot.is-done .cs-tl__dn { opacity: 0; } .cs-tl__dot.is-done .cs-tl__ck { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { .cs-tl__dot, .cs-tl__dn, .cs-tl__ck { transition: background-color .35s ease, color .35s ease, opacity .25s ease; } }
 .cs-tl__dot:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+/* Hover and the current step: the dot grows (13 → 15 of the drawing, as on the older Mensio page) and the current one glows cobalt */
+.cs-tl__dot[aria-pressed="true"] { transform: translate(-50%, -50%) scale(1.15); box-shadow: 0 0 0 3px var(--color-bg-canvas), 0 3px 8px color-mix(in srgb, var(--color-action-primary) 40%, transparent); }
+@media (hover: hover) { .cs-tl__dot:hover { transform: translate(-50%, -50%) scale(1.15); } }
+@media (prefers-reduced-motion: no-preference) { .cs-tl__dot { transition: transform .2s cubic-bezier(.22,1,.36,1), box-shadow .25s ease, background-color .35s ease, color .35s ease; } }
 @media (pointer: coarse) { .cs-tl__dot::after { content: ""; position: absolute; inset: -8px; } }
 .cs-tl__detail, .cs-tl__list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 .cs-tl__detail { margin-top: var(--space-5); padding: var(--space-5); border-radius: var(--radius-md); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-xs); min-height: 7.5rem; }  /* white, like a default Panel */
