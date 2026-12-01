@@ -44,6 +44,7 @@ STEPS8 = [
  (1, ['Revises', 'the pull'], 'above-right', 'About 1 in 3 requests come back, often a month later, for roughly an hour of rework.'),
 ]
 
+CHECK = _l('check', 'pm-icon cs-tl__ck')
 def timeline():
     VW, LT, LH = 680, 0, 120
     xs = [134 + i * 68 for i in range(8)]
@@ -64,7 +65,8 @@ def timeline():
     for i in range(7):
         (ax, ay), (bx, by) = pts[i], pts[i + 1]
         kk = (bx - ax) * 0.8
-        svg += f'<path class="cs-tl__seg" data-seg="{i + 1}" d="M{ax},{ay} C{ax + kk},{ay} {bx - kk},{by} {bx},{by}"/>'
+        d = f'M{ax},{ay} C{ax + kk},{ay} {bx - kk},{by} {bx},{by}'
+        svg += f'<path class="cs-tl__seg" d="{d}"/><path class="cs-tl__fill" data-seg="{i + 1}" pathLength="1" d="{d}"/>'
     for i, ((x, y), (lane, lab, pos, desc)) in enumerate(zip(pts, STEPS8)):
         below = pos.startswith('below')
         anchor = 'end' if pos.endswith('left') else ('start' if pos.endswith('right') else 'middle')
@@ -76,7 +78,7 @@ def timeline():
     # Real buttons sit over the dots, positioned in % of the drawing, so the steps are focusable and keyboard-driven
     btns = ''.join(
         f'<button type="button" class="cs-tl__dot" data-i="{i}" style="left:{x / VW * 100:.3f}%;top:{y / VH * 100:.3f}%" '
-        f'aria-label="Step {i + 1} of 8, {LANES[s[0]]}: {" ".join(s[1])}" aria-pressed="false">{i + 1}</button>'
+        f'aria-label="Step {i + 1} of 8, {LANES[s[0]]}: {" ".join(s[1])}" aria-pressed="false"><span class="cs-tl__dn">{i + 1}</span>{CHECK}</button>'
         for i, ((x, y), s) in enumerate(zip(pts, STEPS8)))
     data = ''.join(f'<template data-step="{i}">{LANES[s[0]]}|{" ".join(s[1])}|{s[3]}</template>' for i, s in enumerate(STEPS8))
     vert = '<ol class="cs-tl__list">' + ''.join(
@@ -86,9 +88,10 @@ def timeline():
              [('8', 'steps'), ('3', 'roles'), ('3', 'tools'), ('~1 day', 'end to end')]) + '</dl>')
     return ('<div class="cs-tl" data-tl>' + facts + data +
             f'<div class="cs-tl__wide"><div class="cs-tl__stage">{svg}{btns}</div>'
-            '<div class="cs-tl__detail" aria-live="polite"><span class="cs-tl__num cs-tl__num--lg" data-n>8</span><div>'
+            '<div class="cs-tl__detail" data-tl-live><span class="cs-tl__num cs-tl__num--lg" data-n>8</span><div data-tl-body>'
             '<p class="cs-tl__who" data-who>The whole request</p><p class="cs-tl__t" data-t>8 steps and 7 handoffs for one chart</p>'
-            '<p class="cs-tl__d" data-d>About a day end to end. Hover, tap or use the arrow keys on a step to see what happened there.</p></div></div></div>'
+            '<p class="cs-tl__d" data-d>About a day end to end. Hover, tap or use the arrow keys on a step to see what happened there.</p></div></div>'
+            f'<div class="cs-tl__bar"><button type="button" class="pm-btn pm-btn--ghost pm-btn--sm" aria-pressed="false" data-tl-toggle hidden>{I["pause"]}<span>Pause</span></button></div></div>'
             f'<div class="cs-tl__narrow">{vert}<p class="cs-tl__sum">8 steps and 7 handoffs for one chart, about a day end to end. About 1 in 3 come back for rework.</p></div>'
             '</div>')
 
@@ -200,17 +203,22 @@ PARTS_CSS = r"""
 .cs-tl__lbl { fill: var(--color-text-secondary); font-family: var(--font-sans); font-size: 13px; }
 .cs-tl__lbl.is-on { fill: var(--color-text-primary); font-weight: var(--weight-medium); }
 .cs-tl__seg { fill: none; stroke: var(--color-border-default); stroke-width: 2; }
-.cs-tl__seg.is-on { stroke: var(--color-text-primary); }
+.cs-tl__fill { fill: none; stroke: var(--color-action-primary); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .cs-tl__loop { fill: none; stroke: var(--color-text-tertiary); stroke-width: 1.5; stroke-dasharray: 5 5; }
 .cs-tl__arrowhead { stroke: var(--color-text-tertiary); }
 .cs-tl__loop-t { fill: var(--color-text-secondary); font-family: var(--font-sans); font-size: 13px; }
 .cs-tl__dot { position: absolute; width: 28px; height: 28px; transform: translate(-50%, -50%); display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
   background: var(--color-bg-inverse); color: var(--color-text-inverse); font: var(--weight-medium) var(--type-label) / 1 var(--font-sans); font-variant-numeric: tabular-nums; cursor: pointer; box-shadow: 0 0 0 3px var(--color-bg-canvas); }
-.cs-tl__dot[aria-pressed="true"] { background: var(--color-action-primary); color: var(--color-text-on-accent); }
+.cs-tl__dot.is-done, .cs-tl__dot[aria-pressed="true"] { background: var(--color-action-primary); color: var(--color-text-on-accent); }
+.cs-tl__dn, .cs-tl__ck { grid-area: 1 / 1; } .cs-tl__ck { width: 14px; height: 14px; opacity: 0; }
+.cs-tl__dot.is-done .cs-tl__dn { opacity: 0; } .cs-tl__dot.is-done .cs-tl__ck { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { .cs-tl__dot, .cs-tl__dn, .cs-tl__ck { transition: background-color .35s ease, color .35s ease, opacity .25s ease; } }
 .cs-tl__dot:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
 @media (pointer: coarse) { .cs-tl__dot::after { content: ""; position: absolute; inset: -8px; } }
 .cs-tl__detail, .cs-tl__list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); align-items: start; }
-.cs-tl__detail { margin-top: var(--space-5); padding: var(--space-5); border-radius: var(--radius-md); background: var(--color-bg-surface); min-height: 7.5rem; }
+.cs-tl__detail { margin-top: var(--space-5); padding: var(--space-5); border-radius: var(--radius-md); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-xs); min-height: 7.5rem; }  /* white, like a default Panel */
+.cs-tl__bar { display: flex; justify-content: flex-end; margin-top: var(--space-3); }
+.cs-tl__bar .pm-btn[hidden] { display: none; }
 .cs-tl__num { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-bg-inverse); color: var(--color-text-inverse); font: var(--weight-medium) var(--type-label) / 1 var(--font-sans); font-variant-numeric: tabular-nums; }
 .cs-tl__num--lg { width: 40px; height: 40px; font-size: var(--type-body-md); }
 .cs-tl__who { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
@@ -321,30 +329,55 @@ PARTS_JS = r"""
     }
   });
 
-  // Request timeline: hover, focus, tap or arrow keys pick a step; the path fills up to it and the panel explains it
+  // Request timeline: plays through the steps on its own, like Procense's Fig. 1 (every 3.5s; not with reduced motion,
+  // and only in the wide layout). The path fills toward the next step while one is shown; passed steps turn cobalt with a check.
+  // Hover or focus a step to hold the tour there; a click stops it on that step. Pause/Play (WCAG 2.2.2); it rests off screen.
+  // The detail panel is announced only after someone interacts, so the tour doesn't talk over the page.
   document.querySelectorAll('[data-tl]').forEach(function (tl) {
-    var dots = [].slice.call(tl.querySelectorAll('.cs-tl__dot')), segs = tl.querySelectorAll('.cs-tl__seg'), lbls = tl.querySelectorAll('.cs-tl__lbl');
+    var dots = [].slice.call(tl.querySelectorAll('.cs-tl__dot')), fills = [].slice.call(tl.querySelectorAll('.cs-tl__fill')), lbls = tl.querySelectorAll('.cs-tl__lbl');
     var steps = [].map.call(tl.querySelectorAll('template[data-step]'), function (t) { return t.innerHTML.split('|'); });
     var n = tl.querySelector('[data-n]'), who = tl.querySelector('[data-who]'), tt = tl.querySelector('[data-t]'), dd = tl.querySelector('[data-d]');
-    var base = [n.textContent, who.textContent, tt.textContent, dd.textContent], pinned = -1;
+    var live = tl.querySelector('[data-tl-live]'), body = tl.querySelector('[data-tl-body]'), tog = tl.querySelector('[data-tl-toggle]'), wideEl = tl.querySelector('.cs-tl__wide');
+    var N = steps.length, STEP = 3500, cur = -1, stopped = false, hold = false, offscreen = false, timer = null, creep = null;
+    var PAUSE = __PAUSE__, PLAY = __PLAY__;
+    function fill(k, to, ms) { var f = fills[k - 1]; if (!f) return; f.style.transition = reduce || !ms ? 'none' : 'stroke-dashoffset ' + ms + 'ms linear'; f.style.strokeDashoffset = to; }
     function show(i) {
-      dots.forEach(function (d, j) { d.setAttribute('aria-pressed', String(j === i)); });
-      segs.forEach(function (s) { s.classList.toggle('is-on', i >= 0 && +s.dataset.seg <= i); });
+      var changed = i !== cur; cur = i; clearTimeout(creep);
+      dots.forEach(function (d, j) { d.setAttribute('aria-pressed', String(j === i)); d.classList.toggle('is-done', j < i); });
+      fills.forEach(function (f, k) { fill(k + 1, k + 1 <= i ? 0 : 1, k + 1 === i && changed ? 450 : 0); });
       lbls.forEach(function (l) { l.classList.toggle('is-on', +l.dataset.lbl === i); });
-      if (i < 0) { n.textContent = base[0]; who.textContent = base[1]; tt.textContent = base[2]; dd.textContent = base[3]; return; }
-      var s = steps[i]; n.textContent = i + 1; who.textContent = 'Step ' + (i + 1) + ' of 8 · ' + s[0]; tt.textContent = s[1]; dd.textContent = s[2];
+      var s = steps[i]; n.textContent = i + 1; who.textContent = 'Step ' + (i + 1) + ' of ' + N + ' · ' + s[0]; tt.textContent = s[1]; dd.textContent = s[2];
+      if (changed && !reduce && body.animate) [n, body].forEach(function (el, k) { el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: k * 60, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }); });
     }
+    function wide() { return wideEl.offsetParent !== null; }
+    function canRun() { return !reduce && !stopped && !hold && !offscreen && wide(); }
+    function tick() {
+      clearTimeout(timer); clearTimeout(creep);
+      if (cur >= 0 && cur < N - 1) fill(cur + 1, 1, 0);  // pull back any part-filled segment
+      if (!canRun()) return;
+      if (cur < 0) show(0);
+      if (cur < N - 1) creep = setTimeout(function () { if (canRun()) fill(cur + 1, 0, STEP - 500); }, 460);  // arrives as the next step opens
+      timer = setTimeout(function () { if (canRun()) show((cur + 1) % N); tick(); }, STEP);
+    }
+    function syncBtn() { tog.setAttribute('aria-pressed', String(stopped)); tog.innerHTML = (stopped ? PLAY : PAUSE) + '<span>' + (stopped ? 'Play' : 'Pause') + '</span>'; }
+    function interact() { live.setAttribute('aria-live', 'polite'); }
     dots.forEach(function (d, i) {
-      d.addEventListener('mouseenter', function () { show(i); });
-      d.addEventListener('focus', function () { show(i); });
-      d.addEventListener('click', function () { pinned = pinned === i ? -1 : i; show(pinned < 0 ? i : pinned); });
+      d.addEventListener('mouseenter', function () { hold = true; show(i); tick(); });
+      d.addEventListener('focus', function () { hold = true; interact(); show(i); tick(); });
+      d.addEventListener('click', function () { stopped = true; interact(); show(i); syncBtn(); tick(); });
       d.addEventListener('keydown', function (e) {
         var k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!k) return;
-        e.preventDefault(); dots[(i + k + dots.length) % dots.length].focus();
+        e.preventDefault(); dots[(i + k + N) % N].focus();
       });
     });
-    tl.querySelector('.cs-tl__stage').addEventListener('mouseleave', function () { show(pinned); });
-    tl.addEventListener('focusout', function (e) { if (!tl.contains(e.relatedTarget)) show(pinned); });
+    tl.querySelector('.cs-tl__stage').addEventListener('mouseleave', function () { hold = false; tick(); });
+    tl.addEventListener('focusout', function (e) { if (!tl.contains(e.relatedTarget)) { hold = false; tick(); } });
+    tog.addEventListener('click', function () { stopped = !stopped; interact(); syncBtn(); tick(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { offscreen = !es[0].isIntersecting; tick(); }).observe(tl);
+    window.addEventListener('resize', tick);
+    document.querySelectorAll('[data-views] > [role="tablist"] > [role="tab"]').forEach(function (t) { t.addEventListener('click', function () { setTimeout(tick, 0); }); });
+    if (!reduce) tog.hidden = false;
+    syncBtn(); tick();
   });
 """
 PARTS_JS = PARTS_JS.replace('__PLAY__', repr(I['play'])).replace('__PAUSE__', repr(I['pause']))

@@ -259,12 +259,6 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
 .cs-prose { display: grid; gap: var(--space-4); max-width: var(--reading-max-width); }
 .cs-prose p, .cs-iter p { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); color: var(--color-text-secondary); text-wrap: pretty; }
 .cs-section .pm-panel__body p { margin: 0; }
-.cs-section > .pm-stats { align-items: start; } .cs-section > .pm-stats .pm-stats__item { justify-content: flex-end; }  /* values share a top line when labels wrap */
-.cs-sub { margin-top: var(--space-6); display: grid; gap: var(--space-1); }
-.cs-sub__k { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
-.cs-sub .cs-h3 { margin: 0; }
-.cs-bullets { margin: 0; padding-left: 1.25em; display: grid; gap: var(--space-2); max-width: var(--reading-max-width); font-size: var(--type-body-md); line-height: var(--line-body-md); color: var(--color-text-secondary); }
-.cs-bullets li::marker { color: var(--color-text-tertiary); }
 .cs-goal { font-size: var(--type-h4) !important; line-height: var(--line-h4) !important; color: var(--color-text-primary); }
 
 .cs-pair { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
@@ -547,6 +541,13 @@ def tldr_story():
     return html, mk_css + CP.PT_CSS + MS_TL_CSS, ann_js
 
 MS_TL_CSS = """
+/* Mensio body: subsections, bullets, stat values on one top line */
+.cs-section > .pm-stats { align-items: start; } .cs-section > .pm-stats .pm-stats__item { justify-content: flex-end; }  /* values share a top line when labels wrap */
+.cs-sub { margin-top: var(--space-6); display: grid; gap: var(--space-1); }
+.cs-sub__k { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.cs-sub .cs-h3 { margin: 0; }
+.cs-bullets { margin: 0; padding-left: 1.25em; display: grid; gap: var(--space-2); max-width: var(--reading-max-width); font-size: var(--type-body-md); line-height: var(--line-body-md); color: var(--color-text-secondary); }
+.cs-bullets li::marker { color: var(--color-text-tertiary); }
 /* ===== Mensio TL;DR story (Procense's blocks, PT_CSS) ===== */
 /* The request: eight steps, number + who + a two-line title; four across from a 480px stage, two below */
 .ms-tlr { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5) var(--space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
