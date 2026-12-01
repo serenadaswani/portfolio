@@ -17,3 +17,6 @@ mensio/assets/Mensio - Existing UI Error State Recordings/
 
 # Duplicate export zips (sources stay as PNG)
 mensio/Figma/**/*.zip
+
+# Full-size personal photos (only the cropped portrait in assets/about/ is published)
+/IMG_*

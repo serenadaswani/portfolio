@@ -13,10 +13,16 @@ FEATURED = [  # strongest first: full width. Heading + a one-line summary, writt
 MORE = [  # two-up below
     ('apple', 'Redesigning QA report creation for a projected 30% lift in adoption', 'Simplified report creation, organization, and review across internal QA teams.', ['Product design', 'Redesign', 'Internal'], '', 'apple/index.html'),
     ('omni', 'Introducing AI autofill to cut e-commerce listing time by 60%', 'Helped sellers generate, refine, and customize product listings with AI.', ['Product design', 'AI', 'Web'], '', 'omnisynkai/index.html')]
-ROLES = [('D', 'Deploy', 'Product designer', 'Jan 2026 – Present', True, 'Product design for Mensio, and a design system adopted across Deploy’s products.'),
-         ('A', 'Apple', 'UI/UX designer, contract', 'Aug 2024 – Dec 2025', False, 'Sole designer on an internal QA reporting tool.'),
-         ('O', 'OmniSynkAI', 'Product design intern', 'Jul – Sep 2024', False, 'Designed an AI autofill feature for inventory listings.'),
-         ('P', 'Procense', 'UI/UX designer, contract', 'Jan 2022 – Aug 2024', False, 'Sole designer for a B2B enterprise platform for manufacturing QA.')]
+# Titles match the résumé (Serena, 2026-12-01); the last field is the one-line scope shown under each role
+ROLES = [('D', 'Deploy', 'UX/UI designer', 'Jan 2026 – Present', True, 'Mensio’s chart builder, and a design system used across 4 products.'),
+         ('A', 'Apple', 'UX/UI designer, contract', 'Aug 2024 – Dec 2025', False, 'Sole designer on an internal QA reporting tool.'),
+         ('O', 'OmniSynkAI', 'Product design intern', 'Jul – Sep 2024', False, 'Designed AI autofill for e-commerce product listings.'),
+         ('P', 'Procense', 'Product designer, contract', 'Jan 2022 – Aug 2024', False, 'Sole designer on a tablet app that digitized manufacturing QA forms.')]
+# How I work: three strengths, drawn from the résumé (DRAFT for Serena to edit)
+WORK = [('Complex data, made simple', 'I turn day-long, multi-tool processes into a few guided steps people can finish on their own.'),
+        ('Systems and accessibility', 'I build and maintain design systems, and check every component against WCAG AA.'),
+        ('Prototyping in code', 'I prototype in code to test ideas early and hand engineers something real.')]
+EDUCATION = ('University of California, Davis', 'B.A. Design, minor in Psychology', '2020 – 2023')
 SOCIAL = [('LinkedIn', 'https://www.linkedin.com/in/serena-daswani'), ('GitHub', 'https://github.com/serenadaswani')]  # Framer removed (Serena, 2026-12-01)
 SECTIONS = ['Work', 'About']
 BIO = ['I’m a product designer in San Francisco who turns complexity into clarity. I’m designing at Deploy; before that I designed at Apple and Procense, and interned at OmniSynkAI.',
@@ -90,7 +96,7 @@ def tl_item(i, n, m, org, r, yrs, now, scope=''):
             f'<span class="lp-tl__date pm-meta-text">{date_nb(yrs)}</span>'
             '<span class="lp-tl__dot" aria-hidden="true"></span>'
             f'<div class="lp-tl__body"><h4 class="lp-tl__org">{logo(org)}<span class="pm-sr">{org}</span></h4>'
-            f'<span class="lp-tl__role">{r}</span></div></li>')
+            f'<span class="lp-tl__role">{r}</span>' + (f'<span class="lp-tl__scope">{scope}</span>' if scope else '') + '</div></li>')
 
 def ext(label, href):
     return f'<a class="pm-link pm-link--subtle" href="{href}" target="_blank" rel="noopener">{label}<span class="pm-sr"> (opens in a new tab)</span></a>'
@@ -144,7 +150,7 @@ body { background: var(--color-bg-canvas); }
    Animation (once, when the section comes into view): the line grows from the oldest role up to the present one,
    each row and dot appearing as the line reaches it, and lands on the current role with a small pulse.
    Static with reduced motion or without JS. */
-.lp-tl { --lp-row: 76px; --lp-date: 9.5rem; --lp-gap: var(--space-5); --lp-dur: calc(var(--motion-duration-base) * 7);
+.lp-tl { --lp-row: 104px; --lp-date: 9.5rem; --lp-gap: var(--space-5); --lp-dur: calc(var(--motion-duration-base) * 7);
   position: relative; list-style: none; margin: 0; padding: 0; }
 .lp-tl::before { content: ""; position: absolute; left: calc(var(--lp-date) + var(--lp-gap) + 5px); top: calc(var(--lp-row) / 2); bottom: calc(var(--lp-row) / 2); width: 2px; border-radius: 1px; background: var(--color-border-default); transform-origin: 50% 100%; }
 .lp-tl__item { display: grid; grid-template-columns: var(--lp-date) 12px minmax(0, 1fr); column-gap: var(--lp-gap); align-items: center; height: var(--lp-row); }
@@ -155,8 +161,9 @@ body { background: var(--color-bg-canvas); }
 .lp-tl__body { display: grid; gap: var(--space-1); justify-items: start; min-width: 0; }
 .lp-tl__org { margin: 0; display: flex; align-items: center; min-height: 26px; }
 .lp-tl .lp-logo { display: block; width: auto; color: var(--color-text-primary); }
-.lp-tl__role { font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
-@container lp-body (max-width: 479px) { .lp-tl { --lp-date: 6.5rem; --lp-gap: var(--space-4); } }
+.lp-tl__role { font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-primary); }
+.lp-tl__scope { font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
+@container lp-body (max-width: 479px) { .lp-tl { --lp-row: 132px; --lp-date: 6.5rem; --lp-gap: var(--space-4); } }
 
 .lp-anim .lp-tl::before { transform: scaleY(0); }
 .lp-anim .lp-tl__dot { transform: scale(0); }
