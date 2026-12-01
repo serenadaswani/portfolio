@@ -187,38 +187,55 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 # Every case study ends with real cards for two other projects (render picks them by the page's card id unless the page
 # passes its own 'more'). Apple isn't offered as a next read yet: its card has no public screenshot.
 MORE_SHOT = {'mensio': ('../mensio/index.html', '../mensio/assets/screens/new-metrics.webp', 'Mensio on a laptop: a brand partner’s request beside the finished trend line chart'),
-             'procense': ('../procense/index.html', '../procense/assets/screens/landscape-qc-tests.webp', 'Procense’s QC tests screen on a tablet'),
-             'omni': ('../omnisynkai/index.html', '../omnisynkai/assets/screens/03-listing-autofilled.jpg', 'OmniSynkAI’s product listing, filled in by AI autofill')}
+             'procense': ('../procense/index.html', '../procense/assets/screens/landscape-qc-tests.webp', 'Procense on a tablet: the QC tests screen'),
+             'omni': ('../omnisynkai/index.html', '../omnisynkai/assets/screens/03-listing-autofilled.jpg', 'OmniSynkAI on a laptop: a product listing filled in by AI autofill')}
 NEXT_READS = {'mensio': ['procense', 'omni'], 'procense': ['mensio', 'omni'], 'omni': ['mensio', 'procense'], 'apple': ['mensio', 'procense']}
-MORE_MENSIO = [('procense', '../procense/index.html', '../procense/assets/screens/landscape-qc-tests.webp', 'Procense’s QC tests screen on a tablet'),
-               ('omni', '../omnisynkai/index.html', '../omnisynkai/assets/screens/03-listing-autofilled.jpg', 'OmniSynkAI’s product listing, filled in by AI autofill')]
+MORE_MENSIO = [('procense', '../procense/index.html', '../procense/assets/screens/landscape-qc-tests.webp', 'Procense on a tablet: the QC tests screen'),
+               ('omni', '../omnisynkai/index.html', '../omnisynkai/assets/screens/03-listing-autofilled.jpg', 'OmniSynkAI on a laptop: a product listing filled in by AI autofill')]
 def more_cards(items):
-    """The landing's brand cards for the next reads: the screenshot docked in the card's bottom-right corner, cropped by its
-    edges (Serena, 2026-12-01). Mensio's sits in the landing's laptop (its hero's final frame) instead of a flat screenshot;
-    the whole laptop lifts with the card on hover, like the screenshots do."""
+    """The landing's brand cards for the next reads (Serena, 2026-12-01): the project's device, the same as the landing carousel
+    (Mensio and OmniSynkAI on the laptop, Procense on the tablet, each on its final frame), docked in the card's bottom-right
+    corner and cropped by its edges; the whole device lifts with the card on hover. The logo sits above the title and a
+    "View case study" link sits top right (the whole card is the link)."""
     import io, contextlib
     with contextlib.redirect_stdout(io.StringIO()):
         import landing as L
-    import mensio_hero as MH
+    import mensio_hero as MH, procense_hero as PH, omnisynkai_hero as OH
+    art = {'mensio': lambda: MH.card('../mensio/assets/screens/'), 'procense': lambda: PH.card('../procense/assets/screens'),
+           'omni': lambda: OH.card('../omnisynkai/assets/hero', uid='more')}
     by = {q[0]: q for q in L.FEATURED + L.MORE}
     out = ''
     for k, href, img, alt in items:
         k_, t, sub, b, e, _ = by[k]
-        shot = (f'<div class="lp-shot lp-shot--dev" role="img" aria-label="{alt}">{MH.card("../mensio/assets/screens/")}</div>' if k == 'mensio'
-                else f'<div class="lp-shot"><img src="{img}" alt="{alt}" loading="lazy"></div>')
+        shot = f'<div class="lp-shot lp-shot--dev lp-shot--{k}" role="img" aria-label="{alt}">{art[k]()}</div>'
         h = L.card((k, t, sub, b, e, href)).replace('<div class="lp-shot" aria-hidden="true"></div>', shot)
+        h = h.replace('<div class="pm-card__copy">', f'<div class="pm-card__copy"><span class="cs-more__cta" aria-hidden="true">View case study{I["arrow"]}</span>', 1)
         out += f'<li>{h}</li>'
     css = L.PAGE_CSS[L.PAGE_CSS.index('/* Project cards (after Apple Music'):L.PAGE_CSS.index("/* ===== Landing composition")]
-    css += ('.lp-shot { overflow: hidden; }\n.lp-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; border-radius: inherit; }\n')
-    if any(k == 'mensio' for k, *_ in items):
-        css += MH.CSS + MH.CARD_CSS + """
-/* Mensio's laptop in the docked shot: no white fill or frame of its own; the lid fills the shot from its top-left corner and runs
-   past the card's right and bottom edges like the screenshots. The shot (laptop included) is what lifts on hover. */
+    used = {k for k, *_ in items}
+    if 'mensio' in used: css += MH.CSS + MH.CARD_CSS
+    if 'procense' in used: css += PH.CSS + PH.CARD_CSS
+    if 'omni' in used: css += OH.CSS + OH.CARD_CSS
+    css += """
+/* Devices in the docked shot: no white fill or frame of their own; each device fills the shot from its top-left corner and
+   runs past the card's right and bottom edges like a screenshot would. The shot, device included, is what lifts on hover. */
 .lp-shot--dev { container-type: size; overflow: visible; background: none; box-shadow: none; }
 .lp-shot--dev::after { display: none; }
-.lp-shot--dev .mh.mh--card .md { --u: 1.74cqw; left: 0; top: 0; transform: none; }
-.lp-shot--dev .md-base { display: none; }
+.lp-shot--dev .mh.mh--card .md, .lp-shot--dev .oh.oh--card .od { --u: 1.74cqw; left: 0; top: 0; transform: none; }
+.lp-shot--dev .md-base, .lp-shot--dev .od-base { display: none; }
 .lp-shot--dev .mh--card .mh-q { left: calc(1.5 * var(--u)); top: calc(19 * var(--u)); }
+.lp-shot--dev .ph--card .ph-stage { --u: 1.92cqw; left: calc(-24 * var(--u)); top: calc(-1.65 * var(--u)); transform: none; }
+/* Copy: the logo above the title (not top right), and "View case study" top right */
+.cs-more .lp-tint .pm-card__copy > .lp-card-logo { position: static !important; margin: 0 0 var(--space-4) !important; }
+.cs-more .lp-tint .pm-card__copy { padding-right: var(--space-8) !important; }
+.cs-more .lp-tint .pm-card__meta { margin-right: 0 !important; }
+.cs-more__cta { position: absolute; z-index: 1; top: var(--space-8); right: var(--space-8); display: inline-flex; align-items: center; gap: var(--space-2);
+  font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-on-image); }
+.cs-more__cta .pm-icon { width: 16px; height: 16px; }
+@media (hover: hover) { .cs-more .pm-card:hover .cs-more__cta { text-decoration: underline; text-underline-offset: .2em; } }
+@media (prefers-reduced-motion: no-preference) { .cs-more__cta .pm-icon { transition: transform var(--motion-duration-base) var(--motion-ease); }
+  @media (hover: hover) { .cs-more .pm-card:hover .cs-more__cta .pm-icon { transform: translateX(2px); } } }
+@container pm-showcase (max-width: 479px) { .cs-more__cta { top: var(--space-6); right: var(--space-6); } }
 """
     return out, css
 
