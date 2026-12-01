@@ -95,14 +95,15 @@ def timeline():
             f'<div class="cs-tl__narrow">{vert}<p class="cs-tl__sum">8 steps and 7 handoffs for one chart, about a day end to end. About 1 in 3 come back for rework.</p></div>'
             '</div>')
 
-# ---------- Customer emails, as clippings cut from an inbox (illustration: a torn bottom edge, a slight tilt) ----------
+# ---------- Customer emails: email cards in segments (subject bar · sender · message · reply bar) ----------
 def _chip(icon, text): return f'<li class="pm-badge">{_l(icon, "pm-icon")}{text}</li>'
 def _mail(who, subject, body):
-    return (f'<li class="cs-clip"><article class="cs-mail" aria-label="Email from {who}: {subject}">'
-            f'<p class="cs-mail__subj">{subject}</p>'
+    return (f'<li><article class="pm-panel cs-mail" aria-label="Email from {who}: {subject}">'
+            f'<div class="cs-mail__bar"><span class="cs-mail__ic" aria-hidden="true">{_l("mail")}</span><p class="cs-mail__subj">{subject}</p></div>'
             f'<header class="cs-mail__head"><span class="cs-mail__av" aria-hidden="true">{I["user"]}</span>'
-            f'<div><p class="cs-mail__from">{who}</p><p class="cs-mail__to">to Mensio analytics team</p></div></header>'
-            f'{body}</article></li>')
+            f'<dl class="cs-mail__meta"><div><dt>From</dt><dd class="cs-mail__from">{who}</dd></div><div><dt>To</dt><dd>Mensio analytics team</dd></div></dl></header>'
+            f'<div class="cs-mail__msg">{body}</div>'
+            f'<div class="cs-mail__foot" aria-hidden="true"><span class="cs-mail__reply">{_l("reply")}Reply</span></div></article></li>')
 def emails():
     e1 = _mail('Client, media agency', 'Sponsorship value by team',
                '<p class="cs-mail__body">We filtered to home games to avoid double counting. <mark>Is this right?</mark></p>')
@@ -237,27 +238,33 @@ PARTS_CSS = r"""
 @container cs-tl (min-width: 560px) { .cs-tl__wide { display: block; } .cs-tl__narrow { display: none; } }
 @container cs-tl (max-width: 559px) { .cs-tl__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); } .cs-tl__facts > div { padding: 0; border-left: 0; } }
 
-/* Customer emails: clippings. Each is a white email cut out of an inbox, with a torn bottom edge (mask) and a slight tilt;
-   the shadow sits on the wrapper (a mask would clip it). The question each customer asked is marked in annotation coral. */
-.cs-mails { container-type: inline-size; list-style: none; margin: 0; padding: var(--space-2) 0 var(--space-4); display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
-@container (min-width: 560px) { .cs-mails { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); padding-inline: var(--space-2); } .cs-clip:nth-child(2) { margin-top: var(--space-8); } }
-.cs-clip { filter: drop-shadow(0 1px 1px rgb(15 27 45 / 8%)) drop-shadow(0 6px 14px rgb(15 27 45 / 10%)); transform: rotate(-1.2deg); }
-.cs-clip:nth-child(2) { transform: rotate(1deg); }
-.cs-mail { --tear: 10px; display: grid; gap: var(--space-3); padding: var(--space-5) var(--space-5) calc(var(--space-6) + var(--tear)); background: var(--color-bg-elevated);
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear)) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--tear)) var(--tear) repeat-x;
-          mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear)) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--tear)) var(--tear) repeat-x; }
-.cs-mail__subj { margin: 0; font-size: var(--type-body-lg); line-height: var(--line-body-lg); font-weight: var(--weight-medium); color: var(--color-text-primary); text-wrap: balance; }
-.cs-mail__head { display: flex; align-items: center; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border-subtle); }
-.cs-mail__av { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--color-bg-sunken); color: var(--color-text-tertiary); }
+/* Customer emails: a default Panel per email, split into segments by hairlines: subject bar (surface), sender (From / To),
+   the message, and a quiet reply bar. The question each customer asked is marked in annotation coral. */
+.cs-mails { container-type: inline-size; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+@container (min-width: 560px) { .cs-mails { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cs-mails > li { display: flex; }
+.cs-mails + .cs-note { margin-top: var(--space-4); }
+.cs-mail { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.cs-mail__bar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--color-bg-surface); border-bottom: 1px solid var(--color-border-subtle); }
+.cs-mail__ic { display: grid; color: var(--color-text-tertiary); } .cs-mail__ic .pm-icon { width: 16px; height: 16px; }
+.cs-mail__subj { margin: 0; min-width: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.cs-mail__head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); border-bottom: 1px solid var(--color-border-subtle); }
+.cs-mail__av { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--color-bg-sunken); color: var(--color-text-tertiary); }
 .cs-mail__av .pm-icon { width: 16px; height: 16px; }
-.cs-mail__from { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.cs-mail__to { margin: 0; font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.cs-mail__meta { margin: 0; display: grid; gap: 2px; min-width: 0; }
+.cs-mail__meta > div { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: baseline; }
+.cs-mail__meta dt { font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.cs-mail__meta dd { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
+.cs-mail__meta .cs-mail__from { font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.cs-mail__msg { flex: 1; display: grid; gap: var(--space-3); align-content: start; padding: var(--space-4) var(--space-4) var(--space-5); }
 .cs-mail__body { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
 .cs-mail__body mark { padding: 0 2px; border-radius: 2px; background: color-mix(in srgb, var(--color-annotation) 14%, transparent); box-shadow: inset 0 -2px 0 var(--color-annotation); color: var(--color-text-primary); font-weight: var(--weight-medium); }
 .cs-mail__chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .cs-mail__chips .pm-icon { width: 12px; height: 12px; }
-@media (prefers-contrast: more) { .cs-mail { box-shadow: inset 0 0 0 1px var(--color-border-default); } }
+.cs-mail__foot { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border-subtle); }
+.cs-mail__reply { display: inline-flex; align-items: center; gap: var(--space-1); height: 28px; padding: 0 var(--space-3) 0 var(--space-2); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--color-border-button);
+  font-size: var(--type-label); line-height: var(--line-label); font-weight: var(--weight-medium); color: var(--color-text-secondary); }
+.cs-mail__reply .pm-icon { width: 14px; height: 14px; }
 
 /* Icon cards */
 .cs-icards { container-type: inline-size; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
