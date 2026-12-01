@@ -15,7 +15,7 @@ import procense_hero as PH
 import omnisynkai_hero as OH
 import apple_public_hero as AH
 import mensio_hero as MH
-from lib import I
+from lib import I, _l
 
 PROJECTS = L.FEATURED + L.MORE
 # Solid brand base under the centred text (white text: Mensio 5.24:1, Procense 16.4:1, Apple 21:1, OmniSynkAI 6.15:1)
@@ -61,12 +61,20 @@ CSS = r"""
 /* About photo (Serena's, cropped 4:5): under the heading in the left column; above the bio on narrow screens */
 .lp-photo { display: block; width: min(100%, 15rem); height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-top: var(--space-4); border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--color-border-subtle); }
 @media (max-width: 767px) { .lp-photo { width: min(100%, 11rem); } }
-/* How I work: three strengths; three across in a wide column, stacked when narrow */
-.lp-how { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); container-type: inline-size; }
-@container lp-body (min-width: 560px) { .lp-how { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); } }
-.lp-how li { display: grid; gap: var(--space-2); align-content: start; padding-top: var(--space-4); border-top: 1px solid var(--color-border-subtle); }
-.lp-how h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.lp-how p { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
+/* How I work: three icon tiles, a short phrase each (tonal surface, cobalt icon chip); a list of rows when narrow */
+.lp-how { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+@container lp-body (min-width: 480px) { .lp-how { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lp-how li { display: grid; gap: var(--space-4); align-content: start; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--color-bg-surface); }
+@container lp-body (max-width: 479px) { .lp-how li { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); } }
+.lp-how__ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--color-action-selected-bg); color: var(--color-action-selected-text); }
+.lp-how__ic .pm-icon { width: 20px; height: 20px; }
+.lp-how__t { font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); text-wrap: balance; }
+/* Quick facts under the bio: a small label over its value (after ericsin.com), three across with a hairline above */
+.lp-facts { margin: var(--space-4) 0 0; padding-top: var(--space-5); border-top: 1px solid var(--color-border-subtle); display: grid; gap: var(--space-4) var(--space-6); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container lp-body (min-width: 520px) { .lp-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lp-facts div { display: grid; gap: 2px; align-content: start; }
+.lp-facts dt { font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.lp-facts dd { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-primary); text-wrap: pretty; }
 /* Education: one line */
 .lp-edu { margin: 0; display: grid; gap: var(--space-1); }
 .lp-edu b { font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
@@ -376,7 +384,8 @@ cards = (''.join(card(i, p, clone=True) for i, p in enumerate(PROJECTS)) + ''.jo
 roles = ''.join(L.tl_item(len(L.ROLES) - 1 - j, len(L.ROLES), *r) for j, r in enumerate(L.ROLES))
 PHOTO = ('<img class="lp-photo" src="assets/about/serena.jpg" width="480" height="600" loading="lazy" decoding="async" '
          'alt="Serena smiling in sunglasses and a black jacket, with the Brooklyn Bridge and the Manhattan skyline behind her">')
-HOW = ''.join(f'<li><h4>{t}</h4><p>{d}</p></li>' for t, d in L.WORK)
+HOW = ''.join(f'<li><span class="lp-how__ic" aria-hidden="true">{_l(ic)}</span><span class="lp-how__t">{t}</span></li>' for ic, t in L.WORK)
+FACTS = '<dl class="lp-facts">' + ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in L.FACTS if v) + '</dl>'
 OPEN = ('<div class="lp-open"><span class="pm-badge pm-badge--success lp-open__badge"><span class="lp-open__dot" aria-hidden="true"></span>Open to product design roles</span>'
         '<div class="lp-open__links">'
         f'<a class="pm-btn pm-btn--secondary pm-btn--sm" href="https://www.linkedin.com/in/serena-daswani" target="_blank" rel="noopener">LinkedIn{I["ext"]}<span class="pm-sr"> (opens in a new tab)</span></a>'
@@ -457,8 +466,8 @@ page = f'''<!doctype html>
 
 <main class="cx-main">
   <section class="pm-split__section lp-sec" id="about" aria-labelledby="lp-about-h">
-    <div class="lp-sec__head"><h2 class="lp-sec__h" id="lp-about-h">About me<span>San Francisco</span></h2>{PHOTO}</div>
-    <div class="lp-sec__body"><div class="lp-about" style="gap:var(--space-4)">{''.join(f'<p>{x}</p>' for x in L.BIO)}{OPEN}</div></div>
+    <div class="lp-sec__head"><h2 class="lp-sec__h" id="lp-about-h">Hi, I’m Serena<span>Designing in San Francisco</span></h2>{PHOTO}</div>
+    <div class="lp-sec__body"><div class="lp-about" style="gap:var(--space-4)">{''.join(f'<p>{x}</p>' for x in L.BIO)}{OPEN}{FACTS}</div></div>
     <div class="lp-sec__head lp-sec__head--sub"><h3 class="lp-sec__h lp-sec__h--sub" id="lp-work-h">How I work</h3></div>
     <div class="lp-sec__body lp-sec__body--sub"><ul class="lp-how" aria-labelledby="lp-work-h">{HOW}</ul></div>
     <div class="lp-sec__head lp-sec__head--sub"><h3 class="lp-sec__h lp-sec__h--sub" id="lp-exp-h">Experience<span>2022 – 2026</span></h3></div>
