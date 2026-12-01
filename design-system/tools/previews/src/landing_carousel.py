@@ -58,6 +58,12 @@ def shot(j):
     return f'<div class="cx-img cx-img--{pid}" data-j="{j}"><span class="cx-img__float">{inner}</span></div>'
 
 CSS = r"""
+/* About: open to roles (Serena, 2026-12-01): a success Badge with a status dot, then LinkedIn and the résumé */
+.lp-open { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin-top: var(--space-2); }
+.lp-open__badge { margin: 0; gap: var(--space-2); padding: var(--space-1) var(--space-3); font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); }
+.lp-open__dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent); }
+.lp-open__links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
 /* ===== Landing, carousel idea (after the Philz app) ===== */
 body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canvas); color: var(--color-text-primary); }
 .cxp { container-type: inline-size; }
@@ -354,6 +360,11 @@ shots = ''.join(shot(j) for j in range(3 * n))
 cards = (''.join(card(i, p, clone=True) for i, p in enumerate(PROJECTS)) + ''.join(card(i, p) for i, p in enumerate(PROJECTS))
          + ''.join(card(i, p, clone=True) for i, p in enumerate(PROJECTS)))
 roles = ''.join(L.tl_item(len(L.ROLES) - 1 - j, len(L.ROLES), *r) for j, r in enumerate(L.ROLES))
+OPEN = ('<div class="lp-open"><span class="pm-badge pm-badge--success lp-open__badge"><span class="lp-open__dot" aria-hidden="true"></span>Open to product design roles</span>'
+        '<div class="lp-open__links">'
+        f'<a class="pm-btn pm-btn--secondary pm-btn--sm" href="https://www.linkedin.com/in/serena-daswani" target="_blank" rel="noopener">LinkedIn{I["ext"]}<span class="pm-sr"> (opens in a new tab)</span></a>'
+        f'<a class="pm-btn pm-btn--secondary pm-btn--sm" href="resume/Serena-Daswani-Resume.pdf" target="_blank" rel="noopener">Résumé{I["ext"]}<span class="pm-sr"> (PDF, opens in a new tab)</span></a>'
+        '</div></div>')
 socials = ''.join(f'<li><a class="pm-link pm-link--subtle" href="{h}" target="_blank" rel="noopener">{l}<span class="pm-sr"> (opens in a new tab)</span></a></li>' for l, h in L.SOCIAL)
 
 page = f'''<!doctype html>
@@ -430,7 +441,7 @@ page = f'''<!doctype html>
 <main class="cx-main">
   <section class="pm-split__section lp-sec" id="about" aria-labelledby="lp-about-h">
     {L.sec_head(2, 'About', 'lp-about-h', 'About me', 'San Francisco')}
-    <div class="lp-sec__body"><div class="lp-about" style="gap:var(--space-4)">{''.join(f'<p>{x}</p>' for x in L.BIO)}</div></div>
+    <div class="lp-sec__body"><div class="lp-about" style="gap:var(--space-4)">{''.join(f'<p>{x}</p>' for x in L.BIO)}{OPEN}</div></div>
     <div class="lp-sec__head lp-sec__head--sub"><h3 class="lp-sec__h lp-sec__h--sub" id="lp-exp-h">Experience<span>2022 – 2026</span></h3></div>
     <div class="lp-sec__body lp-sec__body--sub"><ol class="lp-tl" aria-labelledby="lp-exp-h">{roles}</ol></div>
   </section>
