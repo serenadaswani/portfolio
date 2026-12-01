@@ -103,23 +103,28 @@ def annotated_tabs(screens):
             + btns + '</div></div>' + panels + '</div>')
 
 # ---------- Customer groups: usage vs. self-trust ----------
-GROUPS = [('Super users', '5–10 people, about 5%', 'Live in Data Explorer, but still make mistakes they don’t know about.', 70, 12, False),
-          ('Power users', 'Tweak dashboards', 'Tweak custom dashboards, but wouldn’t build a chart from scratch.', 57, 30, False),
-          ('High-involvement users', 'About 20 people', 'Settle for core modules and email the team every couple of weeks.', 55, 78, False),
-          ('New users &amp; requesters', 'Often the budget owners', 'Need the most guidance, and are often the people who renew the contract.', 7, 88, True)]
+# (name, subtitle, description, x %, y %, key group, share of users %): shares from Serena, 2026-12-01
+GROUPS = [('Super users', '5–10 people', 'Live in Data Explorer, but still make mistakes they don’t know about.', 70, 12, False, 5),
+          ('Power users', 'tweak dashboards', 'Tweak custom dashboards, but wouldn’t build a chart from scratch.', 57, 30, False, 30),
+          ('High-involvement users', 'about 20 people', 'Settle for core modules and email the team every couple of weeks.', 55, 78, False, 15),
+          ('New users &amp; requesters', 'often the budget owners', 'Need the most guidance, and are often the people who renew the contract.', 7, 88, True, 50)]
 TIP_ABOVE = {3}  # group 4: its description sits above its label
 
 def customer_map():
+    """Each group sits by how often they use Mensio and how much they trust themselves; a soft circle behind its number
+    shows its share of users (area to scale), and the subtitle states the share."""
+    halos = ''.join(f'<span class="ms-map__halo{" is-key" if key else ""}" style="left:{x}%;top:{y}%;--d:{round(2.55 * pct ** .5, 2)}cqi"></span>'
+                    for w, s, d, x, y, key, pct in GROUPS)
     dots = ''.join(
         f'<button type="button" class="ms-map__dot{" is-key" if key else ""}" style="left:{x}%;top:{y}%" data-desc="{d}"{" data-above" if i in TIP_ABOVE else ""} '
-        f'aria-describedby="map-d{i}"><span class="ms-map__n">{i + 1}</span><span class="ms-map__lbl"><b>{w}</b><small>{s}</small></span></button>'
-        for i, (w, s, d, x, y, key) in enumerate(GROUPS))
+        f'aria-describedby="map-d{i}"><span class="ms-map__n">{i + 1}</span><span class="ms-map__lbl"><b>{w}</b><small>~{pct}% of users · {s}</small></span></button>'
+        for i, (w, s, d, x, y, key, pct) in enumerate(GROUPS))
     key = '<ol class="ms-map__key">' + ''.join(
-        f'<li{KEYCLS if key else ""}><span class="ms-map__n" aria-hidden="true">{i + 1}</span><div><b>{w}</b><small>{s}</small>'
-        f'<p id="map-d{i}">{d}</p></div></li>' for i, (w, s, d, x, y, key) in enumerate(GROUPS)) + '</ol>'
+        f'<li{KEYCLS if key else ""}><span class="ms-map__n" aria-hidden="true">{i + 1}</span><div><b>{w}</b><small>~{pct}% of users · {s}</small>'
+        f'<p id="map-d{i}">{d}</p></div></li>' for i, (w, s, d, x, y, key, pct) in enumerate(GROUPS)) + '</ol>'
     return ('<div class="ms-map"><div class="ms-map__area">'
             '<p class="ms-map__ax ms-map__ax--y"><span>Low</span><span class="ms-map__title">Trust in themselves</span><span>High</span></p>'
-            f'<div class="ms-map__plot">{dots}<div class="pm-panel ms-map__tip" role="tooltip" hidden></div></div>'
+            f'<div class="ms-map__plot"><div class="ms-map__halos" aria-hidden="true">{halos}</div>{dots}<div class="pm-panel ms-map__tip" role="tooltip" hidden></div></div>'
             '<p class="ms-map__ax ms-map__ax--x"><span>Rarely</span><span class="ms-map__title">How often they use Mensio</span><span>Daily</span></p></div>'
             + key + '</div>')
 
@@ -299,11 +304,10 @@ SG_SPOTS = [  # per step: (x %, y % of the still, title, note)
     [(31.9, 39.2, 'Quick ranges', 'Common ranges are one click.'),
      (36.0, 63.8, 'Seasons', 'Pick a league and season, and the dates fill in.')],
     [(31.0, 45.4, 'Most common first', 'Frequent groupings sit on top; the rest fold away.'),
-     (65.8, 49.1, 'Definitions inline', 'Info tips explain what each grouping means.')],
+     (70.0, 49.1, 'Definitions inline', 'Info tips explain what each grouping means.')],
     [(31.0, 24.7, 'Every choice in view', 'Each filter joins the pills at the top.'),
      (34.1, 81.3, 'Rules in the copy', 'The Teams filter says how to avoid double-counting.')],
-    [(31.0, 13.6, 'One recipe', 'Every choice in one place before the data is fetched.'),
-     (79.2, 44.6, 'Edit any step', 'Jump back to fix one step without starting over.')],
+    [(79.2, 44.6, 'Edit any step', 'Jump back to fix one step without starting over.')],
     [(3.1, 21.6, 'Filters stay live', 'Change brands, teams or dates right on the chart.'),
      (56.0, 2.9, 'Shortcuts', 'Add to Dashboard, Schedule Report and Duplicate are one click away.')]]
 
@@ -489,6 +493,10 @@ MP_CSS = r"""
 .ms-map__tip { position: absolute; z-index: 3; width: 15rem; padding: var(--space-3) var(--space-4); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-md);
   font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); pointer-events: none; }
 .ms-map__tip b { display: block; color: var(--color-text-primary); font-weight: var(--weight-medium); }
+.ms-map__halos { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.ms-map__halo { position: absolute; width: var(--d); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+  background: color-mix(in srgb, var(--color-text-primary) 7%, transparent); }
+.ms-map__halo.is-key { background: color-mix(in srgb, var(--color-action-primary) 14%, transparent); }
 .ms-map__key { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .ms-map__key li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
 .ms-map__key p { margin: var(--space-1) 0 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }

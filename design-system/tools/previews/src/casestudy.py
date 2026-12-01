@@ -116,7 +116,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
     section('assumption', 'Starting assumption', 'We assumed customers were our primary users. We were wrong.',
         # customer groups came first (Serena): the first analytics-team conversations sorted customers into groups
         lede('Our stakeholder interviews with the analytics team came first. What we heard led us to sort customers into four buckets by how they use Mensio.')
-        + vis(MP.customer_map(), 'How often they use Mensio vs. how much they trust themselves')
+        + vis(MP.customer_map(), 'How often they use Mensio vs. how much they trust themselves. Circle size shows each group’s share of users.')
         + lede('We planned to start with customer pain points. Those conversations changed that.')
         # Each panel holds its evidence (Serena, 2026-11-30): the emails customers sent analysts in What we assumed,
         # a customer's session in What we found; both wells 16:10, aligned to the panels' bottoms
@@ -184,29 +184,18 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 
     section('reflection', 'Impact &amp; reflection', 'Customers now build their own charts.',
         stats([('−40%', 'Custom requests to analysts'), ('3×', 'Charts built by customers'), ('~60%', 'Less analyst time per custom request')], ' pm-stats--sm')
-        + '<p class="pm-meta-text cs-proj">Projected impact, not yet measured.</p>'
-        # how the projections will be checked: the impact metrics planned in Serena's case-study doc
-        + MP.measure(['Custom chart requests to the analytics team, before and after launch',
-                      'Analyst hours spent on custom charts each week',
-                      'Charts built by customers, including new users',
-                      'Guided Setup vs. presets vs. core modules',
-                      'Back-and-forth emails per request'])
-        + '<figure class="cs-quote"><blockquote><p>“If clients could pull all of the relevant data they need themselves, that would free up a ton of time each week.”</p></blockquote>'
-          '<figcaption>Analyst B, on what self-serve would change for the team</figcaption></figure>'
+        + '<p class="pm-meta-text cs-proj">Projected, not yet measured. We’ll track requests to the analytics team, analyst hours, and the charts customers build.</p>'
         + '<div class="cs-pair">'
         + vis(MP.shot(f'{A}screens/impact-scatterplot.webp', 1440, 1024, 'A scatterplot of average equivalency against media value by network, built from a preset.'),
               'New chart types: a scatterplot preset analysts had never built for clients.')
         + vis(MP.shot(f'{A}screens/impact-exclusion-filters.webp', 1440, 1024, 'The Filters step with exclusion filters for sub-verticals checked and a line explaining why to exclude them.'),
               'Filters understood: exclusion filters now say what they remove, and why.')
         + '</div>'
-        + lede('Multiple date ranges also replace stitching several charts together in Excel.')
-        # first-person lessons (DRAFT for Serena to edit)
-        + '<h3 class="cs-h3">What I learned</h3>'
-        + '<div class="cs-trio">'
-        + panel('Study who does the work', '<p>I came in to fix customer pain points and found none written down. Following the analysts’ workflow is what gave the wizard its steps.</p>', ' pm-panel--tonal', 'p-l1')
-        + panel('Constraints can simplify', '<p>Moving from a full page to a modal felt like a loss at first. Working within the backend’s rules gave us a calmer, more focused flow.</p>', ' pm-panel--tonal', 'p-l2')
-        + panel('Choose what not to build', '<p>With no PM, we weighed every request against the interviews. Cutting a third entry path and an in-modal schedule step kept the wizard to five steps.</p>', ' pm-panel--tonal', 'p-l3')
-        + '</div>'),
+        # one first-person lesson and one line on what's next (Serena, 2026-12-01: tighter than three lesson cards)
+        + MP.callout('What I learned', 'The best guided flow is an expert’s questions, asked at the right moment.')
+        + lede('<strong>What’s next:</strong> measure adoption across a renewal cycle, and save charts as people build them.')
+        + '<figure class="cs-quote"><blockquote><p>“If clients could pull all of the relevant data they need themselves, that would free up a ton of time each week.”</p></blockquote>'
+          '<figcaption>Analyst B, on what self-serve would change for the team</figcaption></figure>'),
 ])
 
 
