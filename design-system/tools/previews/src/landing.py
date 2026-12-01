@@ -20,20 +20,10 @@ ROLES = [('D', 'Deploy', 'UX/UI designer', 'Jan 2026 – Present', True, 'Mensio
          ('P', 'Procense', 'Product designer, contract', 'Jan 2022 – Aug 2024', False, 'Sole designer on a tablet app that digitized manufacturing QA forms.')]
 # How I work: three strengths as icon tiles, a phrase each (Serena, 2026-12-01: less text)
 WORK = [('chart-column', 'Complex data, made simple'), ('layers', 'Design systems and accessibility'), ('code-xml', 'Prototyping in code')]
-# Quick facts under the photo (after ericsin.com's small labelled facts). A value of None stays hidden until Serena fills it in.
-FACTS = [('Usual spot', 'Philz Coffee'),
-         ('Cheering for', 'Bay Area teams'),
-         ('Ecosystem', 'All in on Apple'),
-         ('Off the clock', 'Streetwear, Lego, Beli, new cities'),
-         ('Lego sets built', None), ('Beli rankings', None), ('Cities explored', None), ('Playlists curated', None)]
-# Camera roll under the bio (Serena, 2026-12-01): (photo path or None, caption, alt). None shows a labelled placeholder
-# tile until she sends the photo; swap every None before the site goes live.
-ROLL = [(None, 'Puppet', 'Puppet, the dog we rescued'),
-        (None, 'Lego builds', 'A finished Lego build'),
-        (None, 'Streetwear', 'An outfit'),
-        (None, 'Matcha & coffee', 'A matcha'),
-        (None, 'New cities', 'A trip'),
-        (None, 'Bay Area sports', 'At a game')]
+# ID card marks (Serena, 2026-12-01): logos instead of text. slug = an SVG in landing/logos/ (shown in the text colour);
+# until a logo file exists the mark shows as a small text badge with its label.
+ID_MARKS = [('apple', 'Apple'), ('philz', 'Philz Coffee'), ('giants', 'SF Giants'), ('49ers', '49ers'), ('warriors', 'Warriors'),
+            ('beli', 'Beli · Top 5% worldwide')]
 EDUCATION = ('University of California, Davis', 'B.A. Design, minor in Psychology', '2020 – 2023')
 SOCIAL = [('LinkedIn', 'https://www.linkedin.com/in/serena-daswani'), ('GitHub', 'https://github.com/serenadaswani')]  # Framer removed (Serena, 2026-12-01)
 SECTIONS = ['Work', 'About']
