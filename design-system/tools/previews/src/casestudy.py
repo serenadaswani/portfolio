@@ -148,7 +148,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
               ('Too many options', 'Every metric in one long list.', 28.6, 17.9)]),
             ('Ready to fetch', f'{A}screens/old-builder-chips.webp', 1440, 821, 'The old builder after adding a metric, date range, filter and grouping: one row of chips, all requirements checked, and Fetch enabled.',
              [('No sense of order', 'Every choice lands in one row, with nothing grouping related ones.', 12.6, 12.0),
-              ('Fetch too soon', 'It counts choices, not whether they fit together.', 86.6, 12.4)])]),
+              ('Unchecked choices', 'Bad combinations pass, then fail later with vague errors.', 86.6, 12.4)])]),
             'The old builder, from a blank canvas to Fetch')),
 
     section('interviews', 'Analyst interviews', 'We studied the analyst workflow to rebuild it for customers.',
@@ -179,9 +179,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
         + vis(MP.walkthrough(), 'Guided Setup, step by step')),
 
     section('engineering', 'Design × engineering', 'We designed within the backend’s rules.',
-        CS.icon_cards([('layers', 'Backend rules', 'We designed within the rules for valid chart combinations, and asked for a Seasons API.'),
-                       ('sparkles', 'Hidden features', 'We found capabilities nobody knew existed, like multiple date ranges, and surfaced them.'),
-                       ('clipboard-list', 'Our own PMs', 'With no PM, we ran the roadmap and triaged QA by priority across 14 weeks.')])
+        lede('We worked within the backend’s rules for valid chart combinations, asked for a Seasons API, and surfaced features nobody knew existed, like multiple date ranges. With no PM, we ran the roadmap and triaged QA by priority across 14 weeks.')
         + CS.qa_board(QA_COLS, compact=True)),
 
     section('reflection', 'Impact &amp; reflection', 'Customers now build their own charts.',
@@ -642,7 +640,6 @@ MS_TL_CSS = """
 
 if __name__ == '__main__':
     _h, _c, _j = tldr_story()
-    MENSIO.update(hero=CS.hero(f'{A}prototype.mp4', f'{A}screens/prototype-poster.webp', 'Prototype: building a chart in Guided Setup, from Create to the finished table'))
     import casestudy_procense as CP
     LB_CSS = CP._between(CP.CSS, '/* Expand control (ImageFrame)', '/* Fig. 3 sketches')
     LB_JS = (CP._between(CP.JS, '  // Lightbox:', '  // Solution card animations')

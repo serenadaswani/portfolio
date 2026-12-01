@@ -199,17 +199,19 @@ def explore(n0):
 
 # ---------- The solution: seven decisions, each with a crop of the real screen ----------
 SEG = ['Preset or Guided Setup', 'Metrics', 'Date Range', 'Data Grouping', 'Filters', 'Review &amp; Fetch']
-def _crop(src, rx, ry, rw, rh):
-    """A region of a full 1440 x 1024 screen, given in a 2000 x 1422 view: frame aspect, image width %, translate %."""
-    return (src, f'{rw}/{rh}', round(2000 / rw * 100, 3), (round(-rx / 2000 * 100, 3), round(-ry / 1422 * 100, 3)))
+CROP_W, CROP_PAD = 1200, 16  # every crop shows the 1440-wide screen at 1200px, so text is the same size in every card
+def _crop(src, rx, ry, rw=0, rh=0):
+    """The screen at one fixed scale, its region's top-left (in a 2000 x 1422 view) placed CROP_PAD in from the frame's corner."""
+    k = CROP_W / 2000
+    return (src, round(-rx * k + CROP_PAD), round(-ry * k + CROP_PAD))
 
-BENTO = [  # area, title, text, crop (image, frame aspect, image width % of frame, translate), alt, findings behind it (1-based)
+BENTO = [  # area, title, text, crop (image, left px, top px), alt, findings behind it (1-based)
     ('hero', 'Presets for common questions', 'Six presets answer the requests analysts got most, from season totals to scatterplots.',
      _crop('screens/new-presets.webp', 505, 588, 990, 660), 'Create New Chart with Preset Templates selected and the list of presets', [1]),
     ('side', 'Smart defaults', 'Picking a metric group pre-selects its most-used metrics, so nobody over-pulls to be safe.',
      _crop('screens/new-metrics.webp', 605, 168, 1095, 425), 'Guided Setup Metrics step with pre-selected metric pills and TV Sponsorship [Visual] selected', [2]),
     ('strip', 'Guardrails in the copy', 'Tooltips explain the trade-off before customers make a choice.',
-     _crop('screens/new-guardrails.webp', 605, 418, 1095, 200), 'Tooltip on TV Sponsorship [Visual & Verbal] noting it limits access to certain visual and verbal metrics', [3, 4]),
+     _crop('screens/new-guardrails.webp', 605, 418), 'Tooltip on TV Sponsorship [Visual & Verbal] noting it limits access to certain visual and verbal metrics', [3, 4]),
     ('pairw', 'Chart types beyond tables', 'Scatterplots and heatmaps, which analysts had never built for clients.',
      _crop('screens/new-chart-types.webp', 505, 790, 990, 262), 'Chart Style options including Stacked Bar, Horizontal Bar, Scatterplot and Heatmap', []),
     ('pairn', 'A Seasons date picker', 'Pick a league and a year, and the start and end dates fill in.',
@@ -227,10 +229,10 @@ def bento():
            + ''.join(f'<li><span class="ms-seg-steps__bar"><i></i></span><span class="ms-seg-steps__lab">{s}</span></li>' for s in SEG) + '</ol>')
     cells = (f'<article class="pm-panel ms-bc ms-bc--wide"><header>{_top("01", [1])}<h4>One path from question to chart</h4>'
              f'<p>Every chart follows the same six steps, in the order analysts asked their follow-ups, ending in one review before the data is fetched.</p></header>{seg}</article>')
-    for k, (area, t, d, (img, ar, iw, (tx, ty)), alt, ns) in enumerate(BENTO):
+    for k, (area, t, d, (img, cx, cy), alt, ns) in enumerate(BENTO):
         cells += (f'<article class="pm-panel ms-bc ms-bc--{area}"><header>{_top(f"{k + 2:02d}", ns)}<h4>{t}</h4><p>{d}</p></header>'
-                  f'<div class="ms-bc__fr" style="aspect-ratio:{ar}"><img src="{A}{img}" alt="{alt}" loading="lazy" decoding="async" '
-                  f'style="width:{iw}%;transform:translate({tx}%,{ty}%)"></div></article>')
+                  f'<div class="ms-bc__fr"><img src="{A}{img}" alt="{alt}" loading="lazy" decoding="async" width="1440" height="1024" '
+                  f'style="left:{cx}px;top:{cy}px"></div></article>')
     return f'<div class="ms-bento-wrap"><div class="ms-bento" data-bento>{cells}</div></div>' + _pause('bento')
 
 # ---------- Select screens: a tour that zooms into each part of the UI ----------
@@ -581,16 +583,16 @@ MP_CSS = r"""
 .ms-bc__chip { text-decoration: none; cursor: pointer; }
 @media (hover: hover) { .ms-bc__chip:hover { box-shadow: inset 0 0 0 1px var(--color-border-strong); color: var(--color-text-primary); } }
 .ms-bc__chip:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
-.ms-bc__fr { position: relative; overflow: hidden; margin-top: auto; border-radius: var(--radius-md) var(--radius-md) 0 0; background: var(--color-bg-elevated);
-  box-shadow: 0 0 0 1px var(--color-border-default), var(--shadow-sm); }  /* a cropped screen sitting on the card's bottom edge */
-.ms-bc__fr img { position: absolute; top: 0; left: 0; max-width: none; height: auto; }
+.ms-bc__fr { position: relative; overflow: hidden; margin-top: auto; height: 11rem; border-radius: var(--radius-md) var(--radius-md) 0 0; background: var(--color-bg-elevated);
+  box-shadow: 0 0 0 1px var(--color-border-subtle); }  /* a lighter edge: one subtle hairline, no shadow */
+.ms-bc__fr img { position: absolute; width: 1200px; max-width: none; height: auto; }
 @container ms-bento (min-width: 640px) {
   .ms-bento { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .ms-bc--wide, .ms-bc--strip { grid-column: 1 / -1; }
-  .ms-bc--hero { grid-column: span 3; grid-row: span 2; } .ms-bc--hero .ms-bc__fr { flex: 1; aspect-ratio: auto !important; min-height: 16rem; }
-  .ms-bc--side { grid-column: span 2; grid-row: span 2; } .ms-bc--side .ms-bc__fr { flex: 1; aspect-ratio: auto !important; min-height: 12rem; }
+  .ms-bc--hero { grid-column: span 3; grid-row: span 2; } .ms-bc--hero .ms-bc__fr { flex: 1; height: auto; min-height: 16rem; }
+  .ms-bc--side { grid-column: span 2; grid-row: span 2; } .ms-bc--side .ms-bc__fr { flex: 1; height: auto; min-height: 12rem; }
   .ms-bc--pairw { grid-column: span 3; } .ms-bc--pairn { grid-column: span 2; }
-  .ms-bc--pairw .ms-bc__fr, .ms-bc--pairn .ms-bc__fr { flex: 1; }
+  .ms-bc--pairw .ms-bc__fr, .ms-bc--pairn .ms-bc__fr { flex: 1; height: auto; min-height: 9rem; }
 }
 .ms-seg-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3) var(--space-2); grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @container ms-bento (min-width: 640px) { .ms-seg-steps { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
