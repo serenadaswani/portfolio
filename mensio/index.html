@@ -2031,7 +2031,7 @@ html.ms-noscroll { overflow: hidden; }
 .mh-mask { position: absolute; z-index: 1; background: #FFFFFF; }
 /* As a chip appears, a soft ring in its colour settles around it */
 .mh-glow { position: absolute; z-index: 2; border-radius: 999px; opacity: 0; pointer-events: none; }
-.mh-glow--m { box-shadow: 0 0 0 .35cqw rgb(31 91 255 / 22%); } .mh-glow--d { box-shadow: 0 0 0 .35cqw rgb(229 72 77 / 22%); } .mh-glow--f { box-shadow: 0 0 0 .35cqw rgb(31 157 85 / 24%); }
+.mh-glow--m { box-shadow: 0 0 0 .16cqw rgb(31 91 255 / 12%); } .mh-glow--d { box-shadow: 0 0 0 .16cqw rgb(229 72 77 / 12%); } .mh-glow--f { box-shadow: 0 0 0 .16cqw rgb(31 157 85 / 13%); }
 /* Phones and narrow columns: a square stage, the need on top, the frames below it */
 @container (max-width: 767px) {
   .mh-q { left: 5cqw; top: 5cqw; width: 90cqw; padding: 3.4cqw 4cqw 4cqw; border-radius: 2.4cqw; }
@@ -2549,8 +2549,8 @@ html.ms-noscroll { overflow: hidden; }
       ['m', 'd', 'f'].forEach(function (k) {
         var c = HL[k] + CHIPIN, v = ease(cl((t - c) / 350));
         mask[k].style.opacity = 1 - v;
-        var gl = t < c ? 0 : Math.min(cl((t - c) / 200), 1 - cl((t - c - 350) / 900));
-        glow[k].style.opacity = gl; glow[k].style.transform = 'scale(' + (1.08 - .08 * v) + ')';
+        var gl = t < c ? 0 : .8 * Math.min(cl((t - c) / 250), 1 - cl((t - c - 250) / 600));
+        glow[k].style.opacity = gl; glow[k].style.transform = 'scale(' + (1.03 - .03 * v) + ')';
       });
       var co = win(t, 10000, 13700, 400); chart.style.opacity = co; chart.style.transform = 'translateY(' + (1 - cl((t - 10000) / 500)) * 2 + 'cqw) scale(' + (.97 + .03 * cl((t - 10000) / 500)) + ')';
     }
