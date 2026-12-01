@@ -22,8 +22,7 @@ ROLES = [('D', 'Deploy', 'UX/UI designer', 'Jan 2026 – Present', True, 'Mensio
 WORK = [('chart-column', 'Complex data, made simple'), ('layers', 'Design systems and accessibility'), ('code-xml', 'Prototyping in code')]
 # Quick facts under the photo (after ericsin.com's small labelled facts). A value of None stays hidden until Serena fills it in.
 FACTS = [('Usual spot', 'Philz Coffee'),
-         ('Dogs rescued (1)', 'Puppet'),
-         ('Ride or die', 'Bay Area sports'),
+         ('Cheering for', 'Bay Area teams'),
          ('Ecosystem', 'All in on Apple'),
          ('Off the clock', 'Streetwear, Lego, Beli, new cities'),
          ('Lego sets built', None), ('Beli rankings', None), ('Cities explored', None), ('Playlists curated', None)]

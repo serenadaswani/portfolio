@@ -64,10 +64,11 @@ CSS = r"""
 /* How I work: three icon tiles, a short phrase each (tonal surface, cobalt icon chip); a list of rows when narrow */
 .lp-how { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 @container lp-body (min-width: 480px) { .lp-how { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.lp-how li { display: grid; gap: var(--space-4); align-content: start; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--color-bg-surface); }
-@container lp-body (max-width: 479px) { .lp-how li { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); } }
-.lp-how__ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--color-action-selected-bg); color: var(--color-action-selected-text); }
-.lp-how__ic .pm-icon { width: 20px; height: 20px; }
+.lp-how li { display: grid; gap: var(--space-4); align-content: start; padding: var(--space-5); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
+@container lp-body (max-width: 479px) { .lp-how li { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3); padding: var(--space-4); } }
+/* Icons sit plain on the tile (no tinted chip), in the text colour */
+.lp-how__ic { display: block; width: 22px; height: 22px; color: var(--color-text-primary); }
+.lp-how__ic .pm-icon { width: 22px; height: 22px; }
 .lp-how__t { font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); text-wrap: balance; }
 /* Quick facts under the bio: a small label over its value (after ericsin.com), three across with a hairline above */
 .lp-facts { margin: var(--space-4) 0 0; padding-top: var(--space-5); border-top: 1px solid var(--color-border-subtle); display: grid; gap: var(--space-4) var(--space-6); grid-template-columns: repeat(2, minmax(0, 1fr)); }
