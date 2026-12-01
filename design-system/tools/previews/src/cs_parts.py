@@ -95,20 +95,22 @@ def timeline():
             f'<div class="cs-tl__narrow">{vert}<p class="cs-tl__sum">8 steps and 7 handoffs for one chart, about a day end to end. About 1 in 3 come back for rework.</p></div>'
             '</div>')
 
-# ---------- Customer emails ----------
+# ---------- Customer emails, as clippings cut from an inbox (illustration: a torn bottom edge, a slight tilt) ----------
 def _chip(icon, text): return f'<li class="pm-badge">{_l(icon, "pm-icon")}{text}</li>'
 def _mail(who, subject, body):
-    return (f'<article class="pm-panel cs-mail"><header class="cs-mail__head"><span class="cs-mail__av" aria-hidden="true">{I["user"]}</span>'
-            f'<div><p class="cs-mail__from">{who}</p><p class="cs-mail__to">To: Mensio analytics team</p></div></header>'
-            f'<p class="cs-mail__subj">{subject}</p>{body}</article>')
+    return (f'<li class="cs-clip"><article class="cs-mail" aria-label="Email from {who}: {subject}">'
+            f'<p class="cs-mail__subj">{subject}</p>'
+            f'<header class="cs-mail__head"><span class="cs-mail__av" aria-hidden="true">{I["user"]}</span>'
+            f'<div><p class="cs-mail__from">{who}</p><p class="cs-mail__to">to Mensio analytics team</p></div></header>'
+            f'{body}</article></li>')
 def emails():
     e1 = _mail('Client, media agency', 'Sponsorship value by team',
-               '<p class="cs-mail__body">We filtered to home games to avoid double counting. <strong>Is this right?</strong></p>')
+               '<p class="cs-mail__body">We filtered to home games to avoid double counting. <mark>Is this right?</mark></p>')
     e2 = _mail('Client, brand team', 'Checking my pull',
                '<ul class="cs-mail__chips" aria-label="Their pull">' + _chip('ruler', 'Equivalent Media Value') + _chip('calendar', 'Last 12 months')
                + _chip('funnel', 'Home Games') + '<li class="pm-badge pm-badge--meta">+6 filters</li></ul>'
-               '<p class="cs-mail__body"><strong>Can you check the numbers look right?</strong></p>')
-    return f'<div class="cs-mails">{e1}{e2}</div><p class="pm-meta-text cs-note">Names, companies and brands removed.</p>'
+               '<p class="cs-mail__body"><mark>Can you check the numbers look right?</mark></p>')
+    return f'<ul class="cs-mails">{e1}{e2}</ul><p class="pm-meta-text cs-note">Names, companies and brands removed.</p>'
 
 # ---------- Icon cards (business impact) ----------
 def icon_cards(items):
@@ -235,20 +237,27 @@ PARTS_CSS = r"""
 @container cs-tl (min-width: 560px) { .cs-tl__wide { display: block; } .cs-tl__narrow { display: none; } }
 @container cs-tl (max-width: 559px) { .cs-tl__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); } .cs-tl__facts > div { padding: 0; border-left: 0; } }
 
-/* Customer emails */
-.cs-mails { container-type: inline-size; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
-@container (min-width: 560px) { .cs-mails { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.cs-mail { padding: var(--space-5); display: grid; gap: var(--space-3); }
+/* Customer emails: clippings. Each is a white email cut out of an inbox, with a torn bottom edge (mask) and a slight tilt;
+   the shadow sits on the wrapper (a mask would clip it). The question each customer asked is marked in annotation coral. */
+.cs-mails { container-type: inline-size; list-style: none; margin: 0; padding: var(--space-2) 0 var(--space-4); display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@container (min-width: 560px) { .cs-mails { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); padding-inline: var(--space-2); } .cs-clip:nth-child(2) { margin-top: var(--space-8); } }
+.cs-clip { filter: drop-shadow(0 1px 1px rgb(15 27 45 / 8%)) drop-shadow(0 6px 14px rgb(15 27 45 / 10%)); transform: rotate(-1.2deg); }
+.cs-clip:nth-child(2) { transform: rotate(1deg); }
+.cs-mail { --tear: 10px; display: grid; gap: var(--space-3); padding: var(--space-5) var(--space-5) calc(var(--space-6) + var(--tear)); background: var(--color-bg-elevated);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear)) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--tear)) var(--tear) repeat-x;
+          mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear)) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--tear)) var(--tear) repeat-x; }
+.cs-mail__subj { margin: 0; font-size: var(--type-body-lg); line-height: var(--line-body-lg); font-weight: var(--weight-medium); color: var(--color-text-primary); text-wrap: balance; }
 .cs-mail__head { display: flex; align-items: center; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border-subtle); }
-.cs-mail__av { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--color-bg-sunken); color: var(--color-text-tertiary); }
+.cs-mail__av { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--color-bg-sunken); color: var(--color-text-tertiary); }
 .cs-mail__av .pm-icon { width: 16px; height: 16px; }
-.cs-mail__from { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); }
+.cs-mail__from { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); }
 .cs-mail__to { margin: 0; font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
-.cs-mail__subj { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); }
 .cs-mail__body { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
-.cs-mail__body strong { font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.cs-mail__body mark { padding: 0 2px; border-radius: 2px; background: color-mix(in srgb, var(--color-annotation) 14%, transparent); box-shadow: inset 0 -2px 0 var(--color-annotation); color: var(--color-text-primary); font-weight: var(--weight-medium); }
 .cs-mail__chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .cs-mail__chips .pm-icon { width: 12px; height: 12px; }
+@media (prefers-contrast: more) { .cs-mail { box-shadow: inset 0 0 0 1px var(--color-border-default); } }
 
 /* Icon cards */
 .cs-icards { container-type: inline-size; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
