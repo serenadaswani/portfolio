@@ -122,6 +122,13 @@ def emails():
                'Brand partner')
     return f'<ul class="cs-mails">{e1}{e2}</ul>'
 
+def email_well(caption):
+    """The emails, scaled down to fit a 16:10 ImageContainer (same size as the video slot beside them), with
+    ImageFrame's expand button; the shared Lightbox shows them full size."""
+    return (f'<div class="pm-media pm-media--16x10 cs-mailwell" data-lb-item data-lb-caption="{caption}" role="group" aria-label="{caption}">'
+            f'<div class="cs-mailwell__fit" data-fit="720">{emails()}</div>'
+            f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm pm-frame__expand cs-expand" data-lb-open aria-label="View larger: {caption}">{I["expand"]}</button></div>')
+
 def video_slot(label, ratio='16x10'):
     """ImageContainer placeholder for a video that's still to come."""
     return (f'<div class="pm-media pm-media--{ratio}" role="img" aria-label="Video to come: {label}">'
@@ -273,6 +280,15 @@ PARTS_CSS = r"""
 .cs-mail__key { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
 .cs-mail__chip--m { --c: var(--color-selected-indicator); } .cs-mail__chip--d { --c: var(--color-state-error); } .cs-mail__chip--g { --c: var(--color-state-warning); }
 
+/* Email well: the emails sit side by side at a 720px design width and are scaled (JS, [data-fit]) to fit the well */
+.cs-mailwell { overflow: hidden; }
+.cs-mailwell__fit { position: absolute; top: 0; left: 0; width: 720px; transform-origin: 0 0; }
+.cs-mailwell .cs-mails, .pr-lb__slot .cs-mails { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.cs-expand { position: absolute; z-index: 2; top: var(--space-2); right: var(--space-2); bottom: auto; }
+/* In the Lightbox: full size, scrolls if taller than the screen; with one item there are no arrows or counter */
+.pm-lightbox [hidden] { display: none !important; }
+.pr-lb__slot .cs-mailwell__fit { position: static; width: min(100%, 880px); max-height: 100%; overflow: auto; transform: none !important; padding: var(--space-1); }
+
 /* Icon cards */
 .cs-icards { container-type: inline-size; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
 @container (min-width: 600px) { .cs-icards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -334,6 +350,15 @@ PARTS_JS = r"""
     if (!reduce) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
     btn.addEventListener('click', function () { if (v.paused) v.play(); else v.pause(); });
     v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+  });
+
+  // Scale-to-fit wells ([data-fit] = design width): content is laid out at that width, then scaled and centred to fit its box
+  document.querySelectorAll('[data-fit]').forEach(function (f) {
+    var W = +f.dataset.fit, box = f.parentNode, PAD = 16;
+    function fit() { var w = box.clientWidth, h = box.clientHeight; if (!w) return; var ch = f.offsetHeight, s = Math.min((w - 2 * PAD) / W, (h - 2 * PAD) / ch);
+      f.style.transform = 'translate(' + (w - W * s) / 2 + 'px,' + (h - ch * s) / 2 + 'px) scale(' + s + ')'; }
+    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(box); else addEventListener('resize', fit);
+    if (document.fonts) document.fonts.ready.then(fit); fit();
   });
 
   // Before/after slider

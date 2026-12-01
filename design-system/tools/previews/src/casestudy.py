@@ -114,15 +114,14 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 
     section('assumption', 'Starting assumption', 'We assumed customers were our primary users. We were wrong.',
         lede('New to Mensio, we planned to start with customer pain points. Our first stakeholder conversations changed that.')
-        # Each column: the panel, then its evidence (Serena, 2026-11-30): a customer's session under What we assumed,
-        # the emails customers sent analysts under What we found
-        + '<div class="cs-pair cs-pair--cols"><div class="cs-col">'
-        + panel('What we assumed', '<p>Customers built their own charts, and their pain points would show us what to fix.</p>', ' pm-panel--tonal', 'p-assumed')
-        + vis(CS.video_slot('A customer’s session in the old Data Explorer'), 'A customer’s session in the old Data Explorer')
-        + '</div><div class="cs-col">'
-        + panel('What we found', '<p>There were no documented customer pain points. Analysts were doing the work, so their workflow was what we needed to study.</p>', '', 'p-found')
-        + vis(CS.emails(), 'Customers asked analysts to check their own pulls')
-        + '</div></div>'),
+        # Each panel holds its evidence (Serena, 2026-11-30): a customer's session under What we assumed, the emails
+        # customers sent analysts under What we found; both wells 16:10, aligned to the panels' bottoms
+        + '<div class="cs-pair cs-pair--ev">'
+        + panel('What we assumed', '<p>Customers built their own charts, and their pain points would show us what to fix.</p>'
+                + CS.video_slot('A customer’s session in the old Data Explorer'), ' pm-panel--tonal', 'p-assumed')
+        + panel('What we found', '<p>There were no documented customer pain points. Analysts were doing the work, so their workflow was what we needed to study.</p>'
+                + CS.email_well('Customers asked analysts to check their own pulls'), '', 'p-found')
+        + '</div>'),
 
     section('problem', 'The problem', 'Every custom chart went through an analyst.',
         lede('A one-line customer email became an eight-step process across two people and three tools.')
@@ -544,9 +543,10 @@ def tldr_story():
     return html, mk_css + CP.PT_CSS + MS_TL_CSS, ann_js
 
 MS_TL_CSS = """
-/* Starting assumption: two columns, each a panel with its evidence under it */
-.cs-pair--cols { align-items: start; }
-.cs-col { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+/* Starting assumption: two panels of equal height, each holding its evidence in a 16:10 well at the bottom */
+.cs-pair--ev > .pm-panel { display: flex; flex-direction: column; }
+.cs-pair--ev .pm-panel__body { flex: 1; display: flex; flex-direction: column; gap: var(--space-4); }
+.cs-pair--ev .pm-panel__body > .pm-media { margin-top: auto; border-radius: var(--radius-sm); }
 /* Mensio body: subsections, bullets, stat values on one top line */
 .cs-section > .pm-stats { align-items: start; } .cs-section > .pm-stats .pm-stats__item { justify-content: flex-end; }  /* values share a top line when labels wrap */
 .cs-sub { margin-top: var(--space-6); display: grid; gap: var(--space-1); }
@@ -593,6 +593,12 @@ MS_TL_CSS = """
 
 if __name__ == '__main__':
     _h, _c, _j = tldr_story()
-    MENSIO.update(tldr_after=_h, css=CS.PARTS_CSS + MP.MP_CSS + _c, js=CS.PARTS_JS + MP.MP_JS + _j)
+    import casestudy_procense as CP
+    LB_CSS = CP._between(CP.CSS, '/* Expand control (ImageFrame)', '/* Fig. 3 sketches')
+    LB_JS = (CP._between(CP.JS, '  // Lightbox:', '  // Solution card animations')
+             .replace("} else if (img) {", "} else if (it.querySelector('[data-fit]')) { node = it.querySelector('[data-fit]').cloneNode(true); node.removeAttribute('style');\n      } else if (img) {")
+             .replace("dlg.querySelector('[data-lb-total]').textContent = items.length;",
+                      "dlg.querySelector('[data-lb-total]').textContent = items.length;\n    if (items.length < 2) dlg.querySelectorAll('[data-lb-prev], [data-lb-next], .pm-lightbox__count').forEach(function (e) { e.hidden = true; });"))
+    MENSIO.update(body=BODY + CP.lightbox(), tldr_after=_h, css=CS.PARTS_CSS + MP.MP_CSS + LB_CSS + _c, js=CS.PARTS_JS + MP.MP_JS + LB_JS + _j)
     print(len(render(MENSIO)))
 
