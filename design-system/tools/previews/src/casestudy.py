@@ -187,37 +187,39 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 # Every case study ends with real cards for two other projects (render picks them by the page's card id unless the page
 # passes its own 'more'). Apple isn't offered as a next read yet: its card has no public screenshot.
 MORE_SHOT = {'mensio': ('../mensio/index.html', '../mensio/assets/screens/new-metrics.webp', 'Mensio on a laptop: a brand partner’s request beside the finished trend line chart'),
-             'procense': ('../procense/index.html', '../procense/assets/screens/landscape-qc-tests.webp', 'Procense on a tablet: the QC tests screen'),
-             'omni': ('../omnisynkai/index.html', '../omnisynkai/assets/screens/03-listing-autofilled.jpg', 'OmniSynkAI on a laptop: a product listing filled in by AI autofill')}
+             'procense': ('../procense/index.html', '../procense/assets/screens/landscape-qc-tests.webp', 'Procense’s QC tests screen on a tablet'),
+             'omni': ('../omnisynkai/index.html', '../omnisynkai/assets/screens/03-listing-autofilled.jpg', 'OmniSynkAI’s product listing, filled in by AI autofill')}
 NEXT_READS = {'mensio': ['procense', 'omni'], 'procense': ['mensio', 'omni'], 'omni': ['mensio', 'procense'], 'apple': ['mensio', 'procense']}
-MORE_MENSIO = [('procense', '../procense/index.html', '../procense/assets/screens/landscape-qc-tests.webp', 'Procense on a tablet: the QC tests screen'),
-               ('omni', '../omnisynkai/index.html', '../omnisynkai/assets/screens/03-listing-autofilled.jpg', 'OmniSynkAI on a laptop: a product listing filled in by AI autofill')]
+MORE_MENSIO = [('procense', '../procense/index.html', '../procense/assets/screens/landscape-qc-tests.webp', 'Procense’s QC tests screen on a tablet'),
+               ('omni', '../omnisynkai/index.html', '../omnisynkai/assets/screens/03-listing-autofilled.jpg', 'OmniSynkAI’s product listing, filled in by AI autofill')]
 def more_cards(items):
-    """The landing's brand cards for the next reads, each with the same device art as the landing carousel (Serena, 2026-12-01:
-    consistent with the others): Mensio and OmniSynkAI on the laptop, Procense on the tablet, shown still on their final frame."""
+    """The landing's brand cards for the next reads: the screenshot docked in the card's bottom-right corner, cropped by its
+    edges (Serena, 2026-12-01). Mensio's sits in the landing's laptop (its hero's final frame) instead of a flat screenshot;
+    the whole laptop lifts with the card on hover, like the screenshots do."""
     import io, contextlib
     with contextlib.redirect_stdout(io.StringIO()):
         import landing as L
-    import procense_hero as PH, omnisynkai_hero as OH, mensio_hero as MH
-    art = {'mensio': lambda: MH.card('../mensio/assets/screens/'), 'procense': lambda: PH.card('../procense/assets/screens'),
-           'omni': lambda: OH.card('../omnisynkai/assets/hero', uid='more')}
+    import mensio_hero as MH
     by = {q[0]: q for q in L.FEATURED + L.MORE}
     out = ''
     for k, href, img, alt in items:
         k_, t, sub, b, e, _ = by[k]
-        h = L.card((k, t, sub, b, e, href)).replace('<div class="lp-shot" aria-hidden="true"></div>',
-            f'<div class="cs-dev" role="img" aria-label="{alt}">{art[k]()}</div>')
+        shot = (f'<div class="lp-shot lp-shot--dev" role="img" aria-label="{alt}">{MH.card("../mensio/assets/screens/")}</div>' if k == 'mensio'
+                else f'<div class="lp-shot"><img src="{img}" alt="{alt}" loading="lazy"></div>')
+        h = L.card((k, t, sub, b, e, href)).replace('<div class="lp-shot" aria-hidden="true"></div>', shot)
         out += f'<li>{h}</li>'
     css = L.PAGE_CSS[L.PAGE_CSS.index('/* Project cards (after Apple Music'):L.PAGE_CSS.index("/* ===== Landing composition")]
-    css += """
-/* Device art in the card's shot area: a 16:10 size container (the art is sized in cqw of it, as in the landing carousel) */
-.cs-dev { position: relative; width: 100%; aspect-ratio: 16 / 10; container-type: size; }
-.lp-tint .pm-card__shot:has(.cs-dev) { padding: var(--space-6) var(--space-4) var(--space-4) !important; align-self: center; }
+    css += ('.lp-shot { overflow: hidden; }\n.lp-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; border-radius: inherit; }\n')
+    if any(k == 'mensio' for k, *_ in items):
+        css += MH.CSS + MH.CARD_CSS + """
+/* Mensio's laptop in the docked shot: no white fill or frame of its own; the lid fills the shot from its top-left corner and runs
+   past the card's right and bottom edges like the screenshots. The shot (laptop included) is what lifts on hover. */
+.lp-shot--dev { container-type: size; overflow: visible; background: none; box-shadow: none; }
+.lp-shot--dev::after { display: none; }
+.lp-shot--dev .mh.mh--card .md { --u: 1.74cqw; left: 0; top: 0; transform: none; }
+.lp-shot--dev .md-base { display: none; }
+.lp-shot--dev .mh--card .mh-q { left: calc(1.5 * var(--u)); top: calc(19 * var(--u)); }
 """
-    used = {k for k, *_ in items}
-    if 'mensio' in used: css += MH.CSS + MH.CARD_CSS
-    if 'procense' in used: css += PH.CSS + PH.CARD_CSS
-    if 'omni' in used: css += OH.CSS + OH.CARD_CSS
     return out, css
 
 # The landing page the case study links back to (2026-11-16: the carousel is the landing)
