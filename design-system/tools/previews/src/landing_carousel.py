@@ -402,7 +402,7 @@ page = f'''<!doctype html>
     <nav class="pm-topnav__nav" id="cx-nav" aria-label="Primary"><ul class="pm-topnav__list">
       <li><a class="pm-topnav__item" href="#top">Work</a></li>
       <li><a class="pm-topnav__item" href="#about">About</a></li>
-      <li><a class="pm-topnav__item" href="#resume" data-soon>Resume{I["ext"]}</a></li>
+      <li><a class="pm-topnav__item" href="resume/Serena-Daswani-Resume.pdf" target="_blank" rel="noopener">Resume{I["ext"]}<span class="pm-sr"> (PDF, opens in a new tab)</span></a></li>
     </ul></nav>
     <div class="pm-topnav__actions">
       <span class="pm-tooltip-anchor">

@@ -236,7 +236,7 @@ body { font-family: var(--font-sans); }
 
 CUR = ' aria-current="location"'
 NAV = (''.join(f'<li><a class="pm-sidenav__item" href="#{s.lower()}"{CUR if j == 0 else ""} data-spy>{s}</a></li>' for j, s in enumerate(SECTIONS))
-       + f'<li><a class="pm-sidenav__item lp-nav-ext" href="#resume" data-soon>Resume{I["ext"]}</a></li>')
+       + f'<li><a class="pm-sidenav__item lp-nav-ext" href="resume/Serena-Daswani-Resume.pdf" target="_blank" rel="noopener">Resume{I["ext"]}<span class="pm-sr"> (PDF, opens in a new tab)</span></a></li>')
 
 page = f'''<title>Serena Daswani Portfolio</title>
 <meta name="claude:viewport-fit-sides" content="cover">

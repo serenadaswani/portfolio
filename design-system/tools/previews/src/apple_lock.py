@@ -59,8 +59,10 @@ def main():
     assert anchor in html
     html = html.replace(anchor, LOCK_BTN + anchor, 1) + LOCK_JS
 
-    paths = sorted(set(re.findall(r'assets/[A-Za-z0-9_./-]+\.(?:jpg|jpeg|png|webp|mp4|svg|gif)', html)))
-    html = re.sub(r'(assets/[A-Za-z0-9_./-]+\.(?:jpg|jpeg|png|webp|mp4|svg|gif))\?v=\d+', r'\1', html)   # blob URLs take no query
+    # Page assets are relative paths (assets/...); absolute URLs such as the link-preview image (https://.../assets/og/...) are not
+    paths = sorted(set(re.findall(r'(?<![/\w.-])assets/[A-Za-z0-9_./-]+\.(?:jpg|jpeg|png|webp|mp4|svg|gif)', html)))
+    html = re.sub(r'(?<![/\w.-])(assets/[A-Za-z0-9_./-]+\.(?:jpg|jpeg|png|webp|mp4|svg|gif))\?v=\d+', r'\1', html)   # blob URLs take no query
+    datas = [open(os.path.join(APPLE, p), 'rb').read() for p in paths]   # read everything before clearing the old output
 
     # One salt per password, kept with it (git-ignored), so rebuilds keep the key a browser has saved valid
     sp = PW + '.salt'
@@ -72,8 +74,7 @@ def main():
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     files = []
-    for n, p in enumerate(paths):
-        data = open(os.path.join(APPLE, p), 'rb').read()
+    for n, (p, data) in enumerate(zip(paths, datas)):
         name = f'a{n:02d}.bin'
         blob = seal(data, kb)
         _unseal_check(blob, kb, data)
