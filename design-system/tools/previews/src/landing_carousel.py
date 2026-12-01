@@ -202,7 +202,7 @@ SCRIPT = r"""
   var themeBtn = document.getElementById('cx-theme');
   function isDark() { var t = root.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
   function sync() { themeBtn.setAttribute('aria-pressed', String(isDark())); }
-  themeBtn.addEventListener('click', function () { root.setAttribute('data-theme', isDark() ? 'light' : 'dark'); sync(); }); sync();
+  themeBtn.addEventListener('click', function () { var t = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', t); try { localStorage.setItem('pm-theme', t); } catch (e) {} sync(); }); sync();
   // Mobile menu
   var nav = document.querySelector('.cx-nav'), menu = nav.querySelector('.pm-topnav__menu');
   menu.addEventListener('click', function () { var open = nav.getAttribute('data-open') !== 'true'; nav.setAttribute('data-open', String(open)); menu.setAttribute('aria-expanded', String(open)); });
@@ -228,6 +228,7 @@ SCRIPT = r"""
     hero.style.setProperty('--cx-tint', getComputedStyle(cards[n + i]).getPropertyValue('--card'));
     dots.forEach(function (d, j) { d.setAttribute('aria-current', String(j === i)); });
     var label = cards[n + i].getAttribute('aria-label'); if (live.textContent !== label) live.textContent = label;
+    if (typeof IDS !== 'undefined' && (location.hash === '' || /^#work-/.test(location.hash)) && location.hash !== '#work-' + IDS[i]) history.replaceState(history.state, '', '#work-' + IDS[i]);
   }
   function layout() {
     var p = progress(), hr = hero.getBoundingClientRect(), slot = cards[Math.max(0, Math.min(cards.length - 1, Math.round(p)))].querySelector('.cx-slot').getBoundingClientRect();
@@ -323,7 +324,11 @@ SCRIPT = r"""
     sideRects.forEach(function (r, i) { if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) go(pos + (i ? 1 : -1)); });
   });
   // Start on the first project in the middle copy
-  track.style.scrollSnapType = 'none'; track.scrollLeft = centre(n); track.style.scrollSnapType = ''; layout();
+  // A case study's "All work" link (and Back) return to its own card: the address names the card (#work-<id>)
+  var IDS = __IDS__;
+  var m0 = /^#work-([a-z]+)$/.exec(location.hash), first = m0 ? Math.max(0, IDS.indexOf(m0[1])) : 0;
+  track.style.scrollSnapType = 'none'; track.scrollLeft = centre(n + first); track.style.scrollSnapType = ''; layout();
+  if (m0) window.scrollTo(0, 0);
   addEventListener('resize', function () { track.scrollLeft = centre(pos); layout(); });
   if (document.fonts) document.fonts.ready.then(layout);
 
@@ -339,6 +344,8 @@ SCRIPT = r"""
   document.querySelectorAll('[data-soon]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); }); });
 })();
 """
+import json
+SCRIPT = SCRIPT.replace('__IDS__', json.dumps([q[0] for q in PROJECTS]))
 
 n = len(PROJECTS)
 bgs = ''.join(f'<span class="{"is-active" if i == 0 else ""}" style="--page:{HERO[p[0]]["page"]}"></span>' for i, p in enumerate(PROJECTS))
@@ -353,7 +360,19 @@ page = f'''<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Serena Daswani Portfolio</title>
+<script>try{{var t=localStorage.getItem("pm-theme");if(t)document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
+<title>Serena Daswani · Product designer</title>
+<meta name="description" content="Product designer in San Francisco who turns complexity into clarity: enterprise tools for testing, QA and engineering. Case studies from Deploy (Mensio), Apple, Procense and OmniSynkAI.">
+<link rel="canonical" href="https://serenadaswani.github.io/portfolio/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Serena Daswani">
+<meta property="og:title" content="Serena Daswani · Product designer">
+<meta property="og:description" content="Product designer in San Francisco who turns complexity into clarity: enterprise tools for testing, QA and engineering. Case studies from Deploy (Mensio), Apple, Procense and OmniSynkAI.">
+<meta property="og:url" content="https://serenadaswani.github.io/portfolio/">
+<meta property="og:image" content="https://serenadaswani.github.io/portfolio/assets/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

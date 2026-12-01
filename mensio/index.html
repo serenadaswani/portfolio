@@ -2,7 +2,19 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mensio Case Study</title>
+<title>Mensio: redesigning a custom chart builder for self-serve data analysis · Serena Daswani</title>
+<meta name="description" content="Empowered customers to explore and visualize data without analyst support.">
+<link rel="canonical" href="https://serenadaswani.github.io/portfolio/mensio/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Serena Daswani">
+<meta property="og:title" content="Mensio: redesigning a custom chart builder for self-serve data analysis">
+<meta property="og:description" content="Empowered customers to explore and visualize data without analyst support.">
+<meta property="og:url" content="https://serenadaswani.github.io/portfolio/mensio/">
+<meta property="og:image" content="https://serenadaswani.github.io/portfolio/assets/og/mensio.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{var t=localStorage.getItem("pm-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2061,7 +2073,7 @@ html.ms-noscroll { overflow: hidden; }
 <div class="cs" id="top">
 <div class="cs-wrap">
   <div class="cs-bar">
-    <a class="pm-link cs-back" href="../index.html"><svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>All work</a>
+    <a class="pm-link cs-back" href="../index.html#work-mensio"><svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>All work</a>
     <span class="pm-tooltip-anchor">
       <button type="button" class="pm-btn pm-btn--ghost pm-btn--icon pm-btn--xs" id="cs-theme" aria-pressed="false" aria-labelledby="cs-theme-tip"><svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       <span role="tooltip" id="cs-theme-tip" class="pm-tooltip" style="left:auto;right:0;transform:none">Dark theme</span>
@@ -2132,7 +2144,7 @@ html.ms-noscroll { overflow: hidden; }
   var themeBtn = document.getElementById('cs-theme');
   function isDark() { var t = root.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
   function sync() { themeBtn.setAttribute('aria-pressed', String(isDark())); }
-  themeBtn.addEventListener('click', function () { root.setAttribute('data-theme', isDark() ? 'light' : 'dark'); sync(); });
+  themeBtn.addEventListener('click', function () { var t = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', t); try { localStorage.setItem('pm-theme', t); } catch (e) {} sync(); });
   sync();
 
   // View toggle (WAI-ARIA tabs, automatic activation)

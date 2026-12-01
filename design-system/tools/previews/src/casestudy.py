@@ -184,6 +184,12 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 
 # More case studies on Mensio: the landing's brand cards (landing.card: brand colour, white logo, title, tags),
 # each with a real screen from its project in place of the white placeholder. Same CSS as the landing's cards.
+# Every case study ends with real cards for two other projects (render picks them by the page's card id unless the page
+# passes its own 'more'). Apple isn't offered as a next read yet: its card has no public screenshot.
+MORE_SHOT = {'mensio': ('../mensio/index.html', '../mensio/assets/screens/new-metrics.webp', 'Mensio’s Guided Setup on the Metrics step'),
+             'procense': ('../procense/index.html', '../procense/assets/screens/landscape-qc-tests.webp', 'Procense’s QC tests screen on a tablet'),
+             'omni': ('../omnisynkai/index.html', '../omnisynkai/assets/screens/03-listing-autofilled.jpg', 'OmniSynkAI’s product listing, filled in by AI autofill')}
+NEXT_READS = {'mensio': ['procense', 'omni'], 'procense': ['mensio', 'omni'], 'omni': ['mensio', 'procense'], 'apple': ['mensio', 'procense']}
 MORE_MENSIO = [('procense', '../procense/index.html', '../procense/assets/screens/landscape-qc-tests.webp', 'Procense’s QC tests screen on a tablet'),
                ('omni', '../omnisynkai/index.html', '../omnisynkai/assets/screens/03-listing-autofilled.jpg', 'OmniSynkAI’s product listing, filled in by AI autofill')]
 def more_cards(items):
@@ -203,6 +209,25 @@ def more_cards(items):
 
 # The landing page the case study links back to (2026-11-16: the carousel is the landing)
 LANDING = '../index.html'  # the landing is the site root
+# Each case study's card on the landing carousel (its #work-<id> opens on that card)
+CARD_ID = {'mensio': 'mensio', 'procense': 'procense', 'apple': 'apple', 'omnisynkai': 'omni'}
+# Link previews (Slack, LinkedIn, email): title, one-line description, 1200 x 630 image in assets/og/ (made from each
+# landing card's art). Absolute URLs, because preview crawlers need them. The descriptions are the landing cards' own lines.
+SITE = 'https://serenadaswani.github.io/portfolio/'
+META = {'mensio': ('Mensio: redesigning a custom chart builder for self-serve data analysis', 'Empowered customers to explore and visualize data without analyst support.'),
+        'procense': ('Procense: digitizing manufacturing QA forms', 'Unified batch records and SOPs into a traceable digital workflow, helping a customer run batches 10% faster.'),
+        'apple': ('Redesigning QA report creation for internal teams', 'Simplified report creation, organization, and review across internal QA teams.'),
+        'omni': ('OmniSynkAI: AI autofill for e-commerce listings', 'Helped sellers generate, refine, and customize product listings with AI.')}
+def meta_tags(cid, folder):
+    if cid not in META: return ''
+    t, d = META[cid]; url = f'{SITE}{folder}/'
+    return (f'<meta name="description" content="{d}">\n<link rel="canonical" href="{url}">\n'
+            f'<meta property="og:type" content="article">\n<meta property="og:site_name" content="Serena Daswani">\n'
+            f'<meta property="og:title" content="{t}">\n<meta property="og:description" content="{d}">\n<meta property="og:url" content="{url}">\n'
+            f'<meta property="og:image" content="{SITE}assets/og/{cid}.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+            f'<meta name="twitter:card" content="summary_large_image">\n')
+# The theme choice is shared by every page (localStorage), applied before the page draws so there's no flash
+THEME_HEAD = '<script>try{var t=localStorage.getItem("pm-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>'
 
 MORE = [('chart', 'Placeholder project', 'Your second strongest project.', ['Product design'], 'Placeholder'),
         ('queue', 'Placeholder project', 'A supporting project.', ['Product design'], 'Placeholder')]
@@ -347,12 +372,19 @@ def render(p):
     optional hero (markup replacing the empty hero well), head_extra (extra <head> tags, e.g. a font) and tldr_after
     (content after the TL;DR panel, inside the TL;DR view)."""
     cur = ' aria-current="location"'
+    cid = CARD_ID.get(p['out'].split('/')[0], '')
+    more_html, more_css = p.get('more'), ''
+    if not more_html and cid in NEXT_READS:
+        more_html, more_css = more_cards([(k,) + MORE_SHOT[k] for k in NEXT_READS[cid]])
+    if not more_html:
+        more_html = ''.join(f'<li>{showcase(k, t, s, b, e, href=LANDING, more="")}</li>' for k, t, s, b, e in MORE)
     toc = ''.join(f'<li><a class="pm-toc__item" href="#{sid}"{cur if i == 0 else ""} data-spy>{label}</a></li>' for i, (sid, label) in enumerate(p['sections']))
     page = f'''<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{p["page_title"]}</title>
+<title>{META[CARD_ID.get(p['out'].split('/')[0], '')][0] + ' · Serena Daswani' if CARD_ID.get(p['out'].split('/')[0]) in META else p["page_title"]}</title>
+{meta_tags(CARD_ID.get(p['out'].split('/')[0], ''), p['out'].split('/')[0])}{THEME_HEAD}
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -362,13 +394,13 @@ def render(p):
 {tokens}
 /* ===== Paper × Midnight {VER} · components.css (verbatim) ===== */
 {comps}
-{PAGE_CSS}{p.get("css", "")}
+{PAGE_CSS}{p.get("css", "")}{more_css}
 </style>
 
 <div class="cs" id="top">
 <div class="cs-wrap">
   <div class="cs-bar">
-    <a class="pm-link cs-back" href="{LANDING}">{I["prev"]}All work</a>
+    <a class="pm-link cs-back" href="{LANDING}#work-{CARD_ID.get(p['out'].split('/')[0], '')}">{I["prev"]}All work</a>
     <span class="pm-tooltip-anchor">
       <button type="button" class="pm-btn pm-btn--ghost pm-btn--icon pm-btn--xs" id="cs-theme" aria-pressed="false" aria-labelledby="cs-theme-tip">{I["moon"]}</button>
       <span role="tooltip" id="cs-theme-tip" class="pm-tooltip" style="left:auto;right:0;transform:none">Dark theme</span>
@@ -404,9 +436,9 @@ def render(p):
   </div>
   </div>
 
-  <section class="cs-more{'' if p.get('more') else ' cs-more--ph'}" aria-labelledby="cs-more-h">
+  <section class="cs-more{'' if 'lp-tint' in more_html else ' cs-more--ph'}" aria-labelledby="cs-more-h">
     <h2 class="cs-h2" id="cs-more-h">More case studies</h2>
-    <ul class="pm-showcase-grid">{p.get('more') or ''.join(f'<li>{showcase(k, t, s, b, e, href=LANDING, more="")}</li>' for k, t, s, b, e in MORE)}</ul>
+    <ul class="pm-showcase-grid">{more_html}</ul>
   </section>
 
   <p class="pm-meta-text cs-colophon">© 2026 {NAME} · Built on Paper × Midnight {VER}</p>
@@ -420,7 +452,7 @@ def render(p):
   var themeBtn = document.getElementById('cs-theme');
   function isDark() {{ var t = root.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }}
   function sync() {{ themeBtn.setAttribute('aria-pressed', String(isDark())); }}
-  themeBtn.addEventListener('click', function () {{ root.setAttribute('data-theme', isDark() ? 'light' : 'dark'); sync(); }});
+  themeBtn.addEventListener('click', function () {{ var t = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', t); try {{ localStorage.setItem('pm-theme', t); }} catch (e) {{}} sync(); }});
   sync();
 
   // View toggle (WAI-ARIA tabs, automatic activation)
