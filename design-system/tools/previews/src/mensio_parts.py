@@ -81,6 +81,11 @@ def annotated(img, w, h, alt, notes, caption, pid):
             f'<div class="ms-pinwrap ms-ann__img"><img class="ms-shot" src="{img}" width="{w}" height="{h}" loading="lazy" alt="{alt}">{pins}'
             f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm pm-frame__expand cs-expand" data-lb-open aria-label="View larger: {caption}">{I["expand"]}</button></div></div>')
 
+def measure(items):
+    """How the projected numbers will be measured: a default Panel with a short list."""
+    return ('<section class="pm-panel ms-measure" aria-labelledby="ms-measure-h"><h4 id="ms-measure-h">How we’ll measure it</h4><ul>'
+            + ''.join(f'<li>{_l("check")}<span>{t}</span></li>' for t in items) + '</ul></section>')
+
 # ---------- Customer groups: usage vs. self-trust ----------
 GROUPS = [('Super users', '5–10 people, about 5%', 'Live in Data Explorer, but still make mistakes they don’t know about.', 70, 12, False),
           ('Power users', 'Tweak dashboards', 'Tweak custom dashboards, but wouldn’t build a chart from scratch.', 57, 30, False),
@@ -184,27 +189,31 @@ def explore(n0):
 
 # ---------- The solution: seven decisions, each with a crop of the real screen ----------
 SEG = ['Preset or Guided Setup', 'Metrics', 'Date Range', 'Data Grouping', 'Filters', 'Review &amp; Fetch']
-BENTO = [  # area, title, text, image, alt, frame aspect, image width % of frame, translate
+BENTO = [  # area, title, text, image, alt, frame aspect, image width % of frame, translate, findings behind it (1-based)
     ('hero', 'Presets for common questions', 'Six presets answer the requests analysts got most, from season totals to scatterplots.',
-     'bento/screen-presets.webp', 'Create New Chart with Preset Templates selected and the list of presets', '1000/1000', 139.5, (0, -25)),
-    ('side', 'Smart defaults', 'Picking a metric group pre-selects its most-used metrics.',
-     'bento/screen-metrics.webp', 'Guided Setup Metrics step with pre-selected metric pills and TV Sponsorship [Visual] selected', '660/415', 233.636, (-16.342, -7.1)),
-    ('side', 'Duplicate and Add to Dashboard', 'Copy a chart or add it to a dashboard from the chart bar.',
-     'bento/screen-edit.webp', 'Chart bar with Add to Dashboard, Schedule Report and Duplicate', '610/384', 327.869, (-57.9, 0)),
+     'bento/screen-presets.webp', 'Create New Chart with Preset Templates selected and the list of presets', '1000/1000', 139.5, (0, -25), [1]),
+    ('side', 'Smart defaults', 'Picking a metric group pre-selects its most-used metrics, so nobody over-pulls to be safe.',
+     'bento/screen-metrics.webp', 'Guided Setup Metrics step with pre-selected metric pills and TV Sponsorship [Visual] selected', '660/415', 233.636, (-16.342, -7.1), [2]),
     ('strip', 'Guardrails in the copy', 'Tooltips explain the trade-off before customers make a choice.',
-     'bento/guardrails.webp', 'Tooltip on TV Sponsorship [Visual and Verbal] noting it limits access to certain visual and verbal metrics', '1512/404', 101.587, (-0.781, -2.804)),
+     'bento/guardrails.webp', 'Tooltip on TV Sponsorship [Visual and Verbal] noting it limits access to certain visual and verbal metrics', '1512/404', 101.587, (-0.781, -2.804), [3, 4]),
     ('pairw', 'Chart types beyond tables', 'Scatterplots and heatmaps, which analysts had never built for clients.',
-     'bento/screen-charts.webp', 'Chart Style options including Stacked Bar, Horizontal Bar, Scatterplot and Heatmap', '1310/448', 152.672, (-34, -62.176)),
+     'bento/screen-charts.webp', 'Chart Style options including Stacked Bar, Horizontal Bar, Scatterplot and Heatmap', '1310/448', 152.672, (-34, -62.176), []),
     ('pairn', 'A Seasons date picker', 'Pick a league and a year, and the start and end dates fill in.',
-     'bento/screen-seasons.webp', 'League and Season dropdown with the start date filled in', '1012/570', 197.628, (-24.4, -1.587))]
+     'bento/screen-seasons.webp', 'League and Season dropdown with the start date filled in', '1012/570', 197.628, (-24.4, -1.587), [1])]
+
+def _from(ns):
+    """'From Finding n' chips: each opens that finding on the analyst board."""
+    if not ns: return ''
+    return ('<p class="ms-bc__from"><span class="pm-meta-text">From</span>'
+            + ''.join(f'<a class="pm-badge ms-bc__chip" href="#interviews" data-goto-ins="{n - 1}">Finding {n}</a>' for n in ns) + '</p>')
 
 def bento():
     seg = ('<ol class="ms-seg-steps" aria-label="Six steps: ' + ', '.join(s.replace('&amp;', '&') for s in SEG) + '">'
            + ''.join(f'<li><span class="ms-seg-steps__bar"><i></i></span><span class="ms-seg-steps__lab">{s}</span></li>' for s in SEG) + '</ol>')
     cells = (f'<article class="pm-panel ms-bc ms-bc--wide"><header><span class="pm-meta-text">01</span><h4>One path from question to chart</h4>'
-             f'<p>Every chart follows the same six steps, ending in one review before the data is fetched.</p></header>{seg}</article>')
-    for k, (area, t, d, img, alt, ar, iw, (tx, ty)) in enumerate(BENTO):
-        cells += (f'<article class="pm-panel ms-bc ms-bc--{area}"><header><span class="pm-meta-text">{k + 2:02d}</span><h4>{t}</h4><p>{d}</p></header>'
+             f'<p>Every chart follows the same six steps, in the order analysts asked their follow-ups, ending in one review before the data is fetched.</p>{_from([1])}</header>{seg}</article>')
+    for k, (area, t, d, img, alt, ar, iw, (tx, ty), ns) in enumerate(BENTO):
+        cells += (f'<article class="pm-panel ms-bc ms-bc--{area}"><header><span class="pm-meta-text">{k + 2:02d}</span><h4>{t}</h4><p>{d}</p>{_from(ns)}</header>'
                   f'<div class="ms-bc__fr" style="aspect-ratio:{ar}"><img src="{A}{img}" alt="{alt}" loading="lazy" decoding="async" '
                   f'style="width:{iw}%;transform:translate({tx}%,{ty}%)"></div></article>')
     return f'<div class="ms-bento-wrap"><div class="ms-bento" data-bento>{cells}</div></div>' + _pause('bento')
@@ -345,6 +354,13 @@ MP_CSS = r"""
 .ms-qi { display: grid; gap: var(--space-1); padding: var(--space-5) var(--space-6); }
 .ms-qi__k { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-secondary); }
 .ms-qi__t { margin: 0; font-size: var(--type-h4); line-height: var(--line-h4); font-weight: var(--weight-medium); letter-spacing: var(--tracking-h4); color: var(--color-text-primary); text-wrap: balance; }
+
+/* How we'll measure it */
+.ms-measure { padding: var(--space-5) var(--space-6); display: grid; gap: var(--space-3); }
+.ms-measure h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-measure ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.ms-measure li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--space-2); font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
+.ms-measure li .pm-icon { width: 16px; height: 16px; margin-top: calc((var(--line-body-sm) * var(--type-body-sm) - 16px) / 2); color: var(--color-text-tertiary); }
 
 /* Annotated screen: cards above, image below */
 .ms-ann { container: msann / inline-size; display: grid; gap: var(--space-5); margin: 0; }
@@ -516,13 +532,17 @@ MP_CSS = r"""
 .ms-bc h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
 .ms-bc header p { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
 .ms-bc--wide { padding-bottom: var(--space-5); }
+.ms-bc__from { margin: var(--space-2) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.ms-bc__chip { text-decoration: none; cursor: pointer; }
+@media (hover: hover) { .ms-bc__chip:hover { box-shadow: inset 0 0 0 1px var(--color-border-strong); color: var(--color-text-primary); } }
+.ms-bc__chip:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
 .ms-bc__fr { position: relative; overflow: hidden; margin: 0 calc(var(--space-5) * -1); border-top: 1px solid var(--color-border-subtle); background: var(--color-bg-surface); }
 .ms-bc__fr img { position: absolute; top: 0; left: 0; max-width: none; height: auto; }
 @container ms-bento (min-width: 640px) {
   .ms-bento { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .ms-bc--wide, .ms-bc--strip { grid-column: 1 / -1; }
   .ms-bc--hero { grid-column: span 3; grid-row: span 2; } .ms-bc--hero .ms-bc__fr { flex: 1; aspect-ratio: auto !important; min-height: 16rem; }
-  .ms-bc--side { grid-column: span 2; }
+  .ms-bc--side { grid-column: span 2; grid-row: span 2; } .ms-bc--side .ms-bc__fr { flex: 1; aspect-ratio: auto !important; min-height: 12rem; }
   .ms-bc--pairw { grid-column: span 3; } .ms-bc--pairn { grid-column: span 2; }
   .ms-bc--pairw .ms-bc__fr, .ms-bc--pairn .ms-bc__fr { flex: 1; }
 }
@@ -679,6 +699,16 @@ MP_JS = r"""
   // Navigating the mess: the three animated wireframes play only while in view and not paused (their own CSS loop)
   document.querySelectorAll('[data-exs]').forEach(function (exs) {
     msLoop('exs', exs, function () { exs.classList.add('is-playing'); }, function () { exs.classList.remove('is-playing'); });
+  });
+
+  // 'From Finding n' chips: open that finding on the analyst board (grouped view) and scroll to it
+  document.querySelectorAll('[data-goto-ins]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var bd = document.querySelector('.ms-board[data-board]'); if (!bd) return; e.preventDefault();
+      var g = bd.querySelector('[data-view="grouped"]'); if (g && g.getAttribute('aria-pressed') !== 'true') g.click();
+      var b = bd.querySelector('[data-ins="' + a.dataset.gotoIns + '"]'); if (b) b.click();
+      bd.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); if (b) setTimeout(function () { b.focus({ preventScroll: true }); }, reduce ? 0 : 450);
+    });
   });
 
   // Bento 01: the six segments fill one after another, then loop

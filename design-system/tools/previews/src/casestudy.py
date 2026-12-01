@@ -64,7 +64,7 @@ def panel(title, body, cls='', pid=''):
             f'<div class="pm-panel__body">{body}</div></section>')
 
 SECTIONS = [  # id, TOC label (the older Mensio page's structure and labels, 2026-11-30)
-    ('overview', 'Overview'), ('groups', 'Customer groups'), ('assumption', 'Starting assumption'), ('problem', 'The problem'), ('oldbuilder', 'The old builder'), ('interviews', 'Analyst interviews'),
+    ('overview', 'Overview'), ('assumption', 'Starting assumption'), ('problem', 'The problem'), ('oldbuilder', 'The old builder'), ('interviews', 'Analyst interviews'),
     ('insight', 'The insight'), ('roadmap', 'Wishlist to roadmap'), ('exploration', 'Navigating the mess'),
     ('solution', 'The solution'), ('engineering', 'Design × engineering'), ('reflection', 'Impact &amp; reflection')]
 
@@ -112,13 +112,11 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
                               f'{A}screens/metrics-expanded.webp', 'After: Guided Setup on the Metrics step, with a metric group chosen and its usual metrics pre-selected',
                               'Every metric in one dialog, with no order and no guidance.', 'Five steps in a fixed order, with the usual metrics pre-selected.', w=1440, h=821))),
 
-    # Customer groups came first (Serena, 2026-11-30): the first conversations with the analytics team sorted customers into groups
-    section('groups', 'Customer groups', 'First, we learned who uses Mensio.',
-        lede('Our first conversations with the analytics team sorted customers into four groups by how they use Mensio. Usage and common requests varied by group.')
-        + vis(MP.customer_map(), 'How often they use Mensio vs. how much they trust themselves')),
-
     section('assumption', 'Starting assumption', 'We assumed customers were our primary users. We were wrong.',
-        lede('New to Mensio, we planned to start with customer pain points. Our first stakeholder conversations changed that.')
+        # customer groups came first (Serena): the first analytics-team conversations sorted customers into groups
+        lede('Our first conversations with the analytics team sorted customers into four groups by how they use Mensio. Usage and common requests varied by group.')
+        + vis(MP.customer_map(), 'How often they use Mensio vs. how much they trust themselves')
+        + lede('New to Mensio, we planned to start with customer pain points. Those same conversations changed that.')
         # Each panel holds its evidence (Serena, 2026-11-30): the emails customers sent analysts in What we assumed,
         # a customer's session in What we found; both wells 16:10, aligned to the panels' bottoms
         + '<div class="cs-pair cs-pair--ev">'
@@ -185,12 +183,23 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
     section('reflection', 'Impact &amp; reflection', 'Customers now build their own charts.',
         stats([('−40%', 'Custom requests to analysts'), ('3×', 'Charts built by customers'), ('~60%', 'Less analyst time per custom request')], ' pm-stats--sm')
         + '<p class="pm-meta-text cs-proj">Projected impact, not yet measured.</p>'
+        # how the projections will be checked: the impact metrics planned in Serena's case-study doc
+        + MP.measure(['Custom chart requests to the analytics team, before and after launch',
+                      'Analyst hours spent on custom charts each week',
+                      'Charts built by customers, including new users',
+                      'Guided Setup vs. presets vs. core modules',
+                      'Back-and-forth emails per request'])
+        + '<figure class="cs-quote"><blockquote><p>“If clients could pull all of the relevant data they need themselves, that would free up a ton of time each week.”</p></blockquote>'
+          '<figcaption>Analyst B, on what self-serve would change for the team</figcaption></figure>'
         + points([('New chart types', 'Clients now use scatterplots and heatmaps the team never built for them before.'),
                 ('No more stitching', 'Multiple date ranges replace stitching several charts together in Excel.'),
                 ('Filters understood', 'Customers know where the exclusion filters are, and why they matter.')])
-        + '<div class="cs-pair">'
-        + panel('Encode expert knowledge into the product', '<p>Presets, defaults and tooltips now ask what analysts used to ask over email.</p>', ' pm-panel--tonal', 'p-l1')
-        + panel('Design with constraints, not against them', '<p>Working within the backend’s rules shaped a simpler flow.</p>', ' pm-panel--tonal', 'p-l2')
+        # first-person lessons (DRAFT for Serena to edit)
+        + '<h3 class="cs-h3">What I learned</h3>'
+        + '<div class="cs-trio">'
+        + panel('Study who does the work', '<p>I came in to fix customer pain points and found none written down. Following the analysts’ workflow is what gave the wizard its steps.</p>', ' pm-panel--tonal', 'p-l1')
+        + panel('Constraints can simplify', '<p>Moving from a full page to a modal felt like a loss at first. Working within the backend’s rules gave us a calmer, more focused flow.</p>', ' pm-panel--tonal', 'p-l2')
+        + panel('Choose what not to build', '<p>With no PM, we weighed every request against the interviews. Cutting a third entry path and an in-modal schedule step kept the wizard to five steps.</p>', ' pm-panel--tonal', 'p-l3')
         + '</div>'),
 ])
 
@@ -511,7 +520,11 @@ def tldr_story():
     steps = ('<ol class="ms-tlr">' + ''.join(
         f'<li><span class="ms-tlr__n">{i + 1}</span><p class="ms-tlr__who">{LANES[lane]}</p>'
         f'<p class="ms-tlr__t"><span>{t[0]}</span> <span>{t[1]}</span></p></li>' for i, (lane, t, _, _) in enumerate(STEPS8)) + '</ol>')
-    problem = steps + stats([('~1 day', 'per request, end to end'), ('85%', 'of an analyst’s day on requests'),
+    from cs_parts import AFTER6
+    after = ('<p class="ms-tlr__k">Before: 8 steps, 2 people, 3 tools</p>' + steps
+             + '<p class="ms-tlr__k ms-tlr__k--after">After: 6 steps, the customer alone, in Mensio</p><ol class="ms-tlr ms-tlr--after">'
+             + ''.join(f'<li><span class="ms-tlr__n">{i + 1}</span><p class="ms-tlr__t">{t}</p></li>' for i, t in enumerate(AFTER6)) + '</ol>')
+    problem = after + stats([('~1 day', 'per request, end to end'), ('85%', 'of an analyst’s day on requests'),
                              ('1 in 3', 'requests came back for rework')], ' pm-stats--sm ms-tls__stats')
     asks = ('<p class="ms-tla__head"><span>What analysts asked</span><span>Guided Setup step</span></p><ol class="ms-tla">'
             + ''.join(f'<li><p class="ms-tla__q">“{q}”</p>{I["arrow"]}<p class="ms-tla__s">{s}</p></li>' for q, s in MS_ASKS) + '</ol>')
@@ -535,8 +548,8 @@ def tldr_story():
                            'Before: every metric, all at once.', 'After: one question at a time.', w=1440, h=821)
     html = ('<div class="pr-tls ms-tls">'
             + blk('problem', 'The problem', 'Every custom chart went through an analyst.',
-                  'Data Explorer showed every metric, grouping and filter at once. So customers emailed a one-line request, and it became eight steps across two people and three tools.',
-                  problem, '#problem', 'See the request process')
+                  'Data Explorer showed every metric, grouping and filter at once. So customers emailed a one-line request, and it became eight steps across two people and three tools. Now the customer does it alone, in six.',
+                  problem, '#problem', 'See the request, before and after')
             + blk('research', 'Research', 'The process lived in analysts’ heads.',
                   'We interviewed the media analysts who handled requests. They asked every customer the same follow-up questions, but none of it was written down.',
                   asks, '#interviews', 'See the research', after=research_after)
@@ -557,6 +570,9 @@ def tldr_story():
     return html, mk_css + CP.PT_CSS + MS_TL_CSS, ann_js
 
 MS_TL_CSS = """
+.cs-trio { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 768px) { .cs-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cs-trio > .pm-panel { height: 100%; }
 .cs-proj { margin: calc(var(--space-2) * -1) 0 0; }
 .cs-tldr__body .cs-proj { margin: calc(var(--space-6) * -1) 0 0; }
 /* Starting assumption: two panels of equal height, each holding its evidence in a 16:10 well at the bottom */
@@ -579,6 +595,10 @@ MS_TL_CSS = """
 .ms-tlr__who { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
 .ms-tlr__t { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); }
 .ms-tlr__t > span { display: block; }
+.ms-tlr__k { margin: 0 0 var(--space-4); font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.ms-tlr__k--after { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--color-border-subtle); }
+@container pr-tlv (min-width: 480px) { .ms-tlr--after { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.ms-tlr--after .ms-tlr__n { background: var(--color-action-primary); color: var(--color-text-on-accent); box-shadow: none; }
 .pm-stats.ms-tls__stats { margin: var(--space-6) 0 0; padding-top: var(--space-6); border-top: 1px solid var(--color-border-subtle); align-items: start; }
 .ms-tls__stats .pm-stats__item { justify-content: flex-end; }
 /* What analysts asked -> the step that asks it now */
