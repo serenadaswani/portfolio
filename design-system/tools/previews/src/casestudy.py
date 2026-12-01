@@ -199,6 +199,25 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 ])
 
 
+# More case studies on Mensio: the landing's brand cards (landing.card: brand colour, white logo, title, tags),
+# each with a real screen from its project in place of the white placeholder. Same CSS as the landing's cards.
+MORE_MENSIO = [('procense', '../procense/index.html', '../procense/assets/screens/landscape-qc-tests.webp', 'Procense’s QC tests screen on a tablet'),
+               ('omni', '../omnisynkai/index.html', '../omnisynkai/assets/screens/03-listing-autofilled.jpg', 'OmniSynkAI’s product listing, filled in by AI autofill')]
+def more_cards(items):
+    import io, contextlib
+    with contextlib.redirect_stdout(io.StringIO()):
+        import landing as L
+    by = {q[0]: q for q in L.FEATURED + L.MORE}
+    out = ''
+    for k, href, img, alt in items:
+        k_, t, sub, b, e, _ = by[k]
+        h = L.card((k, t, sub, b, e, href)).replace('<div class="lp-shot" aria-hidden="true"></div>',
+            f'<div class="lp-shot"><img src="{img}" alt="{alt}" loading="lazy"></div>')
+        out += f'<li>{h}</li>'
+    css = L.PAGE_CSS[L.PAGE_CSS.index('/* Project cards (after Apple Music'):L.PAGE_CSS.index("/* ===== Landing composition")]
+    css += ('.lp-shot { overflow: hidden; }\n.lp-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; border-radius: inherit; }\n')
+    return out, css
+
 # The landing page the case study links back to (2026-11-16: the carousel is the landing)
 LANDING = '../index.html'  # the landing is the site root
 
@@ -412,9 +431,9 @@ def render(p):
   </div>
   </div>
 
-  <section class="cs-more" aria-labelledby="cs-more-h">
+  <section class="cs-more{'' if p.get('more') else ' cs-more--ph'}" aria-labelledby="cs-more-h">
     <h2 class="cs-h2" id="cs-more-h">More case studies</h2>
-    <ul class="pm-showcase-grid">{''.join(f'<li>{showcase(k, t, s, b, e, href=LANDING, more="")}</li>' for k, t, s, b, e in MORE)}</ul>
+    <ul class="pm-showcase-grid">{p.get('more') or ''.join(f'<li>{showcase(k, t, s, b, e, href=LANDING, more="")}</li>' for k, t, s, b, e in MORE)}</ul>
   </section>
 
   <p class="pm-meta-text cs-colophon">© 2026 {NAME} · Built on Paper × Midnight {VER}</p>
@@ -462,7 +481,7 @@ def render(p):
   links.forEach(function (a) {{ a.addEventListener('click', function () {{ var s = document.querySelector(a.getAttribute('href')); if (s) {{ s.setAttribute('tabindex', '-1'); setTimeout(function () {{ s.focus({{ preventScroll: true }}); }}, 0); }} }}); }});
 {p.get("js", "")}
   // Other pages aren't in this prototype yet
-  document.querySelectorAll(".cs-more .pm-card__title a").forEach(function (a) {{ a.addEventListener('click', function (e) {{ e.preventDefault(); }}); }});
+  document.querySelectorAll(".cs-more--ph .pm-card__title a").forEach(function (a) {{ a.addEventListener('click', function (e) {{ e.preventDefault(); }}); }});
 }})();
 </script>
 '''
@@ -546,7 +565,7 @@ def tldr_story():
                   'Customers emailed a one-line request, and it became eight steps across two people and three tools. Now the customer does it alone, in six.',
                   problem, '#problem', 'See the request, before and after')
             + blk('research', 'Research', 'The process lived in analysts’ heads.',
-                  'Analysts asked every customer the same follow-up questions. None of it was written down.',
+                  'We expected customer pain points and found analysts doing the work. They asked every customer the same follow-ups, and none of it was written down.',
                   asks, '#interviews', 'See the research', after=research_after)
             + blk('roadmap', 'Roadmap', 'We built the wishes the interviews backed up.',
                   'We kept the three wishlist items the interviews backed up.',
@@ -555,7 +574,7 @@ def tldr_story():
                   'Guided Setup asks what an analyst would, one step at a time. Presets cover the common questions.',
                   screens, '#solution', 'See every decision')
             + blk('impact', 'Impact', 'Customers now build their own charts.',
-                  'Shipped in 14 weeks. Customers now make chart types the team never built for them, without Excel.',
+                  'Shipped in 14 weeks. Customers now build their own charts, including chart types analysts never built for them.',
                   compare, '#reflection', 'Read the reflection')
             + '<p class="pr-tls__cta"><a class="pm-btn pm-btn--secondary" href="#overview">Read the full case study</a></p></div>')
     mk_css = (CP._between(CP.CSS, '/* Annotation badges', '/* Expand control')
@@ -635,6 +654,7 @@ if __name__ == '__main__':
              .replace("} else if (img) {", "} else if (it.querySelector('video')) { var sv = it.querySelector('video'); node = document.createElement('video'); node.src = sv.currentSrc; node.poster = sv.poster; node.muted = node.loop = node.controls = node.playsInline = true; node.setAttribute('aria-label', sv.getAttribute('aria-label')); node.currentTime = sv.currentTime; sv.pause(); if (!reduce) node.play().catch(function () {});\n      } else if (it.querySelector('[data-fit]')) { node = it.querySelector('[data-fit]').cloneNode(true); node.removeAttribute('style');\n      } else if (img) {")
              .replace("dlg.querySelector('[data-lb-total]').textContent = items.length;",
                       "dlg.querySelector('[data-lb-total]').textContent = items.length;\n    if (items.length < 2) dlg.querySelectorAll('[data-lb-prev], [data-lb-next], .pm-lightbox__count').forEach(function (e) { e.hidden = true; });"))
-    MENSIO.update(body=BODY + CP.lightbox(), tldr_after=_h, css=CS.PARTS_CSS + MP.MP_CSS + LB_CSS + _c, js=CS.PARTS_JS + MP.MP_JS + LB_JS + _j)
+    _mh, _mc = more_cards(MORE_MENSIO)
+    MENSIO.update(more=_mh, body=BODY + CP.lightbox(), tldr_after=_h, css=CS.PARTS_CSS + MP.MP_CSS + LB_CSS + _c + _mc, js=CS.PARTS_JS + MP.MP_JS + LB_JS + _j)
     print(len(render(MENSIO)))
 
