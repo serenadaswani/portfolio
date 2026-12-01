@@ -9,6 +9,8 @@ Run: python3 design-system/tools/previews/src/casestudy.py  ->  mensio/index.htm
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import I, S, showcase
+import cs_parts as CS
+import mensio_parts as MP
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..'))
 tokens = open(os.path.join(REPO, 'design-system', 'css', 'tokens.css')).read()
 comps = open(os.path.join(REPO, 'design-system', 'css', 'components.css')).read()
@@ -75,12 +77,30 @@ def lede(*ps):
 STEPS = ['Client emails one line', 'Analyst follows up', 'Call if too complex', 'Analyst builds the pull',
          'Manager reviews', 'Export, clean in Excel', 'Send to client', 'Revise']
 
+def vis(content, caption, cls=''):
+    """ImageFrame around a built visual (diagram, mockup, chart), numbered like fig()."""
+    _fig[0] += 1
+    return (f'<figure class="pm-frame{cls}"><div class="pm-frame__stage">{content}</div>'
+            f'<figcaption class="pm-frame__caption"><span class="pm-frame__index">Fig. {_fig[0]:02d}</span><span>{caption}</span></figcaption></figure>')
+
+def explore_rows():
+    n0 = _fig[0] + 1
+    _fig[0] += len(MP.TURNS)
+    return MP.explore(n0)
+
+QA_COLS = [('To fix', [('P0', 'Save &amp; Fetch stays enabled with no date range', 'Guided Setup'), ('P1', 'Tooltip covers the Next button on small screens', 'Metrics')]),
+           ('In review', [('P1', 'Seasons dates don’t fill in after picking a year', 'Date range'), ('P2', 'Selection pills overflow without Show less', 'Edit chart')]),
+           ('Done', [('P2', 'Stepper spacing differs between steps', 'Guided Setup'), ('P3', 'Preset tags use the wrong text style', 'Presets'), ('P4', 'Icon size in the chart bar', 'Chart bar')])]
+
 BODY = ''.join([
     section('overview', 'Overview', 'Mensio tracks brand exposure across TV and social…',
         lede('Brands, teams and networks use it for sponsorship and ad intelligence. It watches every second of 185 TV networks and 2,000+ social handles, and catches 13,000+ brand logos at 99%+ accuracy.')
-        + fig('Mensio Data Explorer, before the redesign.', 'Screenshot of the old Data Explorer', variant=' pm-frame--browser')
         + '<h3 class="cs-h3">…but customers couldn’t get the data out on their own.</h3>'
         + lede('Data Explorer showed every metric, grouping and filter at once. Customers didn’t know which combination answered their question, so they leaned on Mensio’s analysts to pull the data for them. We redesigned chart building into Guided Setup, a step-by-step wizard with presets, and shipped it in 14 weeks.')
+        + vis(CS.before_after(f'{A}screens/old-addmetric.webp', 'Before: the Add Metric dialog listing every metric at once.',
+                              f'{A}screens/metrics-expanded.webp', 'After: Guided Setup on the Metrics step, with a metric group chosen and its usual metrics pre-selected.',
+                              'Every metric in one dialog, with no order and no guidance.', 'Five steps in a fixed order, with the usual metrics pre-selected.', w=1440, h=821),
+              'Adding metrics, before and after the redesign.')
         + '<h3 class="cs-h3">We assumed customers were our primary users. We were wrong.</h3>'
         + lede('New to Mensio, we planned to start with customer pain points. Our first stakeholder conversations changed that.')
         + '<div class="cs-pair">'
@@ -90,76 +110,54 @@ BODY = ''.join([
 
     section('problem', 'The problem', 'Every custom chart went through an analyst.',
         lede('A one-line customer email became an eight-step process across two people and three tools.')
-        + '<figure class="pm-frame"><div class="pm-frame__stage"><ol class="cs-steps">'
-        + ''.join(f'<li><span class="pm-meta-text">{i+1:02d}</span>{s}</li>' for i, s in enumerate(STEPS))
-        + '</ol></div><figcaption class="pm-frame__caption"><span class="pm-frame__index">Process</span><span>A custom request: 8 steps, 2 people, 3 tools.</span></figcaption></figure>'
-        + '<div class="cs-pair">' + fig('Customer emails asking for one-off pulls.', 'Collage of anonymized customer emails', '4x3')
-        + fig('A frustrated session in the old explorer.', 'Anonymized session clip', '4x3') + '</div>'
+        + vis(CS.timeline(), 'A custom request, step by step: 8 steps, 3 roles, 3 tools.')
+        + vis(CS.emails(), 'Customers asked analysts to check their own pulls.')
         + '<h3 class="cs-h3">Analysts spent most of their day fulfilling requests.</h3>'
         + stats([('~1 day', 'end-to-end per request'), ('85%', 'of an analyst’s day on requests, exports and cleanup'), ('1 in 3', 'requests came back for rework')], ' pm-stats--sm')
         + '<h3 class="cs-h3">Customers couldn’t see Mensio’s value unless they used it themselves.</h3>'
-        + points([('Low adoption', 'Customers stopped using Mensio or relied on analysts.'),
-                  ('Weak renewals', 'Buyers rarely used the product after the demo, so they couldn’t speak to its value at renewal.'),
-                  ('Capped value', 'Mensio’s full value was only reachable through the analytics team.')])),
+        + CS.icon_cards([('trending-down', 'Low adoption', 'Customers stopped using Mensio or relied on analysts.'),
+                         ('calendar-x', 'Weak renewals', 'Buyers rarely used the product after the demo, so they couldn’t speak to its value at renewal.'),
+                         ('lock', 'Capped value', 'Mensio’s full value was only reachable through the analytics team.')])),
 
     section('research', 'The insight', 'The process lived in analysts’ heads.',
         lede('Accurate pulls depend on knowing which filters and exclusions go together. Adding teams, for example, requires home, neutral and non-game filters to avoid double-counting. None of it was documented.')
         + panel('Design goal', '<p class="cs-goal">Have the product ask the questions an analyst would.</p>', ' pm-panel--tonal', 'p-goal')
         + '<h3 class="cs-h3">We studied the analyst workflow to rebuild it for customers.</h3>'
-        + lede('We used Mensio daily and interviewed the media analysts who handled customer requests.')
-        + fig('What analysts told us.', 'Interview synthesis: affinity map or key quotes')
-        + points([('Follow-up questions were consistent', 'Date range, live vs. replay, competitors, asset breakdown. Customers rarely specified these upfront.'),
-                  ('Analysts over-pulled data', 'To avoid missing something, they pulled extra and filtered it in Excel.'),
-                  ('Errors surfaced a month later', 'Finding a missing filter took about an hour, plus explaining the change to the customer.'),
-                  ('Customers didn’t understand the data model', 'Groupings and filters, such as programs vs. episodes, caused the most confusion.')])
+        + lede('We used Mensio daily and interviewed the media analysts who handled customer requests. Four findings stood out.')
+        + vis(MP.stickies(), 'What analysts told us, grouped into four findings.')
         + '<figure class="cs-quote"><blockquote><p>“There is no checklist, so you are trying to remember off the top of your head…”</p></blockquote>'
           '<figcaption>The analysts’ follow-up questions became the structure of the wizard.</figcaption></figure>'),
 
     section('roadmap', 'Wishlist to roadmap', 'We merged stakeholder requests and research findings into one roadmap.',
         lede('Stakeholders brought a wishlist, led by a left-to-right flow: data type, visualization, metrics, groupings, filters, date range. We validated each item against the interviews and prioritized what to build.')
-        + '<div class="cs-table-wrap" tabindex="0" role="region" aria-labelledby="t-roadmap"><table class="cs-table"><caption id="t-roadmap" class="pm-sr">Stakeholder wishes, interview evidence and what we built</caption>'
-          '<thead><tr><th scope="col">Stakeholder wish</th><th scope="col">Interview evidence</th><th scope="col">What we built</th></tr></thead><tbody>'
-        + ''.join(f'<tr><td><b>{a}</b>{a2}</td><td><b>{b}</b>{b2}</td><td><b>{c}</b>{c2}</td></tr>' for a, a2, b, b2, c, c2 in [
-            ('Streamlined left-to-right flow', 'Build a chart in sequence, not all at once', 'Same questions, every request', 'Analysts asked the same follow-ups, in the same order', 'Guided Setup', 'Five sequential steps, from metrics to review'),
-            ('Show only what’s relevant', 'Guide customers through filter choices', 'Hidden nuances in data', 'Filters confused customers; 1 in 3 requests needed rework', 'Progressive options', 'Each step shows only what fits, with tooltips and guardrails'),
-            ('Offer pre-set views', 'Answers to the questions customers ask most', 'Repeated requests', 'Most were a metric plus a brand or program', 'Six presets', 'Based on the most common use cases')])
-        + '</tbody></table></div>'
+        + vis(MP.wizard(), 'The stakeholders’ left-to-right vision, one step at a time.')
+        + CS.roadmap([('Streamlined left-to-right flow', 'Build a chart in sequence, not all at once', 'Same questions, every request', 'Analysts asked the same follow-ups, in the same order', 'Guided Setup', 'Five sequential steps, from metrics to review'),
+                      ('Show only what’s relevant', 'Guide customers through filter choices', 'Hidden nuances in data', 'Filters confused customers; 1 in 3 requests needed rework', 'Progressive options', 'Each step shows only what fits, with tooltips and guardrails'),
+                      ('Offer pre-set views', 'Answers to the questions customers ask most', 'Repeated requests', 'Most were a metric plus a brand or program', 'Six presets', 'Based on the most common use cases')])
         + lede('We chose a wizard as the core pattern. It matched the stakeholders’ left-to-right vision and mirrored how analysts already worked.')
         + '<h3 class="cs-h3">Customer groups shaped the wizard’s two branches.</h3>'
         + lede('From one entry point, people choose how to build a chart: a preset for recurring questions, or Guided Setup for everything else.')
-        + fig('How often they use Mensio vs. how much they trust themselves.', 'Customer map: four groups plotted on a 2×2', '4x3')
-        + meta([('Super users', 'Live in Data Explorer, still make mistakes they don’t know about'),
-                ('Power users', 'Tweak custom dashboards, wouldn’t build from scratch'),
-                ('High-involvement', 'Settle for core modules, email the team every couple of weeks'),
-                ('New users', 'Need the most guidance, and are often the budget owners')])),
+        + vis(MP.customer_map(), 'How often they use Mensio vs. how much they trust themselves.')),
 
     section('iterations', 'Navigating the mess', 'Three flow variations led to our final wizard.',
-        lede('Feedback from analysts, engineers and stakeholders shaped each version.')
-        + ''.join('<div class="cs-iter">' + fig(cap, planned) + f'<div><h3 class="cs-h4">{t}</h3><p>{d}</p></div></div>' for cap, planned, t, d in [
-            ('Three separate flows.', 'Discarded design: three entry points', 'Three paths became two', 'Presets, Guided and Custom confused the analytics team. We folded Custom into Guided Setup as “Frequently Selected Options.”'),
-            ('Full-page wizard.', 'Discarded design: full-page wizard', 'A full-page wizard became a modal', 'Backend constraints required a modal, so we redesigned the micro-interactions to avoid modal-on-modal.'),
-            ('Six-step flow.', 'Discarded design: six steps with scheduling', 'Six steps became five', 'We moved scheduling to the nav bar to keep the modal focused on building a chart.')])),
+        lede('Feedback from analysts, engineers and stakeholders shaped each version. Switch a design to Final to see what it became.')
+        + explore_rows()),
 
-    section('solution', 'The solution', 'Six design decisions shaped Guided Setup.',
-        fig('After: the customer builds it.', 'Diagram: preset or Guided Setup → 5 steps with defaults → Save &amp; Fetch')
-        + fig('Building a chart with Guided Setup.', 'Prototype video: the guided flow and a preset', '16x9', ' pm-frame--browser')
-        + points([('One entry, two paths', 'Six presets for common questions; Guided Setup for everything else.'),
-                  ('A linear flow', 'Metrics → Date range → Grouping → Filters → Review, showing only options that fit.'),
-                  ('Smart defaults', 'Picking a metric group pre-selects the usual metrics.'),
-                  ('Built-in guardrails', 'Tooltips explain exclusion and double-counting rules; invalid combinations are blocked.'),
-                  ('Advanced features, surfaced', 'Multiple date ranges, a Seasons date picker, scatterplot and heatmap presets.'),
-                  ('Shortcuts for power users', 'Duplicate Chart, Add to Dashboard and Pin cut repeated work.')], 'cs-points cs-points--grid')),
+    section('solution', 'The solution', 'Seven design decisions shaped Guided Setup.',
+        vis(MP.bento(), 'Seven decisions, each shown on the shipped screens.')
+        + '<h3 class="cs-h3">Building a chart, from first click to the finished table.</h3>'
+        + vis(MP.tour(), 'Select screens, from the Metrics step to editing a finished chart.')),
 
     section('engineering', 'Design × engineering', 'We designed within the backend’s rules.',
         lede('We acted as our own PMs, worked within the rules for valid chart combinations, asked for a Seasons API, and triaged QA by priority across a 14-week build.',
              'In parallel, we built a new design system now adopted across all Deploy products, and mapped its components to Mensio’s production screens. Along the way, we found capabilities, like multiple date ranges, that neither the analytics team nor the engineers knew existed, and turned them into features.')
-        + fig('Design QA, triaged P0–P4.', 'Screenshot of the QA tracker', variant=' pm-frame--browser')),
+        + vis(CS.qa_board(QA_COLS), 'Design QA, triaged P0–P4.')),
 
     section('impact', 'Impact &amp; reflection', 'Customers now build their own charts.',
         points([('New chart types', 'Clients now use scatterplots and heatmaps the team never built for them before.'),
                 ('No more stitching', 'Multiple date ranges replace stitching several charts together in Excel.'),
                 ('Filters understood', 'Customers know where the exclusion filters are, and why they matter.')])
-        + '<div class="cs-pair">' + fig('Scatterplot preset.', 'Customer-built scatterplot', '4x3') + fig('Heatmap preset.', 'Customer-built heatmap', '4x3') + '</div>'
+        + '<div class="cs-pair">' + vis(MP.scatter(), 'Scatterplot preset.') + vis(MP.heatmap(), 'Heatmap preset.') + '</div>'
         + '<h3 class="cs-h3">What I learned</h3>'
         + '<div class="cs-pair">'
         + panel('Encode expert knowledge into the product', '<p>Presets, defaults and tooltips now ask what analysts used to ask over email.</p>', ' pm-panel--tonal', 'p-l1')
@@ -400,7 +398,7 @@ def render(p):
   sync();
 
   // View toggle (WAI-ARIA tabs, automatic activation)
-  var tabs = [].slice.call(document.querySelectorAll('[data-views] [role="tab"]'));
+  var tabs = [].slice.call(document.querySelectorAll('[data-views] > [role="tablist"] > [role="tab"]'));
   function select(t, focus) {{
     tabs.forEach(function (x) {{ var on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
       document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }});
@@ -526,7 +524,7 @@ def tldr_story():
               + CP._between(CP.CSS, '/* Feature cards: Card --outlined', '/* Thumbnail:'))
     ann_js = CP._between(CP.JS, '  // Final-screen annotations', '  // Lightbox:').replace(
         'window.TabletScreen.reveal(btns[i]);', "btns[i].scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });")
-    return html, mk_css + CP.BA_CSS + CP.PT_CSS + MS_TL_CSS, ann_js + CP.BA_JS
+    return html, mk_css + CP.PT_CSS + MS_TL_CSS, ann_js
 
 MS_TL_CSS = """
 /* ===== Mensio TL;DR story (Procense's blocks, PT_CSS) ===== */
@@ -568,6 +566,6 @@ MS_TL_CSS = """
 
 if __name__ == '__main__':
     _h, _c, _j = tldr_story()
-    MENSIO.update(tldr_after=_h, css=_c, js=_j)
+    MENSIO.update(tldr_after=_h, css=CS.PARTS_CSS + MP.MP_CSS + _c, js=CS.PARTS_JS + MP.MP_JS + _j)
     print(len(render(MENSIO)))
 

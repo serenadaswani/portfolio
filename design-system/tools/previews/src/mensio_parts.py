@@ -1,0 +1,629 @@
+"""Mensio case-study visuals, brought over from the older Mensio page (artifact 91d61863, 2026-11-30) and rebuilt
+on Paper × Midnight: semantic tokens, Panel / Badge / Button / ImageFrame, Lucide icons, no literal colours.
+Exceptions, as the design rules allow: the sticky notes are an illustration (state *-bg tints as paper colours),
+and the heatmap ramp uses the cobalt primitives (the system's one hue) because a sequential scale needs steps.
+
+Builders return markup; MP_CSS and MP_JS hold the styles and behaviour for all of them.
+Everything moving has a Pause control (WCAG 2.2.2), stops off screen, and rests on a finished frame with reduced motion.
+"""
+from lib import I, _l
+
+A = 'assets/'  # relative to mensio/index.html
+KEYCLS, ONCLS = ' class="is-key"', ' class="is-on"'
+
+def _pause(target):
+    return (f'<div class="ms-ctl"><button type="button" class="pm-btn pm-btn--ghost pm-btn--sm" data-pause="{target}" aria-pressed="false">'
+            f'<span data-pause-icon>{_l("pause")}</span><span data-pause-label>Pause</span></button></div>')
+
+# ---------- What analysts told us: sticky-note clusters (select a note to bring it to the front) ----------
+CLUSTERS = [
+    ('warning', 'Follow-up questions were consistent', 'Date range, live vs. replay, competitors, asset breakdown. Customers rarely specified these upfront.', [
+        ('“Customers would email us with a one sentence that usually just included the metric and TV program or brand.”', 'Analyst'),
+        ('“We then have to follow up and ask for the date range… whether they want live events…”', 'Analyst'),
+        ('“0–2 [clarifications], depending how specific they are in the original ask.”', 'Senior analyst')]),
+    ('error', 'Analysts over-pulled data', 'To avoid missing something, they pulled extra and filtered it in Excel.', [
+        ('“We pull way more data than required… because we are afraid to miss something.”', 'Analyst'),
+        ('“We export more data than we need and manually filter out what we don’t need in Excel.”', 'Analyst'),
+        ('35% of the day went to exporting and cleaning up data.', 'Analyst estimate')]),
+    ('info', 'Errors surfaced a month later', 'Finding a missing filter took about an hour, plus explaining the change to the customer.', [
+        ('“The bulk of the time is when we have to go back and add a metric about a month later.”', 'Analyst'),
+        ('About 1 in 3 requests needed rework.', 'Analyst estimate'),
+        ('Finding the missing filter took about an hour, plus explaining the change.', 'Analyst')]),
+    ('success', 'Customers didn’t understand the data model', 'Groupings and filters, such as programs vs. episodes, caused the most confusion.', [
+        ('Customers relied on analysts to explain Brands, Programs, Episodes and Asset Types.', 'Senior analyst'),
+        ('“Users often don’t understand how to interpret the data when segmented in different ways.”', 'Senior analyst'),
+        ('Clients didn’t know where exclusion filters were, or why they mattered.', 'Analyst')])]
+_ROT = [(-2.2, 1.6, -0.8), (1.8, -1.4, 0.9), (-1.5, 2.0, -0.6), (2.1, -1.2, 1.1)]
+
+def stickies():
+    out = '<div class="ms-sn">'
+    for k, (tone, title, desc, notes) in enumerate(CLUSTERS):
+        stack = ''.join(
+            f'<li><button type="button" class="ms-sn__note" style="--i:{i};--r:{_ROT[k][i]}deg;z-index:{i + 1}" aria-pressed="{"true" if i == len(notes) - 1 else "false"}">'
+            f'<span class="ms-sn__q">{q}</span><span class="ms-sn__w">{w}</span></button></li>' for i, (q, w) in enumerate(notes))
+        out += (f'<section class="ms-sn__cluster ms-sn--{tone}" aria-labelledby="sn-{k}"><header><span class="pm-meta-text">{k + 1:02d}</span>'
+                f'<div><h4 id="sn-{k}">{title}</h4><p>{desc}</p></div></header>'
+                f'<ol class="ms-sn__stack" aria-label="Notes: select one to bring it to the front">{stack}</ol></section>')
+    return out + '</div><p class="pm-meta-text ms-hint">Select a note to bring it to the front.</p>'
+
+# ---------- Customer groups: usage vs. self-trust ----------
+GROUPS = [('Super users', '5–10 people, about 5%', 'Live in Data Explorer, but still make mistakes they don’t know about.', 70, 12, False),
+          ('Power users', 'Tweak dashboards', 'Tweak custom dashboards, but wouldn’t build a chart from scratch.', 57, 30, False),
+          ('High-involvement users', 'About 20 people', 'Settle for core modules and email the team every couple of weeks.', 55, 78, False),
+          ('New users &amp; requesters', 'Often the budget owners', 'Need the most guidance, and are often the people who renew the contract.', 7, 88, True)]
+
+def customer_map():
+    dots = ''.join(
+        f'<button type="button" class="ms-map__dot{" is-key" if key else ""}" style="left:{x}%;top:{y}%" data-desc="{d}" '
+        f'aria-describedby="map-d{i}"><span class="ms-map__n">{i + 1}</span><span class="ms-map__lbl"><b>{w}</b><small>{s}</small></span></button>'
+        for i, (w, s, d, x, y, key) in enumerate(GROUPS))
+    key = '<ol class="ms-map__key">' + ''.join(
+        f'<li{KEYCLS if key else ""}><span class="ms-map__n" aria-hidden="true">{i + 1}</span><div><b>{w}</b><small>{s}</small>'
+        f'<p id="map-d{i}">{d}</p></div></li>' for i, (w, s, d, x, y, key) in enumerate(GROUPS)) + '</ol>'
+    return ('<div class="ms-map"><div class="ms-map__area">'
+            '<p class="ms-map__ax ms-map__ax--y"><span>Low</span><span class="ms-map__title">Trust in themselves</span><span>High</span></p>'
+            f'<div class="ms-map__plot">{dots}<div class="pm-panel ms-map__tip" role="tooltip" hidden></div></div>'
+            '<p class="ms-map__ax ms-map__ax--x"><span>Rarely</span><span class="ms-map__title">How often they use Mensio</span><span>Daily</span></p></div>'
+            + key + '</div>')
+
+# ---------- The stakeholders' left-to-right vision: a six-step wizard that steps itself ----------
+WIZ = ['Data type', 'Visualization', 'Metrics', 'Groupings', 'Filters', 'Date range']
+def _sk(w, cls=''): return f'<i class="ms-sk{cls}" style="width:{w}%"></i>'
+def wizard():
+    steps = ''.join(f'<li><span class="ms-wiz__dot"><b>{i + 1}</b>{_l("check")}</span><span class="ms-wiz__lab">{s}</span></li>' for i, s in enumerate(WIZ))
+    panes = [f'<div class="ms-wiz__g2"><div class="ms-wiz__card">{_sk(58)}</div><div class="ms-wiz__card">{_sk(46)}</div></div>',
+             '<div class="ms-wiz__g3">' + '<div class="ms-wiz__tile"></div>' * 6 + '</div>',
+             f'<div class="ms-wiz__g2"><div class="ms-wiz__card">{_sk(52)}</div><div class="ms-wiz__card">{_sk(64)}</div></div>',
+             '<div class="ms-wiz__rows">' + ''.join(f'<div class="ms-wiz__row"><span class="ms-wiz__cb"></span>{_sk(w)}</div>' for w in (44, 58, 36)) + '</div>',
+             '<div class="ms-wiz__rows">' + ''.join(f'<div class="ms-wiz__dd">{_sk(w)}{_l("chevron-down")}</div>' for w in (40, 54)) + '</div>',
+             '<div class="ms-wiz__g2">' + ''.join(f'<div class="ms-wiz__dd">{_sk(w)}{_l("calendar")}</div>' for w in (46, 52)) + '</div>']
+    body = ''.join(f'<div class="ms-wiz__pane">{p}</div>' for p in panes)
+    return ('<div class="ms-wiz" data-wiz>'
+            '<div class="ms-wiz__win" role="img" aria-label="Animation of the six-step wizard stakeholders asked for: Data type, Visualization, Metrics, Groupings, Filters and Date range, then Submit.">'
+            f'<div class="ms-wiz__bar">{_sk(30)}{_l("x")}</div>'
+            f'<ol class="ms-wiz__steps" aria-hidden="true">{steps}<span class="ms-wiz__track"><span class="ms-wiz__fill"></span></span></ol>'
+            f'<div class="ms-wiz__body" aria-hidden="true">{body}<div class="ms-wiz__done"><span>{_l("check")}</span>Chart ready</div></div>'
+            '<div class="ms-wiz__foot" aria-hidden="true"><span class="ms-wiz__btn">Back</span><span class="ms-wiz__btn ms-wiz__btn--primary"><span class="ms-wiz__l1">Next</span><span class="ms-wiz__l2">Submit</span></span></div>'
+            '</div>' + _pause('wiz') + '</div>')
+
+# ---------- Navigating the mess: explored vs. final wireframes ----------
+def _radio(on=False): return f'<span class="ms-wf__r{" is-on" if on else ""}"></span>'
+def _opt(t, s, on=False, cls=''): return f'<div class="ms-wf__box{cls}">{_radio(on)}<div><p class="ms-wf__t">{t}</p><p class="ms-wf__s">{s}</p></div></div>'
+def _bars(*ws): return ''.join(f'<span class="ms-wf__bar" style="width:{w}%"></span>' for w in ws)
+def _vstep(labels, cur, done=()):
+    return '<div class="ms-wf__vstep">' + ''.join(
+        f'<div class="ms-wf__vs{" is-on" if i == cur else ""}"><span class="ms-wf__nd{" is-on" if i == cur else (" is-done" if i in done else "")}">{i + 1}</span><span>{l}</span></div>'
+        for i, l in enumerate(labels)) + '</div>'
+def _dlg(title, sub, inner, cls=''): return f'<div class="ms-wf__win{cls}"><p class="ms-wf__h">{title}</p><p class="ms-wf__s ms-wf__sub">{sub}</p>{inner}</div>'
+
+def _paths(custom):
+    two = f'<div class="ms-wf__g2">{_opt("Guided Setup", "Step-by-step guidance", True)}{_opt("Preset Templates", "Start from a common question")}</div>'
+    extra = _opt('Custom Build', 'Pick any metrics, groupings and filters', cls=' ms-wf__box--hi') if custom else f'<div class="ms-wf__more">{_bars(70, 52)}</div>'
+    return _dlg('Create New Chart', 'Chart setup', '<p class="ms-wf__t ms-wf__q">How would you like to create this chart?</p>' + two + extra)
+
+FIVE = ['Metrics', 'Date range', 'Grouping', 'Filters', 'Review']
+def _page_wizard():
+    hs = ''.join(f'<span class="ms-wf__hs"><span class="ms-wf__nd{" is-on" if i == 0 else ""}">{i + 1}</span>{l}</span>' for i, l in enumerate(FIVE))
+    cards = ''.join(f'<div class="ms-wf__box ms-wf__box--col">{_bars(60, 85)}</div>' for _ in range(4))
+    return (f'<div class="ms-wf__win ms-wf__page"><div class="ms-wf__pbar"><b>mensio</b>{_bars(8, 8)}</div>'
+            f'<div class="ms-wf__pbody"><p class="ms-wf__h">New chart</p><div class="ms-wf__hstep">{hs}</div><div class="ms-wf__g2">{cards}</div></div></div>')
+def _modal_wizard():
+    return (f'<div class="ms-wf__win ms-wf__page ms-wf__page--dim"><div class="ms-wf__pbar"><b>mensio</b>{_bars(8, 8)}</div></div>'
+            + _dlg('Create New Chart', 'Guided Setup · Table', f'<div class="ms-wf__split">{_vstep(FIVE, 0)}<div class="ms-wf__pane">{_bars(55, 90, 75, 82, 40)}</div></div>', ' ms-wf__modal'))
+def _six(final):
+    labels = ['Metrics', 'Date range', 'Data grouping', 'Filters'] + (['Review'] if final else ['Schedule', 'Review'])
+    pane = f'<div class="ms-wf__split">{_vstep(labels, 4, range(4))}<div class="ms-wf__pane"><p class="ms-wf__t">{labels[4]}</p>{_bars(80, 64, 88, 50, 72)}</div></div>'
+    dlg = _dlg('Create New Chart', 'Guided Setup · Table', pane, ' ms-wf__low' if final else '')
+    if not final: return dlg
+    return f'<div class="ms-wf__cbar">{_bars(14)}<span class="ms-wf__chip">{_l("calendar")}Schedule Report</span>{_bars(9)}</div>' + dlg
+
+TURNS = [('Three separate flows', 'Three paths became two', 'Presets, Guided and Custom confused the analytics team. We folded Custom into Guided Setup as “Frequently Selected Options.”', _paths(True), _paths(False)),
+         ('Full-page wizard', 'A full-page wizard became a modal', 'Backend constraints required a modal, so we redesigned the micro-interactions to avoid modal-on-modal.', _page_wizard(), _modal_wizard()),
+         ('Six-step flow', 'Six steps became five', 'We moved scheduling to the nav bar to keep the modal focused on building a chart.', _six(False), _six(True))]
+
+def explore(n0):
+    """Three rows: a reconstructed wireframe with an Explored / Final toggle, and the key turn beside it. n0 = first figure number."""
+    out = ''
+    for i, (label, t, d, ex, fin) in enumerate(TURNS):
+        out += (f'<figure class="ms-ex" data-ex><div class="ms-ex__fig"><div class="pm-frame__stage ms-ex__stage">'
+                f'<div class="ms-ex__top"><div class="ms-seg" role="group" aria-label="{label}: show version">'
+                f'<button type="button" class="pm-btn pm-btn--secondary pm-btn--sm" data-v="ex" aria-pressed="true">Explored</button>'
+                f'<button type="button" class="pm-btn pm-btn--secondary pm-btn--sm" data-v="fin" aria-pressed="false">Final</button></div>'
+                f'<span class="pm-badge pm-badge--meta">Reconstructed</span></div>'
+                f'<div class="ms-ex__wf"><div class="ms-wf" data-show="ex"><div class="ms-wf__lay ms-wf__lay--ex" aria-label="Explored: {label}">{ex}</div>'
+                f'<div class="ms-wf__lay ms-wf__lay--fin" aria-label="Final design">{fin}</div></div></div></div>'
+                f'<figcaption class="pm-frame__caption"><span class="pm-frame__index">Fig. {n0 + i:02d}</span><span>{label}, explored and final.</span></figcaption></div>'
+                f'<div class="ms-ex__txt"><p class="pm-meta-text">Key turn {i + 1}</p><h3 class="cs-h4">{t}</h3><p>{d}</p></div></figure>')
+    return out
+
+# ---------- The solution: seven decisions, each with a crop of the real screen ----------
+SEG = ['Preset or Guided Setup', 'Metrics', 'Date Range', 'Data Grouping', 'Filters', 'Review &amp; Fetch']
+BENTO = [  # area, title, text, image, alt, frame aspect, image width % of frame, translate
+    ('hero', 'Presets for common questions', 'Six presets answer the requests analysts got most, from season totals to scatterplots.',
+     'bento/screen-presets.webp', 'Create New Chart with Preset Templates selected and the list of presets', '1000/1000', 139.5, (0, -25)),
+    ('side', 'Smart defaults', 'Picking a metric group pre-selects its most-used metrics.',
+     'bento/screen-metrics.webp', 'Guided Setup Metrics step with pre-selected metric pills and TV Sponsorship [Visual] selected', '660/415', 233.636, (-16.342, -7.1)),
+    ('side', 'Duplicate and Add to Dashboard', 'Copy a chart or add it to a dashboard from the chart bar.',
+     'bento/screen-edit.webp', 'Chart bar with Add to Dashboard, Schedule Report and Duplicate', '610/384', 327.869, (-57.9, 0)),
+    ('strip', 'Guardrails in the copy', 'Tooltips explain the trade-off before customers make a choice.',
+     'bento/guardrails.webp', 'Tooltip on TV Sponsorship [Visual and Verbal] noting it limits access to certain visual and verbal metrics', '1512/404', 101.587, (-0.781, -2.804)),
+    ('pairw', 'Chart types beyond tables', 'Scatterplots and heatmaps, which analysts had never built for clients.',
+     'bento/screen-charts.webp', 'Chart Style options including Stacked Bar, Horizontal Bar, Scatterplot and Heatmap', '1310/448', 152.672, (-34, -62.176)),
+    ('pairn', 'A Seasons date picker', 'Pick a league and a year, and the start and end dates fill in.',
+     'bento/screen-seasons.webp', 'League and Season dropdown with the start date filled in', '1012/570', 197.628, (-24.4, -1.587))]
+
+def bento():
+    seg = ('<ol class="ms-seg-steps" aria-label="Six steps: ' + ', '.join(s.replace('&amp;', '&') for s in SEG) + '">'
+           + ''.join(f'<li><span class="ms-seg-steps__bar"><i></i></span><span class="ms-seg-steps__lab">{s}</span></li>' for s in SEG) + '</ol>')
+    cells = (f'<article class="pm-panel ms-bc ms-bc--wide"><header><span class="pm-meta-text">01</span><h4>One path from question to chart</h4>'
+             f'<p>Every chart follows the same six steps, ending in one review before the data is fetched.</p></header>{seg}</article>')
+    for k, (area, t, d, img, alt, ar, iw, (tx, ty)) in enumerate(BENTO):
+        cells += (f'<article class="pm-panel ms-bc ms-bc--{area}"><header><span class="pm-meta-text">{k + 2:02d}</span><h4>{t}</h4><p>{d}</p></header>'
+                  f'<div class="ms-bc__fr" style="aspect-ratio:{ar}"><img src="{A}{img}" alt="{alt}" loading="lazy" decoding="async" '
+                  f'style="width:{iw}%;transform:translate({tx}%,{ty}%)"></div></article>')
+    return f'<div class="ms-bento-wrap"><div class="ms-bento" data-bento>{cells}</div></div>' + _pause('bento')
+
+# ---------- Select screens: a tour that zooms into each part of the UI ----------
+TOUR = [('metrics-expanded', (208, 24, 900, 600), 'Step by step', 'One decision per step', 'A fixed order, metrics to review, so customers never face every option at once.'),
+        ('review', (430, 118, 1232, 344), 'Choices in view', 'Your choices stay visible', 'Every selection becomes a pill at the top, so the chart’s recipe is always in view.'),
+        ('review', (430, 360, 1240, 992), 'Review first', 'Review before you fetch', 'One summary of every step, each with an Edit link, before any data is pulled.'),
+        ('viewchart', (20, 190, 1420, 700), 'Live results', 'A chart you can keep changing', 'The result is a live chart with its own filters, not a one-off Excel export.'),
+        ('editchart', (10, 76, 1100, 256), 'Edit in place', 'Edit from any selection', 'Clicking a pill on the chart opens Guided Setup at that exact step.')]
+TOUR_ALT = {'metrics-expanded': 'Guided Setup’s Metrics step', 'review': 'Guided Setup’s Review step with selection pills and a summary of every step',
+            'viewchart': 'The finished table with its own filters', 'editchart': 'Editing a chart: selection pills above the chart'}
+
+def tour():
+    tabs = ''.join(
+        f'<button type="button" class="ms-tour__tab" role="tab" id="tour-t{i}" aria-controls="tour-p" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}" '
+        f'data-img="{k}" data-r="{",".join(map(str, r))}" data-t="{t}" data-d="{d}"><span class="pm-meta-text">{i + 1:02d}</span><span class="ms-tour__lab">{lab}</span>'
+        f'<span class="ms-tour__trk" aria-hidden="true"><i></i></span></button>' for i, (k, r, lab, t, d) in enumerate(TOUR))
+    imgs = ''.join(f'<img src="{A}screens/{k}.webp" alt="{TOUR_ALT[k]}" data-k="{k}" width="1440" height="1024" loading="lazy"{ONCLS if k == TOUR[0][0] else ""}>'
+                   for k in dict.fromkeys(x[0] for x in TOUR))
+    return ('<div class="ms-tour" data-tour>'
+            f'<div class="ms-tour__tabs" role="tablist" aria-label="Select screens">{tabs}</div>'
+            f'<div class="ms-tour__panel" role="tabpanel" id="tour-p" aria-labelledby="tour-t0"><div class="ms-tour__head" aria-live="polite"><h4>{TOUR[0][3]}</h4><p>{TOUR[0][4]}</p></div>'
+            f'<div class="ms-tour__frame"><div class="ms-tour__layer">{imgs}<span class="ms-tour__ring" aria-hidden="true"></span></div></div></div>'
+            + _pause('tour') + '</div>')
+
+# ---------- Impact: the scatterplot and heatmap presets, drawn from illustrative data ----------
+def _rnd(seed):
+    s = [seed]
+    def f():
+        s[0] = (s[0] * 16807) % 2147483647
+        return s[0] / 2147483647
+    return f
+
+BRANDS = [('Ford', 210, 62), ('Toyota', 150, 44), ('Chevrolet', 95, 30), ('Honda', 300, 78), ('Nissan', 60, 22)]
+def scatter():
+    r, pts = _rnd(11), []
+    for b, (n, bx, by) in enumerate(BRANDS):
+        for k in range(4):
+            d = bx * (0.7 + r() * 0.6); e = by * (0.75 + r() * 0.5)
+            pts.append((n, b, d, e, d * e / 40, k + 1))
+    w, h, x0, y1, x1, y0 = 320, 190, 34, 166, 312, 8
+    sx = lambda d: x0 + d / 420 * (x1 - x0)
+    sy = lambda e: y1 - e / 100 * (y1 - y0)
+    s = f'<svg class="ms-chart__svg" viewBox="0 0 {w} {h + 16}" role="img" aria-label="Scatterplot of on-screen duration against average equivalency for five car brands, four episodes each; bubble size is media value.">'
+    for e in range(0, 101, 25):
+        s += f'<line class="ms-chart__grid" x1="{x0}" x2="{x1}" y1="{sy(e)}" y2="{sy(e)}"/><text class="ms-chart__ax" x="{x0 - 6}" y="{sy(e) + 3}" text-anchor="end">{e}%</text>'
+    for d in range(0, 421, 120):
+        s += f'<text class="ms-chart__ax" x="{sx(d)}" y="{y1 + 13}" text-anchor="middle">{d // 60}:00</text>'
+    s += f'<text class="ms-chart__ax" x="{(x0 + x1) / 2}" y="{y1 + 27}" text-anchor="middle">Duration (MM:SS) → · Avg. equivalency ↑</text>'
+    for n, b, d, e, v, ep in sorted(pts, key=lambda p: -p[4]):
+        mm, ss = int(d // 60), str(round(d % 60)).zfill(2)
+        s += (f'<circle class="ms-chart__pt ms-c{b}" data-n="{n}" data-tip="&lt;b&gt;{n}&lt;/b&gt; · Episode {ep}&lt;br&gt;{mm}:{ss} on screen · {round(e)}% equivalency" '
+              f'cx="{sx(d):.1f}" cy="{sy(e):.1f}" r="{2.5 + (v ** 0.5) * 0.42:.1f}"/>')
+    s += '</svg>'
+    legend = '<ul class="ms-chart__legend" aria-label="Brands">' + ''.join(
+        f'<li><button type="button" data-n="{n}"><span class="ms-c{b}"></span>{n}</button></li>' for b, (n, _, _) in enumerate(BRANDS)) + '</ul>'
+    return ('<div class="pm-panel ms-chart" data-chart><h4>Duration vs. Equivalency</h4><p class="pm-meta-text">Bubble size is media value · Illustrative data</p>'
+            f'<div class="ms-chart__plot">{s}</div>{legend}<div class="ms-chart__tip" hidden></div></div>')
+
+def heatmap():
+    brands, assets = ['Capital One', 'Ford', 'Toyota', 'Chevrolet', 'Honda'], ['Jersey', 'Helmet', 'Signage', 'Scoreboard', 'Overlay']
+    r = _rnd(5)
+    vals = [[round((r() ** 1.5) * 900 + 15) for _ in assets] for _ in brands]
+    vals[0][2], vals[1][4], vals[3][0] = 1240, 980, 860
+    mx = max(max(v) for v in vals)
+    L, T, cw, ch = 62, 4, 50, 30
+    s = f'<svg class="ms-chart__svg" viewBox="0 0 {L + cw * 5 + 4} {T + ch * 5 + 20}" role="img" aria-label="Heatmap of visual occurrences by brand and asset; Capital One on signage is highest at 1,240.">'
+    for i, b in enumerate(brands):
+        s += f'<text class="ms-chart__ax" x="{L - 6}" y="{T + i * ch + ch / 2 + 3}" text-anchor="end">{b}</text>'
+        for j, a in enumerate(assets):
+            v = vals[i][j]; lv = min(8, round(v / mx * 8))
+            s += (f'<g class="ms-chart__cell ms-h{lv}" data-tip="&lt;b&gt;{b}&lt;/b&gt; · {a}&lt;br&gt;{v:,} visual occurrences">'
+                  f'<rect x="{L + j * cw}" y="{T + i * ch}" width="{cw - 2}" height="{ch - 2}" rx="3"/>'
+                  f'<text x="{L + j * cw + (cw - 2) / 2}" y="{T + i * ch + ch / 2 + 3}" text-anchor="middle">{v:,}</text></g>')
+    for j, a in enumerate(assets):
+        s += f'<text class="ms-chart__ax" x="{L + j * cw + (cw - 2) / 2}" y="{T + 5 * ch + 12}" text-anchor="middle">{a}</text>'
+    s += '</svg>'
+    return ('<div class="pm-panel ms-chart" data-chart><h4>Total Brand Exposures by Asset</h4><p class="pm-meta-text">Visual occurrence count · Illustrative data</p>'
+            f'<div class="ms-chart__plot">{s}</div><div class="ms-chart__tip" hidden></div></div>')
+
+
+MP_CSS = r"""
+/* ===== Mensio visuals (mensio_parts.py), rebuilt on tokens ===== */
+.ms-ctl { display: flex; justify-content: flex-end; margin-top: var(--space-3); }
+.ms-ctl .pm-icon { width: 14px; height: 14px; }
+.ms-hint { margin: var(--space-4) 0 0; text-align: center; }
+.ms-sk { display: block; height: 8px; border-radius: var(--radius-sm); background: var(--color-bg-sunken); }
+
+/* Sticky notes: two by two from a 600px stage; each cluster's notes fan out, the selected one sits in front */
+.ms-sn { container: ms-sn / inline-size; display: grid; gap: var(--space-8) var(--space-6); grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 600px) { .ms-sn { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ms-sn__cluster { display: grid; gap: var(--space-4); align-content: start; }
+.ms-sn__cluster header { display: grid; grid-template-columns: var(--space-6) minmax(0, 1fr); gap: var(--space-2); }
+.ms-sn__cluster header .pm-meta-text { line-height: var(--line-body-md); }
+.ms-sn__cluster h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-sn__cluster header p { margin: var(--space-1) 0 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
+.ms-sn__stack { list-style: none; margin: 0; padding: 0; position: relative; height: 13rem; }
+.ms-sn--warning { --sn: var(--color-state-warning-bg); } .ms-sn--error { --sn: var(--color-state-error-bg); }
+.ms-sn--info { --sn: var(--color-state-info-bg); } .ms-sn--success { --sn: var(--color-state-success-bg); }
+.ms-sn__note { position: absolute; left: calc(var(--i) * var(--space-3)); top: calc(var(--i) * var(--space-6)); width: calc(100% - var(--space-6)); min-height: 8.5rem;
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); padding: var(--space-4); border: 0; border-radius: var(--radius-sm); text-align: left;
+  background: var(--sn); color: var(--color-text-primary); box-shadow: 0 0 0 1px var(--color-border-subtle), var(--shadow-sm); transform: rotate(var(--r)); cursor: pointer; font: inherit; }
+.ms-sn__note[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--color-border-default), var(--shadow-md); }
+.ms-sn__note:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+@media (hover: hover) { .ms-sn__note:hover { box-shadow: 0 0 0 1px var(--color-border-default), var(--shadow-md); } }
+@media (prefers-reduced-motion: no-preference) { .ms-sn__note { transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .2s ease; }
+  .ms-sn__note[aria-pressed="true"] { transform: rotate(0deg) translateY(-2px); } }
+.ms-sn__q { font-size: var(--type-body-sm); line-height: var(--line-body-sm); text-wrap: pretty; }
+.ms-sn__w { font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-secondary); }
+
+/* Customer map: a 2x2 plot with labelled dots from a 480px stage; numbered dots and a key with descriptions below */
+.ms-map { container: ms-map / inline-size; display: grid; gap: var(--space-6); }
+.ms-map__area { position: relative; display: grid; grid-template-columns: var(--space-6) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: var(--space-3); }
+.ms-map__plot { position: relative; grid-column: 2; grid-row: 1; aspect-ratio: 16 / 10; border-radius: var(--radius-md); background: var(--color-bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-xs);
+  background-image: linear-gradient(var(--color-border-subtle), var(--color-border-subtle)), linear-gradient(var(--color-border-subtle), var(--color-border-subtle));
+  background-size: 1px 100%, 100% 1px; background-position: 50% 0, 0 50%; background-repeat: no-repeat; }
+.ms-map__ax { margin: 0; display: flex; justify-content: space-between; gap: var(--space-3); font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.ms-map__title { color: var(--color-text-secondary); }
+.ms-map__ax--y { grid-column: 1; grid-row: 1; writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; }
+.ms-map__ax--x { grid-column: 2; grid-row: 2; margin-top: var(--space-2); }
+.ms-map__dot { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: var(--space-2); padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: default; }
+.ms-map__n { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--color-bg-inverse); color: var(--color-text-inverse);
+  font-family: var(--font-meta); font-size: var(--type-label); line-height: 1; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 3px var(--color-bg-elevated); }
+.is-key > .ms-map__n { background: var(--color-action-primary); color: var(--color-text-on-accent); }
+.ms-map__dot { transform: translate(-12px, -50%); }  /* the number sits on the point, the label to its right */
+.ms-map__lbl { display: none; text-align: left; white-space: nowrap; }
+.ms-map__lbl b, .ms-map__key b { display: block; font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-map__lbl small, .ms-map__key small { display: block; font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.is-key .ms-map__lbl b { color: var(--color-action-selected-text); }
+.ms-map__dot:focus-visible { outline: none; } .ms-map__dot:focus-visible .ms-map__n { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 3px; }
+@media (pointer: coarse) { .ms-map__n { position: relative; } .ms-map__n::after { content: ""; position: absolute; inset: -10px; } }
+.ms-map__tip { position: absolute; z-index: 3; width: 15rem; padding: var(--space-3) var(--space-4); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-md);
+  font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); pointer-events: none; }
+.ms-map__tip b { display: block; color: var(--color-text-primary); font-weight: var(--weight-medium); }
+.ms-map__key { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.ms-map__key li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+.ms-map__key p { margin: var(--space-1) 0 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
+@container ms-map (min-width: 480px) {
+  .ms-map__lbl { display: block; }
+  .ms-map__key { display: none; }
+}
+@container ms-map (max-width: 479px) { .ms-map__plot { aspect-ratio: 1 / 1; } }
+
+/* Wizard animation: the window is a mockup built from tokens; the stepper fills in cobalt as it advances */
+.ms-wiz { container: ms-wiz / inline-size; }
+.ms-wiz__win { max-width: 640px; margin: 0 auto; display: grid; border-radius: var(--radius-md); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-sm); overflow: hidden; }
+.ms-wiz__bar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-subtle); color: var(--color-text-tertiary); }
+.ms-wiz__bar .pm-icon { width: 14px; height: 14px; }
+.ms-wiz__steps { position: relative; list-style: none; margin: 0; padding: var(--space-5) var(--space-4) var(--space-4); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.ms-wiz__steps li { position: relative; z-index: 1; display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
+.ms-wiz__dot { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-default), 0 0 0 4px var(--color-bg-elevated);
+  font-family: var(--font-meta); font-size: var(--type-label); font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+.ms-wiz__dot b, .ms-wiz__dot .pm-icon { grid-area: 1 / 1; font-weight: var(--weight-regular); } .ms-wiz__dot .pm-icon { width: 12px; height: 12px; opacity: 0; }
+.ms-wiz__lab { font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.ms-wiz__steps li.is-current .ms-wiz__dot { background: var(--color-action-primary); color: var(--color-text-on-accent); box-shadow: 0 0 0 4px var(--color-bg-elevated); }
+.ms-wiz__steps li.is-current .ms-wiz__lab { color: var(--color-text-primary); }
+.ms-wiz__steps li.is-done .ms-wiz__dot { background: var(--color-action-primary); color: var(--color-text-on-accent); box-shadow: 0 0 0 4px var(--color-bg-elevated); }
+.ms-wiz__steps li.is-done .ms-wiz__dot b { opacity: 0; } .ms-wiz__steps li.is-done .ms-wiz__dot .pm-icon { opacity: 1; }
+.ms-wiz__track { position: absolute; z-index: 0; left: calc(100% / 12); right: calc(100% / 12); top: calc(var(--space-5) + 11px); height: 2px; background: var(--color-border-default); }
+.ms-wiz__fill { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--color-action-primary); }
+.ms-wiz__body { position: relative; min-height: 9rem; margin: 0 var(--space-4); }
+.ms-wiz__pane { position: absolute; inset: 0; opacity: 0; transform: translateX(12px); }
+.ms-wiz__pane.is-on { opacity: 1; transform: none; } .ms-wiz__pane.is-past { transform: translateX(-12px); }
+.ms-wiz__g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.ms-wiz__g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.ms-wiz__card, .ms-wiz__dd, .ms-wiz__row { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-3); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--color-border-default); }
+.ms-wiz__card { min-height: 4.5rem; align-items: flex-start; } .ms-wiz__card:first-child { box-shadow: inset 0 0 0 2px var(--color-action-primary); background: var(--color-action-selected-bg); }
+.ms-wiz__tile { aspect-ratio: 16 / 9; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--color-border-default); } .ms-wiz__tile:first-child { box-shadow: inset 0 0 0 2px var(--color-action-primary); background: var(--color-action-selected-bg); }
+.ms-wiz__rows { display: grid; gap: var(--space-2); }
+.ms-wiz__row { padding-block: var(--space-2); } .ms-wiz__cb { flex: none; width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--color-border-control); }
+.ms-wiz__dd { justify-content: space-between; padding-block: var(--space-3); color: var(--color-text-tertiary); } .ms-wiz__dd .pm-icon { width: 14px; height: 14px; flex: none; }
+.ms-wiz__done { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); opacity: 0;
+  font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-wiz__done span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--color-state-success-bg); color: var(--color-state-success); }
+.ms-wiz__done .pm-icon { width: 16px; height: 16px; }
+.ms-wiz.is-done .ms-wiz__pane { opacity: 0; } .ms-wiz.is-done .ms-wiz__done { opacity: 1; }
+.ms-wiz__foot { display: flex; justify-content: space-between; padding: var(--space-3) var(--space-4); margin-top: var(--space-4); border-top: 1px solid var(--color-border-subtle); background: var(--color-bg-surface); }
+.ms-wiz__btn { display: inline-grid; align-items: center; height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-sm); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-button);
+  font-size: var(--type-label); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-wiz__btn--primary { background: var(--color-action-primary); box-shadow: none; color: var(--color-text-on-accent); }
+.ms-wiz__btn--primary.is-press { background: var(--color-action-pressed); }
+.ms-wiz__l1, .ms-wiz__l2 { grid-area: 1 / 1; } .ms-wiz__l2 { opacity: 0; }
+.ms-wiz[data-last] .ms-wiz__l1 { opacity: 0; } .ms-wiz[data-last] .ms-wiz__l2 { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .ms-wiz__pane { transition: opacity .35s ease, transform .35s cubic-bezier(.22,1,.36,1); } .ms-wiz__done { transition: opacity .3s ease; }
+  .ms-wiz__fill { transition: width .5s cubic-bezier(.22,1,.36,1); } .ms-wiz__dot, .ms-wiz__dot b, .ms-wiz__dot .pm-icon { transition: background-color .3s ease, opacity .2s ease; } }
+@container ms-wiz (max-width: 479px) { .ms-wiz__lab { display: none; } .ms-wiz__steps li.is-current .ms-wiz__lab { display: block; position: absolute; top: calc(100% + var(--space-1)); left: 50%; transform: translateX(-50%); white-space: nowrap; }
+  .ms-wiz__steps { padding-bottom: var(--space-8); } .ms-wiz__g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ms-wiz__g3 .ms-wiz__tile:nth-child(n+5) { display: none; } }
+
+/* Explored vs. final: a scaled wireframe (sized in em from the stage width) with a segmented toggle; the key turn beside it from 768px */
+.ms-ex { margin: 0; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: center; }
+.ms-ex + .ms-ex { margin-top: var(--space-6); }
+@container (min-width: 768px) { .ms-ex { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-8); } }
+.ms-ex__txt p { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); color: var(--color-text-secondary); text-wrap: pretty; }
+.ms-ex__txt .pm-meta-text { margin-bottom: var(--space-2); font-size: var(--type-label); }
+.ms-ex__stage { display: grid; gap: var(--space-4); }
+.ms-ex__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.ms-seg { display: inline-flex; gap: var(--space-1); padding: 2px; border-radius: var(--radius-sm); background: var(--color-bg-surface); box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
+.ms-seg .pm-btn { box-shadow: none; background: transparent; }
+.ms-seg .pm-btn[aria-pressed="true"] { background: var(--color-bg-elevated); box-shadow: var(--shadow-xs); }
+.ms-ex__wf { container-type: inline-size; cursor: pointer; }
+.ms-wf { --wfu: calc(100cqw / 38); position: relative; aspect-ratio: 4 / 3; font-size: var(--wfu); overflow: hidden; border-radius: var(--radius-md); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-xs); }
+.ms-wf__lay { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.4em; }
+.ms-wf__lay--fin { opacity: 0; } .ms-wf[data-show="fin"] .ms-wf__lay--ex { opacity: 0; } .ms-wf[data-show="fin"] .ms-wf__lay--fin { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { .ms-wf__lay { transition: opacity .35s ease; } }
+.ms-wf__win { position: relative; z-index: 1; width: 100%; padding: 1.2em; border-radius: .8em; background: var(--color-bg-elevated); box-shadow: 0 0 0 .1em var(--color-border-default), var(--shadow-sm); color: var(--color-text-primary); }
+.ms-wf__h { margin: 0; font-size: 1.15em; line-height: 1.3; font-weight: var(--weight-medium); }
+.ms-wf__t { margin: 0; font-size: 1em; line-height: 1.3; font-weight: var(--weight-medium); }
+.ms-wf__s { margin: .2em 0 0; font-size: .85em; line-height: 1.3; color: var(--color-text-tertiary); }
+.ms-wf__sub { margin-bottom: 1em; } .ms-wf__q { margin-bottom: .7em; }
+.ms-wf__g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7em; }
+.ms-wf__box { display: flex; gap: .7em; padding: .9em 1em; border-radius: .5em; box-shadow: inset 0 0 0 .1em var(--color-border-default); min-width: 0; }
+.ms-wf__box--col { flex-direction: column; gap: .5em; }
+.ms-wf__box + .ms-wf__box, .ms-wf__g2 + .ms-wf__box { margin-top: .7em; }
+.ms-wf__box--hi { box-shadow: inset 0 0 0 .2em var(--color-annotation); }  /* the part that changed: annotation coral */
+.ms-wf__r { flex: none; width: 1.1em; height: 1.1em; margin-top: .1em; border-radius: 50%; box-shadow: inset 0 0 0 .1em var(--color-border-control); }
+.ms-wf__r.is-on { box-shadow: inset 0 0 0 .35em var(--color-action-primary); }
+.ms-wf__bar { display: block; height: .7em; border-radius: .3em; background: var(--color-bg-sunken); } .ms-wf__bar + .ms-wf__bar { margin-top: .6em; }
+.ms-wf__more { margin-top: 1.2em; }
+.ms-wf__nd { display: inline-grid; place-items: center; flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; box-shadow: inset 0 0 0 .1em var(--color-border-default); font-size: .8em; color: var(--color-text-tertiary); }
+.ms-wf__nd.is-on, .ms-wf__nd.is-done { background: var(--color-action-primary); box-shadow: none; color: var(--color-text-on-accent); }
+.ms-wf__split { display: flex; gap: 1.2em; }
+.ms-wf__vstep { display: grid; gap: .5em; align-content: start; flex: none; }
+.ms-wf__vs { display: flex; align-items: center; gap: .5em; padding: .3em .5em .3em .3em; border-radius: .4em; font-size: .85em; color: var(--color-text-secondary); white-space: nowrap; }
+.ms-wf__vs.is-on { background: var(--color-action-selected-bg); color: var(--color-action-selected-text); }
+.ms-wf__pane { flex: 1; min-width: 0; padding-left: 1em; border-left: .1em solid var(--color-border-subtle); }
+.ms-wf__pane .ms-wf__t { margin-bottom: .8em; }
+.ms-wf__page { position: absolute; inset: 1.4em; width: auto; padding: 0; overflow: hidden; }
+.ms-wf__page--dim::after { content: ""; position: absolute; inset: 0; background: var(--color-overlay-backdrop); }
+.ms-wf__pbar { display: flex; align-items: center; gap: .8em; padding: .7em 1.2em; border-bottom: .1em solid var(--color-border-subtle); }
+.ms-wf__pbar b { margin-right: auto; font-size: 1em; font-weight: var(--weight-medium); color: var(--color-text-secondary); } .ms-wf__pbar .ms-wf__bar { margin: 0; }
+.ms-wf__pbody { padding: 1.2em; }
+.ms-wf__hstep { display: flex; gap: .4em; margin: .9em 0 1.1em; }
+.ms-wf__hs { display: flex; align-items: center; gap: .4em; padding: .3em .6em .3em .3em; border-radius: .4em; box-shadow: inset 0 0 0 .1em var(--color-border-subtle); font-size: .8em; color: var(--color-text-secondary); white-space: nowrap; }
+.ms-wf__modal { width: 86%; }
+.ms-wf__cbar { position: absolute; top: 1.4em; left: 1.4em; right: 1.4em; display: flex; align-items: center; gap: .8em; padding: .6em 1em; border-radius: .6em; background: var(--color-bg-elevated); box-shadow: 0 0 0 .1em var(--color-border-default); }
+.ms-wf__cbar > .ms-wf__bar:first-child { margin-right: auto; }
+.ms-wf__chip { display: inline-flex; align-items: center; gap: .4em; padding: .3em .7em; border-radius: .4em; box-shadow: inset 0 0 0 .2em var(--color-annotation); font-size: .85em; font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-wf__chip .pm-icon { width: 1.1em; height: 1.1em; }
+.ms-wf__low { margin-top: 3.4em; }
+
+/* Bento: five columns from a 640px stage (01 and 05 full width, 02 tall beside 03 and 04, 06 and 07 share a row); one column below */
+.ms-bento-wrap { container: ms-bento / inline-size; }
+.ms-bento { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+.ms-bc { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5) var(--space-5) 0; overflow: hidden; }
+.ms-bc header { display: grid; gap: var(--space-1); }
+.ms-bc h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-bc header p { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
+.ms-bc--wide { padding-bottom: var(--space-5); }
+.ms-bc__fr { position: relative; overflow: hidden; margin: 0 calc(var(--space-5) * -1); border-top: 1px solid var(--color-border-subtle); background: var(--color-bg-surface); }
+.ms-bc__fr img { position: absolute; top: 0; left: 0; max-width: none; height: auto; }
+@container ms-bento (min-width: 640px) {
+  .ms-bento { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .ms-bc--wide, .ms-bc--strip { grid-column: 1 / -1; }
+  .ms-bc--hero { grid-column: span 3; grid-row: span 2; } .ms-bc--hero .ms-bc__fr { flex: 1; aspect-ratio: auto !important; min-height: 16rem; }
+  .ms-bc--side { grid-column: span 2; }
+  .ms-bc--pairw { grid-column: span 3; } .ms-bc--pairn { grid-column: span 2; }
+  .ms-bc--pairw .ms-bc__fr, .ms-bc--pairn .ms-bc__fr { flex: 1; }
+}
+.ms-seg-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3) var(--space-2); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@container ms-bento (min-width: 640px) { .ms-seg-steps { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.ms-seg-steps li { display: grid; gap: var(--space-2); align-content: start; }
+.ms-seg-steps__bar { display: block; height: 4px; border-radius: 2px; background: var(--color-bg-sunken); overflow: hidden; }
+.ms-seg-steps__bar i { display: block; height: 100%; width: 0; background: var(--color-action-primary); }
+.ms-seg-steps li.is-done .ms-seg-steps__bar i { width: 100%; }
+.ms-seg-steps li.is-on .ms-seg-steps__bar i { animation: ms-seg var(--seg, 1600ms) linear forwards; }
+@keyframes ms-seg { from { width: 0; } to { width: 100%; } }
+.ms-seg-steps__lab { font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-secondary); }
+.ms-seg-steps li.is-on .ms-seg-steps__lab, .ms-seg-steps li.is-done .ms-seg-steps__lab { color: var(--color-text-primary); }
+
+/* Screen tour: numbered tabs with a progress track; the screen zooms to each region, ringed in annotation coral */
+.ms-tour { container: ms-tour / inline-size; display: grid; gap: var(--space-4); }
+.ms-tour__tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(7.5rem, 1fr); gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
+.ms-tour__tabs::-webkit-scrollbar { display: none; }
+.ms-tour__tab { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-2); align-items: baseline; padding: var(--space-2) var(--space-1) 0; border: 0; background: none; text-align: left; font: inherit; color: var(--color-text-secondary); cursor: pointer; }
+.ms-tour__lab { font-size: var(--type-body-sm); line-height: var(--line-body-sm); white-space: nowrap; }
+.ms-tour__tab[aria-selected="true"] { color: var(--color-text-primary); } .ms-tour__tab[aria-selected="true"] .ms-tour__lab { font-weight: var(--weight-medium); }
+.ms-tour__tab:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+@media (hover: hover) { .ms-tour__tab:hover { color: var(--color-text-primary); } }
+.ms-tour__trk { grid-column: 1 / -1; display: block; height: 2px; margin-top: var(--space-1); border-radius: 1px; background: var(--color-border-default); overflow: hidden; }
+.ms-tour__trk i { display: block; height: 100%; width: 0; background: var(--color-text-primary); }
+.ms-tour__tab.is-done .ms-tour__trk i { width: 100%; background: var(--color-border-strong); }
+.ms-tour__tab[aria-selected="true"] .ms-tour__trk i { width: 100%; }
+.ms-tour.is-playing .ms-tour__tab[aria-selected="true"] .ms-tour__trk i { animation: ms-seg var(--tour-dur, 4800ms) linear forwards; }
+.ms-tour__head { display: grid; gap: var(--space-1); min-height: calc(2 * var(--line-body-sm) * var(--type-body-sm) + var(--line-body-md) * var(--type-body-md) + var(--space-1)); margin-bottom: var(--space-4); }
+.ms-tour__head h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-tour__head p { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
+.ms-tour__frame { position: relative; overflow: hidden; aspect-ratio: 1440 / 1024; border-radius: var(--radius-md); background: var(--color-bg-elevated); box-shadow: 0 0 0 1px var(--color-border-subtle), var(--shadow-sm); }
+.ms-tour__layer { position: absolute; inset: 0; transform-origin: 0 0; }
+.ms-tour__layer img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.ms-tour__layer img.is-on { opacity: 1; }
+.ms-tour__ring { position: absolute; border-radius: var(--radius-sm); box-shadow: 0 0 0 2px var(--color-annotation); opacity: 0; pointer-events: none; }
+.ms-tour__ring.is-on { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { .ms-tour__layer { transition: transform .7s cubic-bezier(.45,0,.25,1); } .ms-tour__layer img { transition: opacity .35s ease; } .ms-tour__ring { transition: opacity .3s ease; } }
+
+/* Charts: the system's cobalt (heatmap ramp) and inks, on a white panel */
+.ms-chart { position: relative; padding: var(--space-5); display: grid; gap: var(--space-1); align-content: start; }
+.ms-chart h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-chart__plot { margin-top: var(--space-3); }
+.ms-chart__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ms-chart__grid { stroke: var(--color-border-subtle); stroke-width: 1; }
+.ms-chart__ax { fill: var(--color-text-tertiary); font-family: var(--font-sans); font-size: 8.5px; }
+.ms-c0 { --c: var(--cobalt-700); } .ms-c1 { --c: var(--cobalt-500); } .ms-c2 { --c: var(--cobalt-300); } .ms-c3 { --c: var(--color-text-primary); } .ms-c4 { --c: var(--color-text-tertiary); }
+.ms-chart__pt { fill: var(--c); fill-opacity: .85; stroke: var(--color-bg-elevated); stroke-width: 1.2; }
+.ms-chart.is-dim .ms-chart__pt:not(.is-on), .ms-chart.is-dim .ms-chart__cell:not(.is-on) { opacity: .25; }
+@media (prefers-reduced-motion: no-preference) { .ms-chart__pt, .ms-chart__cell { transition: opacity .2s ease; } }
+.ms-chart__legend { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+.ms-chart__legend button { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px 0; border: 0; background: none; font: inherit; font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-secondary); cursor: default; }
+.ms-chart__legend button:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+.ms-chart__legend span { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.ms-chart__cell rect { fill: var(--h); } .ms-chart__cell text { fill: var(--ht, var(--ink)); font-family: var(--font-sans); font-size: 9.5px; font-variant-numeric: tabular-nums; }
+.ms-h0 { --h: var(--color-bg-surface); --ht: var(--color-text-secondary); } .ms-h1 { --h: var(--cobalt-50); } .ms-h2 { --h: var(--cobalt-100); } .ms-h3 { --h: var(--cobalt-200); } .ms-h4 { --h: var(--cobalt-300); }
+.ms-h5 { --h: var(--cobalt-400); } .ms-h6 { --h: var(--cobalt-500); --ht: var(--white); } .ms-h7 { --h: var(--cobalt-600); --ht: var(--white); } .ms-h8 { --h: var(--cobalt-700); --ht: var(--white); }
+.ms-chart__tip { position: absolute; z-index: 2; transform: translate(-50%, calc(-100% - var(--space-2))); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm);
+  background: var(--color-bg-inverse); color: var(--color-text-inverse); font-size: var(--type-label); line-height: var(--line-label); white-space: nowrap; pointer-events: none; box-shadow: var(--shadow-md); }
+.ms-chart__tip b { font-weight: var(--weight-medium); }
+"""
+
+MP_JS = r"""
+  // ---- Mensio visuals (mensio_parts.py) ----
+  // Pause/Play buttons for the looping visuals (WCAG 2.2.2); each loop also rests while off screen
+  var msLoops = {};
+  function msLoop(name, el, start, stop) {
+    var btn = document.querySelector('[data-pause="' + name + '"]'), seen = false, paused = false;
+    if (reduce || !('IntersectionObserver' in window)) { if (btn) btn.parentNode.hidden = true; return; }
+    function sync() { if (!btn) return; btn.setAttribute('aria-pressed', String(paused)); btn.querySelector('[data-pause-label]').textContent = paused ? 'Play' : 'Pause';
+      btn.querySelector('[data-pause-icon]').innerHTML = paused ? __PLAY__ : __PAUSE__; }
+    function upd() { if (seen && !paused && !el.closest('[hidden]')) start(); else stop(); }
+    new IntersectionObserver(function (es) { seen = es[0].isIntersecting; upd(); }, { threshold: .3 }).observe(el);
+    if (btn) btn.addEventListener('click', function () { paused = !paused; sync(); upd(); });
+    msLoops[name] = upd; sync();
+  }
+  // re-check when the Detailed tab is shown or hidden
+  document.querySelectorAll('[data-views] > [role="tablist"] > [role="tab"]').forEach(function (t) { t.addEventListener('click', function () { setTimeout(function () { for (var k in msLoops) msLoops[k](); }, 0); }); });
+
+  // Sticky notes: select one to bring it to the front of its stack
+  document.querySelectorAll('.ms-sn__stack').forEach(function (st) {
+    var notes = [].slice.call(st.querySelectorAll('.ms-sn__note')), z = notes.length;
+    notes.forEach(function (n) { n.addEventListener('click', function () { notes.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); n.style.zIndex = ++z; n.setAttribute('aria-pressed', 'true'); }); });
+  });
+
+  // Customer map: the description sits beside the dot it belongs to (hover or focus)
+  document.querySelectorAll('.ms-map').forEach(function (map) {
+    var plot = map.querySelector('.ms-map__plot'), tip = map.querySelector('.ms-map__tip'), dots = [].slice.call(map.querySelectorAll('.ms-map__dot'));
+    function on(d) {
+      if (!d) { tip.hidden = true; return; }
+      tip.innerHTML = '<b>' + d.querySelector('b').innerHTML + '</b>' + d.dataset.desc; tip.hidden = false;
+      var pw = plot.clientWidth, ph = plot.clientHeight, tw = tip.offsetWidth, th = tip.offsetHeight;
+      var x = d.offsetLeft, y = d.offsetTop, lw = d.offsetWidth;  // dot's left edge (after the -12px shift) and its label width
+      var left = x - 12 > pw / 2 ? x - 12 - 12 - tw : x + lw + 8;
+      if (left + tw > pw - 6) left = pw - tw - 6; if (left < 6) left = 6;
+      var top = Math.min(Math.max(y - th / 2, 6), ph - th - 6);
+      if (x - 12 <= pw / 2 && left < x + lw) top = y < ph / 2 ? y + 20 : y - th - 20;  // no room beside it: above or below
+      tip.style.left = left + 'px'; tip.style.top = top + 'px';
+    }
+    dots.forEach(function (d) { d.addEventListener('mouseenter', function () { on(d); }); d.addEventListener('mouseleave', function () { on(null); });
+      d.addEventListener('focus', function () { on(d); }); d.addEventListener('blur', function () { on(null); }); });
+  });
+
+  // Wizard animation: steps itself through six steps, shows "Chart ready", then loops
+  document.querySelectorAll('[data-wiz]').forEach(function (wz) {
+    var steps = [].slice.call(wz.querySelectorAll('.ms-wiz__steps li')), panes = [].slice.call(wz.querySelectorAll('.ms-wiz__pane'));
+    var fill = wz.querySelector('.ms-wiz__fill'), next = wz.querySelector('.ms-wiz__btn--primary'), N = steps.length, i = 0, timers = [], running = false;
+    function later(fn, t) { timers.push(setTimeout(fn, t)); }
+    function render() {
+      steps.forEach(function (s, k) { s.classList.toggle('is-done', k < i); s.classList.toggle('is-current', k === i); });
+      panes.forEach(function (p, k) { p.classList.toggle('is-on', k === i); p.classList.toggle('is-past', k < i); });
+      fill.style.setProperty('--p', i / (N - 1)); wz.toggleAttribute('data-last', i === N - 1);
+    }
+    function cycle() {
+      if (!running) return;
+      later(function () {
+        next.classList.add('is-press'); later(function () { next.classList.remove('is-press'); }, 160);
+        later(function () {
+          if (i < N - 1) { i++; render(); cycle(); return; }
+          steps.forEach(function (s) { s.classList.add('is-done'); s.classList.remove('is-current'); }); wz.classList.add('is-done');
+          later(function () { wz.classList.remove('is-done'); i = 0; render(); cycle(); }, 1600);
+        }, 200);
+      }, 1900);
+    }
+    i = reduce ? 2 : 0; render();
+    msLoop('wiz', wz, function () { if (!running) { running = true; cycle(); } }, function () { running = false; timers.forEach(clearTimeout); timers = []; next.classList.remove('is-press'); });
+  });
+
+  // Explored / Final: the toggle (or a click on the wireframe) swaps the layers
+  document.querySelectorAll('[data-ex]').forEach(function (ex) {
+    var wf = ex.querySelector('.ms-wf'), btns = [].slice.call(ex.querySelectorAll('[data-v]'));
+    function show(v) { wf.dataset.show = v; btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); }); }
+    btns.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.v); }); });
+    ex.querySelector('.ms-ex__wf').addEventListener('click', function () { show(wf.dataset.show === 'ex' ? 'fin' : 'ex'); });
+  });
+
+  // Bento 01: the six segments fill one after another, then loop
+  document.querySelectorAll('[data-bento] .ms-seg-steps').forEach(function (ol) {
+    var items = [].slice.call(ol.querySelectorAll('li')), SEG = 1600, i = 0, t = null, running = false;
+    ol.style.setProperty('--seg', SEG + 'ms');
+    function rest() { items.forEach(function (li) { li.classList.add('is-done'); li.classList.remove('is-on'); }); }
+    function tick() {
+      if (!running) return;
+      items.forEach(function (li, k) { li.classList.toggle('is-done', k < i); li.classList.remove('is-on'); });
+      void items[i].offsetWidth; items[i].classList.add('is-on');
+      t = setTimeout(function () { if (i < items.length - 1) { i++; tick(); } else { items[i].classList.add('is-done'); t = setTimeout(function () { i = 0; tick(); }, 1400); } }, SEG);
+    }
+    rest();
+    msLoop('bento', ol, function () { if (!running) { running = true; i = 0; tick(); } }, function () { running = false; clearTimeout(t); rest(); });
+  });
+
+  // Screen tour: tabs zoom into each region of the screen; plays through while in view unless paused
+  document.querySelectorAll('[data-tour]').forEach(function (tour) {
+    var frame = tour.querySelector('.ms-tour__frame'), layer = tour.querySelector('.ms-tour__layer'), ring = tour.querySelector('.ms-tour__ring');
+    var tabs = [].slice.call(tour.querySelectorAll('[role="tab"]')), imgs = [].slice.call(layer.querySelectorAll('img')), head = tour.querySelector('.ms-tour__head');
+    var panel = tour.querySelector('[role="tabpanel"]'), W = 1440, H = 1024, DUR = 4800, i = 0, timer = null, playing = false, t1, t2;
+    tour.style.setProperty('--tour-dur', DUR + 'ms');
+    function rect() { return tabs[i].dataset.r.split(',').map(Number); }
+    function zoom(r) {
+      var fw = frame.clientWidth, fh = frame.clientHeight, base = fw / W;
+      if (!r) { layer.style.transform = 'none'; return; }
+      var rw = r[2] - r[0], rh = r[3] - r[1], s = Math.max(1, Math.min(Math.min(fw * .86 / (rw * base), fh * .8 / (rh * base)), 2.1));
+      var tx = fw / 2 - (r[0] + rw / 2) * base * s, ty = fh / 2 - (r[1] + rh / 2) * base * s;
+      tx = Math.min(0, Math.max(fw - fw * s, tx)); ty = Math.min(0, Math.max(fh - H * base * s, ty));
+      layer.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+    }
+    function go(k, user) {
+      i = (k + tabs.length) % tabs.length; var t = tabs[i], r = rect();
+      tabs.forEach(function (b, j) { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; b.classList.toggle('is-done', j < i); });
+      panel.setAttribute('aria-labelledby', t.id);
+      head.children[0].textContent = t.dataset.t; head.children[1].textContent = t.dataset.d;
+      ring.classList.remove('is-on'); clearTimeout(t1); clearTimeout(t2);
+      var bar = t.querySelector('.ms-tour__trk i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+      function land() { imgs.forEach(function (im) { im.classList.toggle('is-on', im.dataset.k === t.dataset.img); });
+        ring.style.left = r[0] / W * 100 + '%'; ring.style.top = r[1] / H * 100 + '%'; ring.style.width = (r[2] - r[0]) / W * 100 + '%'; ring.style.height = (r[3] - r[1]) / H * 100 + '%';
+        zoom(r); if (reduce) ring.classList.add('is-on'); else t2 = setTimeout(function () { ring.classList.add('is-on'); }, 700); }
+      if (reduce) land(); else { zoom(null); t1 = setTimeout(land, 450); }
+      clearTimeout(timer); if (playing) timer = setTimeout(function () { go(i + 1); }, DUR);
+      if (user) t.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    }
+    tabs.forEach(function (t, k) {
+      t.addEventListener('click', function () { go(k, true); });
+      t.addEventListener('keydown', function (e) { var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); go(i + d, true); tabs[i].focus(); });
+    });
+    addEventListener('resize', function () { zoom(rect()); });
+    go(0);
+    msLoop('tour', tour, function () { if (!playing) { playing = true; tour.classList.add('is-playing'); go(i); } },
+                         function () { playing = false; tour.classList.remove('is-playing'); clearTimeout(timer); });
+  });
+
+  // Charts: hover a point or cell for its value; hover or focus a legend item to pick out one brand
+  document.querySelectorAll('[data-chart]').forEach(function (box) {
+    var tip = box.querySelector('.ms-chart__tip');
+    function clear() { tip.hidden = true; box.classList.remove('is-dim'); box.querySelectorAll('.is-on').forEach(function (x) { x.classList.remove('is-on'); }); }
+    box.addEventListener('pointermove', function (e) {
+      if (e.target.closest('.ms-chart__legend')) return;
+      var el = e.target.closest('[data-tip]'); box.querySelectorAll('.is-on').forEach(function (x) { if (x !== el) x.classList.remove('is-on'); });
+      if (!el) { tip.hidden = true; box.classList.remove('is-dim'); return; }
+      var o = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+      tip.innerHTML = el.dataset.tip; tip.hidden = false; tip.style.left = (r.left - o.left + r.width / 2) + 'px'; tip.style.top = (r.top - o.top) + 'px';
+      el.classList.add('is-on'); box.classList.add('is-dim');
+    });
+    box.addEventListener('pointerleave', clear);
+    box.querySelectorAll('.ms-chart__legend button').forEach(function (b) {
+      function pick() { box.classList.add('is-dim'); box.querySelectorAll('.ms-chart__pt').forEach(function (p) { p.classList.toggle('is-on', p.dataset.n === b.dataset.n); }); }
+      b.addEventListener('pointerenter', pick); b.addEventListener('focus', pick); b.addEventListener('pointerleave', clear); b.addEventListener('blur', clear);
+    });
+  });
+"""
+MP_JS = MP_JS.replace('__PLAY__', repr(I['play'])).replace('__PAUSE__', repr(I['pause']))

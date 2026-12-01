@@ -1802,7 +1802,7 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
   sync();
 
   // View toggle (WAI-ARIA tabs, automatic activation)
-  var tabs = [].slice.call(document.querySelectorAll('[data-views] [role="tab"]'));
+  var tabs = [].slice.call(document.querySelectorAll('[data-views] > [role="tablist"] > [role="tab"]'));
   function select(t, focus) {
     tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
       document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
