@@ -2016,11 +2016,11 @@ html.ms-noscroll { overflow: hidden; }
 .mh-c.is-caret::after { content: ""; position: absolute; right: -.08em; top: .12em; bottom: .08em; width: .09em; border-radius: 1px; background: #1F5BFF; }
 .mh-q.is-done .mh-c.is-caret::after { animation: mh-blink 1s steps(1) infinite; }
 @keyframes mh-blink { 50% { opacity: 0; } }
-.mh-ph { border-radius: .3cqw; padding: 0 .15em; margin: 0 -.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-/* Lit phrases take their chip's colours from the product: metric cobalt, date range red, filter green */
-.mh-ph.is-lit.mh-ph--m { background: #E6EEFF; box-shadow: inset 0 -.18cqw 0 #1F5BFF; }
-.mh-ph.is-lit.mh-ph--d { background: #FDECEC; box-shadow: inset 0 -.18cqw 0 #E5484D; }
-.mh-ph.is-lit.mh-ph--f { background: #E7F6EC; box-shadow: inset 0 -.18cqw 0 #1F9D55; }
+.mh-ph { --hl: 0; border-radius: .3cqw; padding: 0 .15em; margin: 0 -.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(var(--line), var(--line)); background-repeat: no-repeat;
+  background-position: 0 0, 0 100%; background-size: calc(var(--hl) * 100%) 100%, calc(var(--hl) * 100%) .24cqw; }
+/* Each phrase is marked in its chip's colours from the product: metric cobalt, date range red, filter green */
+.mh-ph--m { --tint: #DDE7FF; --line: #1F5BFF; } .mh-ph--d { --tint: #FCE2E2; --line: #E5484D; } .mh-ph--f { --tint: #DAF1E2; --line: #1F9D55; }
 /* Frames: white product screens, lifted off the blue */
 .mh-f { position: absolute; opacity: 0; border-radius: .9cqw; box-shadow: 0 .3cqw .8cqw rgb(0 0 0 / 10%), 0 2cqw 5cqw rgb(4 30 110 / 32%); }
 .mh-f img, .mh-g { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: inherit; }
@@ -2029,13 +2029,9 @@ html.ms-noscroll { overflow: hidden; }
 .mh-g { opacity: 0; }
 .mh-chart { z-index: 2; left: 38cqw; top: 9.5cqw; width: 57cqw; aspect-ratio: 1400 / 583; opacity: 1; }
 .mh-mask { position: absolute; z-index: 1; background: #FFFFFF; }
-/* Flying phrases: they leave the card as the phrase and land as the chip */
-.mh-pill { position: absolute; z-index: 4; left: 0; top: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; opacity: 0;
-  border-radius: 999px; background: #FFFFFF; font-weight: var(--weight-medium); color: #0F1726; pointer-events: none;
-  box-shadow: 0 .4cqw 1.2cqw rgb(4 30 110 / 30%); }
-.mh-pill--m { box-shadow: inset 0 0 0 .15cqw #1F5BFF, 0 .4cqw 1.2cqw rgb(4 30 110 / 30%); }
-.mh-pill--d { box-shadow: inset 0 0 0 .15cqw #E5484D, 0 .4cqw 1.2cqw rgb(4 30 110 / 30%); }
-.mh-pill--f { box-shadow: inset 0 0 0 .15cqw #1F9D55, 0 .4cqw 1.2cqw rgb(4 30 110 / 30%); }
+/* As a chip appears, a soft ring in its colour settles around it */
+.mh-glow { position: absolute; z-index: 2; border-radius: 999px; opacity: 0; pointer-events: none; }
+.mh-glow--m { box-shadow: 0 0 0 .35cqw rgb(31 91 255 / 22%); } .mh-glow--d { box-shadow: 0 0 0 .35cqw rgb(229 72 77 / 22%); } .mh-glow--f { box-shadow: 0 0 0 .35cqw rgb(31 157 85 / 24%); }
 /* Phones and narrow columns: a square stage, the need on top, the frames below it */
 @container (max-width: 767px) {
   .mh-q { left: 5cqw; top: 5cqw; width: 90cqw; padding: 3.4cqw 4cqw 4cqw; border-radius: 2.4cqw; }
@@ -2060,7 +2056,7 @@ html.ms-noscroll { overflow: hidden; }
     </span>
   </div>
 
-  <div class="cs-hero-well mh-wrap"><div class="pm-media pm-media--21x9 mh" data-mh role="img" aria-label="Mensio Guided Setup, animated. A brand partner writes: I need Brand A’s media value for the last 30 days. Each phrase moves into Guided Setup as a selection, one step at a time: media value as the metric, the last 30 days as the date range, and Brand A as the brand filter. After Review and Save & Fetch, the finished line chart of Brand A’s media value over the last 30 days appears beside the request."><div class="mh-q"><p class="mh-q__who"><svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Brand partner</p><p class="mh-q__t"><span class="mh-w"><i class="mh-c">I</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">n</i><i class="mh-c">e</i><i class="mh-c">e</i><i class="mh-c">d</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--f" data-ph="f"><i class="mh-c">B</i><i class="mh-c">r</i><i class="mh-c">a</i><i class="mh-c">n</i><i class="mh-c">d</i><i class="mh-c"> </i><i class="mh-c">A</i><i class="mh-c">’</i><i class="mh-c">s</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--m" data-ph="m"><i class="mh-c">m</i><i class="mh-c">e</i><i class="mh-c">d</i><i class="mh-c">i</i><i class="mh-c">a</i><i class="mh-c"> </i><i class="mh-c">v</i><i class="mh-c">a</i><i class="mh-c">l</i><i class="mh-c">u</i><i class="mh-c">e</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">f</i><i class="mh-c">o</i><i class="mh-c">r</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--d" data-ph="d"><i class="mh-c">t</i><i class="mh-c">h</i><i class="mh-c">e</i><i class="mh-c"> </i><i class="mh-c">l</i><i class="mh-c">a</i><i class="mh-c">s</i><i class="mh-c">t</i><i class="mh-c"> </i><i class="mh-c">3</i><i class="mh-c">0</i><i class="mh-c"> </i><i class="mh-c">d</i><i class="mh-c">a</i><i class="mh-c">y</i><i class="mh-c">s</i><i class="mh-c">.</i></span></p></div><div class="mh-f mh-path" data-f="choose-path"><img src="assets/screens/hero-choose-path.webp" alt="" width="900" height="787" decoding="async"></div><div class="mh-f mh-modal" data-modal><img class="mh-g" data-f="metrics" src="assets/screens/hero-metrics.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="date-range" src="assets/screens/hero-date-range.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="filters" src="assets/screens/hero-filters.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="review" src="assets/screens/hero-review.webp" alt="" width="1200" height="1138" decoding="async"><span class="mh-mask" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-mask="m"></span><span class="mh-mask" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-mask="d"></span><span class="mh-mask" style="left:68.06%;top:10.78%;width:15.77%;height:3.08%" data-mask="f"></span></div><div class="mh-f mh-chart" data-f="chart"><img src="assets/screens/hero-chart.webp" alt="" width="1400" height="583" decoding="async"></div><span class="mh-pill mh-pill--m" data-pill="m">media value</span><span class="mh-pill mh-pill--d" data-pill="d">the last 30 days</span><span class="mh-pill mh-pill--f" data-pill="f">Brand A</span></div><button type="button" class="pm-btn pm-btn--secondary pm-btn--icon pm-btn--sm mh-toggle" aria-pressed="false" aria-label="Pause animation" data-mh-toggle hidden><span class="mh-ic" data-ic="pause"><svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></span><span class="mh-ic" data-ic="play" hidden><svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg></span></button></div>
+  <div class="cs-hero-well mh-wrap"><div class="pm-media pm-media--21x9 mh" data-mh role="img" aria-label="Mensio Guided Setup, animated. A brand partner writes: I need Brand A’s media value for the last 30 days. Each phrase is highlighted and appears in Guided Setup as a selection, one step at a time: media value as the metric, the last 30 days as the date range, and Brand A as the brand filter. After Review and Save & Fetch, the finished line chart of Brand A’s media value over the last 30 days appears beside the request."><div class="mh-q"><p class="mh-q__who"><svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Brand partner</p><p class="mh-q__t"><span class="mh-w"><i class="mh-c">I</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">n</i><i class="mh-c">e</i><i class="mh-c">e</i><i class="mh-c">d</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--f" data-ph="f"><i class="mh-c">B</i><i class="mh-c">r</i><i class="mh-c">a</i><i class="mh-c">n</i><i class="mh-c">d</i><i class="mh-c"> </i><i class="mh-c">A</i><i class="mh-c">’</i><i class="mh-c">s</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--m" data-ph="m"><i class="mh-c">m</i><i class="mh-c">e</i><i class="mh-c">d</i><i class="mh-c">i</i><i class="mh-c">a</i><i class="mh-c"> </i><i class="mh-c">v</i><i class="mh-c">a</i><i class="mh-c">l</i><i class="mh-c">u</i><i class="mh-c">e</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">f</i><i class="mh-c">o</i><i class="mh-c">r</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--d" data-ph="d"><i class="mh-c">t</i><i class="mh-c">h</i><i class="mh-c">e</i><i class="mh-c"> </i><i class="mh-c">l</i><i class="mh-c">a</i><i class="mh-c">s</i><i class="mh-c">t</i><i class="mh-c"> </i><i class="mh-c">3</i><i class="mh-c">0</i><i class="mh-c"> </i><i class="mh-c">d</i><i class="mh-c">a</i><i class="mh-c">y</i><i class="mh-c">s</i><i class="mh-c">.</i></span></p></div><div class="mh-f mh-path" data-f="choose-path"><img src="assets/screens/hero-choose-path.webp" alt="" width="900" height="787" decoding="async"></div><div class="mh-f mh-modal" data-modal><img class="mh-g" data-f="metrics" src="assets/screens/hero-metrics.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="date-range" src="assets/screens/hero-date-range.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="filters" src="assets/screens/hero-filters.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="review" src="assets/screens/hero-review.webp" alt="" width="1200" height="1138" decoding="async"><span class="mh-mask" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-mask="m"></span><span class="mh-mask" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-mask="d"></span><span class="mh-mask" style="left:68.06%;top:10.78%;width:15.77%;height:3.08%" data-mask="f"></span><span class="mh-glow mh-glow--m" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-glow="m"></span><span class="mh-glow mh-glow--d" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-glow="d"></span><span class="mh-glow mh-glow--f" style="left:68.06%;top:10.78%;width:15.77%;height:3.08%" data-glow="f"></span></div><div class="mh-f mh-chart" data-f="chart"><img src="assets/screens/hero-chart.webp" alt="" width="1400" height="583" decoding="async"></div></div><button type="button" class="pm-btn pm-btn--secondary pm-btn--icon pm-btn--sm mh-toggle" aria-pressed="false" aria-label="Pause animation" data-mh-toggle hidden><span class="mh-ic" data-ic="pause"><svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></span><span class="mh-ic" data-ic="play" hidden><svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg></span></button></div>
 
 
   <header class="cs-head">
@@ -2520,27 +2516,27 @@ html.ms-noscroll { overflow: hidden; }
     var hero = document.querySelector('[data-mh]'); if (!hero) return;
     var btn = document.querySelector('[data-mh-toggle]'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var T = 14000, FINAL = 12600;
-    var chars = [].slice.call(hero.querySelectorAll('.mh-c')), card = hero.querySelector('.mh-q'), caret = null, modal = hero.querySelector('[data-modal]');
+    var chars = [].slice.call(hero.querySelectorAll('.mh-c')), card = hero.querySelector('.mh-q'), line = hero.querySelector('.mh-q__t'), caret = null, modal = hero.querySelector('[data-modal]');
     var path = hero.querySelector('[data-f="choose-path"]'), chart = hero.querySelector('[data-f="chart"]');
     var g = {}; [].forEach.call(hero.querySelectorAll('.mh-g'), function (e) { g[e.dataset.f] = e; });
-    var ph = {}, pill = {}, mask = {};
-    ['m', 'd', 'f'].forEach(function (k) { ph[k] = hero.querySelector('[data-ph="' + k + '"]'); pill[k] = hero.querySelector('[data-pill="' + k + '"]'); mask[k] = hero.querySelector('[data-mask="' + k + '"]'); });
+    var ph = {}, glow = {}, mask = {};
+    ['m', 'd', 'f'].forEach(function (k) { ph[k] = hero.querySelector('[data-ph="' + k + '"]'); glow[k] = hero.querySelector('[data-glow="' + k + '"]'); mask[k] = hero.querySelector('[data-mask="' + k + '"]'); });
     // When each phrase flies (ms) and when its frame shows
-    var FLY = { m: [3150, 3800], d: [5050, 5700], f: [6950, 7600] };
+    // Each phrase is marked (a 380ms sweep) once its step is in view; its chip fades in 380ms later
+    var HL = { m: 3250, d: 5150, f: 7050 }, CHIPIN = 380;
     var STEPS = ['metrics', 'date-range', 'filters', 'review'];
     var WIN = { 'metrics': [2900, 5000], 'date-range': [4800, 6900], 'filters': [6700, 8800], 'review': [8600, 10300] };
     function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     function ease(v) { return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; }
     function win(t, a, b, f) { f = f || 300; return Math.min(cl((t - a) / f), cl((b - t) / f)); }
-    function rel(el) { var r = el.getBoundingClientRect(), h = hero.getBoundingClientRect(); return { x: r.left - h.left, y: r.top - h.top, w: r.width, h: r.height }; }
     function render(t) {
       // Typing: a character every 30ms from 0.3s, each fading in over 45ms; the caret sits on the last settled one, blinks, then goes
-      var CH = 30, T0 = 300, n = chars.length, done = T0 + n * CH, out = t >= 13700;
+      var CH = 30, T0 = 300, n = chars.length, done = T0 + n * CH, out = t >= 13700, endF = 1 - cl((t - 13300) / 400);
       chars.forEach(function (c, i) { c.style.opacity = out ? 0 : cl((t - T0 - i * CH) / 45); });
       var ci = Math.max(0, Math.min(n - 1, Math.floor((t - T0) / CH) - 1)), cn = t >= T0 && t < 2800 && !out ? chars[ci] : null;
       if (cn !== caret) { if (caret) caret.classList.remove('is-caret'); if (cn) cn.classList.add('is-caret'); caret = cn; }
-      card.classList.toggle('is-done', t >= done);
-      ['m', 'd', 'f'].forEach(function (k) { ph[k].classList.toggle('is-lit', t >= FLY[k][0] && t < 13700); });
+      card.classList.toggle('is-done', t >= done); line.style.opacity = endF;
+      ['m', 'd', 'f'].forEach(function (k) { ph[k].style.setProperty('--hl', ease(cl((t - HL[k]) / 380)).toFixed(3)); });
       var pin = ease(cl((t - 1700) / 450));
       path.style.opacity = t < 3300 ? pin : 0; path.style.transform = 'translateY(' + (1 - pin) * 2 + 'cqw)';
       var min = ease(cl((t - 2900) / 400)), mout = ease(cl((t - 10000) / 350)), mo = t < 2900 || t >= 10350 ? 0 : min * (1 - mout);
@@ -2551,15 +2547,10 @@ html.ms-noscroll { overflow: hidden; }
         g[n].style.opacity = i === 0 ? (t < gone ? 1 : 0) : (t < a || t >= gone ? 0 : ease(cl((t - a) / 260)));
       });
       ['m', 'd', 'f'].forEach(function (k) {
-        var a = FLY[k][0], b = FLY[k][1];
-        mask[k].style.opacity = t < b ? 1 : 1 - cl((t - b) / 150);
-        var p = pill[k];
-        if (t < a - 50 || t > b + 250 || !mo) { p.style.opacity = 0; return; }
-        var s = rel(ph[k]), e = rel(mask[k]), v = ease(cl((t - a) / (b - a)));
-        var x = s.x + (e.x - s.x) * v, y = s.y + (e.y - s.y) * v, w = s.w + (e.w - s.w) * v, hh = s.h + (e.h - s.h) * v;
-        var lift = Math.sin(Math.PI * v) * -0.06 * hero.clientWidth;
-        p.style.left = x + 'px'; p.style.top = (y + lift) + 'px'; p.style.width = w + 'px'; p.style.height = hh + 'px';
-        p.style.fontSize = (hh * .5) + 'px'; p.style.opacity = t <= b ? cl((t - a + 50) / 120) : 1 - cl((t - b) / 250);
+        var c = HL[k] + CHIPIN, v = ease(cl((t - c) / 350));
+        mask[k].style.opacity = 1 - v;
+        var gl = t < c ? 0 : Math.min(cl((t - c) / 200), 1 - cl((t - c - 350) / 900));
+        glow[k].style.opacity = gl; glow[k].style.transform = 'scale(' + (1.08 - .08 * v) + ')';
       });
       var co = win(t, 10000, 13700, 400); chart.style.opacity = co; chart.style.transform = 'translateY(' + (1 - cl((t - 10000) / 500)) * 2 + 'cqw) scale(' + (.97 + .03 * cl((t - 10000) / 500)) + ')';
     }
