@@ -1249,7 +1249,10 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
 .cs-tl { container: cs-tl / inline-size; display: grid; gap: var(--space-5); }
 .cs-tl template { display: none; }
 .cs-tl__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); }
-@container cs-tl (min-width: 560px) { .cs-tl__head { flex-wrap: nowrap; } .cs-tl__head .cs-tl__facts { flex-wrap: nowrap; } .cs-tl__head .cs-tl__facts > div { padding: 0 var(--space-3); } .cs-tl__head .cs-tl__facts dd { font-size: var(--type-body-lg); line-height: var(--line-body-lg); } }
+/* Toggle and facts share a row only when both fit; each fact stays on one line */
+.cs-tl__facts dd, .cs-tl__facts dt { white-space: nowrap; }
+@container cs-tl (min-width: 760px) { .cs-tl__head { flex-wrap: nowrap; } }
+@container cs-tl (min-width: 560px) { .cs-tl__head .cs-tl__facts { flex-wrap: nowrap; } .cs-tl__head .cs-tl__facts > div { padding: 0 var(--space-3); } .cs-tl__head .cs-tl__facts dd { font-size: var(--type-body-lg); line-height: var(--line-body-lg); } }
 .cs-tl__seg .pm-tabs__tab[aria-pressed="true"] { background: var(--color-bg-elevated); box-shadow: var(--shadow-xs); color: var(--color-text-primary); }
 .cs-tl__facts[hidden], [data-tl-before][hidden], .cs-tla[hidden] { display: none !important; }
 /* After: the same band as Before, with Customer on the left; six steps play through once each time it's shown
