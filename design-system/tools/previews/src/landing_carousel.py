@@ -58,9 +58,6 @@ def shot(j):
     return f'<div class="cx-img cx-img--{pid}" data-j="{j}"><span class="cx-img__float">{inner}</span></div>'
 
 CSS = r"""
-/* About photo (Serena's, cropped 4:5): under the heading in the left column; above the bio on narrow screens */
-.lp-photo { display: block; width: min(100%, 15rem); height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-top: var(--space-4); border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--color-border-subtle); }
-@media (max-width: 767px) { .lp-photo { width: min(100%, 11rem); } }
 /* How I work: three icon tiles, a short phrase each (tonal surface, cobalt icon chip); a list of rows when narrow */
 .lp-how { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 @container lp-body (min-width: 480px) { .lp-how { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -70,12 +67,39 @@ CSS = r"""
 .lp-how__ic { display: block; width: 22px; height: 22px; color: var(--color-text-primary); }
 .lp-how__ic .pm-icon { width: 22px; height: 22px; }
 .lp-how__t { font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); text-wrap: balance; }
-/* Quick facts under the bio: a small label over its value (after ericsin.com), three across with a hairline above */
-.lp-facts { margin: var(--space-4) 0 0; padding-top: var(--space-5); border-top: 1px solid var(--color-border-subtle); display: grid; gap: var(--space-4) var(--space-6); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@container lp-body (min-width: 520px) { .lp-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.lp-facts div { display: grid; gap: 2px; align-content: start; }
-.lp-facts dt { font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
-.lp-facts dd { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-primary); text-wrap: pretty; }
+/* ID card: a badge with a lanyard slot, the portrait, name and role, labelled facts and a faux barcode. Elevated surface,
+   hairline border, a slight tilt that settles on hover (still with reduced motion). */
+.lp-id { position: relative; margin: var(--space-5) 0 0; width: min(100%, 16rem); padding: var(--space-6) var(--space-4) var(--space-4); border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-md); transform: rotate(-1.5deg); }
+@media (prefers-reduced-motion: no-preference) { .lp-id { transition: transform var(--motion-duration-base) var(--motion-ease), box-shadow var(--motion-duration-base) var(--motion-ease); }
+  @media (hover: hover) { .lp-id:hover { transform: none; } } }
+@media (prefers-reduced-motion: reduce) { .lp-id { transform: none; } }
+.lp-id__slot { position: absolute; left: 50%; top: var(--space-2); width: 2.5rem; height: 6px; border-radius: 3px; transform: translateX(-50%); background: var(--color-bg-sunken); box-shadow: inset 0 1px 1px rgb(0 0 0 / 12%); }
+.lp-id__photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-md); }
+.lp-id__who { display: grid; gap: 2px; margin-top: var(--space-3); }
+.lp-id__who b { font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.lp-id__who span { font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
+.lp-id__fields { margin: var(--space-3) 0 0; padding-top: var(--space-3); border-top: 1px dashed var(--color-border-default); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.lp-id__fields div { display: grid; gap: 1px; align-content: start; }
+.lp-id__fields dt { font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.lp-id__fields dd { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-primary); }
+.lp-id__fields div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.lp-id__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.lp-id__code { flex: 1; max-width: 9rem; height: 20px; background: repeating-linear-gradient(90deg, var(--color-text-primary) 0 2px, transparent 2px 4px, var(--color-text-primary) 4px 5px, transparent 5px 8px, var(--color-text-primary) 8px 11px, transparent 11px 13px); opacity: .55; }
+@media (max-width: 767px) { .lp-id { width: min(100%, 17rem); } }
+/* Camera roll: square photos with short captions; one row of six in a wide bio column, three across in a medium one, a sideways strip when narrow */
+.lp-roll-wrap { margin-top: var(--space-4); padding-top: var(--space-5); border-top: 1px solid var(--color-border-subtle); display: grid; gap: var(--space-3); }
+.lp-roll__k { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.lp-roll { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+@container lp-body (min-width: 600px) { .lp-roll { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); } }
+@container lp-body (max-width: 479px) { .lp-roll { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .lp-roll::-webkit-scrollbar { display: none; } .lp-roll li { flex: 0 0 7.5rem; scroll-snap-align: start; } }
+.lp-roll figure { margin: 0; display: grid; gap: var(--space-2); }
+.lp-roll img, .lp-roll__ph { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-md); }
+.lp-roll__ph { display: grid; place-items: center; background: var(--color-bg-surface); box-shadow: inset 0 0 0 1px var(--color-border-subtle); color: var(--color-text-tertiary); }
+.lp-roll__ph .pm-icon { width: 20px; height: 20px; }
+.lp-roll figcaption { font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-secondary); }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) { .lp-roll img { transition: transform var(--motion-duration-base) var(--motion-ease); } .lp-roll li:hover img { transform: translateY(-3px); } }
 /* Education: one line */
 .lp-edu { margin: 0; display: grid; gap: var(--space-1); }
 .lp-edu b { font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
@@ -383,10 +407,22 @@ shots = ''.join(shot(j) for j in range(3 * n))
 cards = (''.join(card(i, p, clone=True) for i, p in enumerate(PROJECTS)) + ''.join(card(i, p) for i, p in enumerate(PROJECTS))
          + ''.join(card(i, p, clone=True) for i, p in enumerate(PROJECTS)))
 roles = ''.join(L.tl_item(len(L.ROLES) - 1 - j, len(L.ROLES), *r) for j, r in enumerate(L.ROLES))
-PHOTO = ('<img class="lp-photo" src="assets/about/serena.jpg" width="480" height="600" loading="lazy" decoding="async" '
-         'alt="Serena smiling in sunglasses and a black jacket, with the Brooklyn Bridge and the Manhattan skyline behind her">')
+# ID card (Serena, 2026-12-01): her portrait, name and role, the quick facts as labelled fields, and a faux barcode footer.
+# It replaces the plain photo in the About heading column. Decorative parts are hidden from assistive tech.
+FIELDS = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in L.FACTS if v)
+IDCARD = ('<figure class="lp-id" aria-label="Serena’s ID card">'
+          '<span class="lp-id__slot" aria-hidden="true"></span>'
+          '<img class="lp-id__photo" src="assets/about/serena.jpg" width="480" height="600" loading="lazy" decoding="async" '
+          'alt="Serena smiling in sunglasses and a black jacket, with the Brooklyn Bridge and the Manhattan skyline behind her">'
+          '<figcaption class="lp-id__who"><b>Serena Daswani</b><span>Product designer · San Francisco</span></figcaption>'
+          f'<dl class="lp-id__fields">{FIELDS}</dl>'
+          '<div class="lp-id__foot" aria-hidden="true"><span class="lp-id__code"></span><span>SF · 2026</span></div></figure>')
 HOW = ''.join(f'<li><span class="lp-how__ic" aria-hidden="true">{_l(ic)}</span><span class="lp-how__t">{t}</span></li>' for ic, t in L.WORK)
-FACTS = '<dl class="lp-facts">' + ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in L.FACTS if v) + '</dl>'
+# Camera roll: a row of photos with captions (sideways scroll when narrow); placeholders until the photos arrive
+ROLL = ('<div class="lp-roll-wrap"><p class="lp-roll__k">Off the clock</p><ul class="lp-roll">' + ''.join(
+    (f'<li><figure><img src="{src}" alt="{alt}" loading="lazy" decoding="async"><figcaption>{cap}</figcaption></figure></li>' if src else
+     f'<li><figure><span class="lp-roll__ph" role="img" aria-label="Photo to come: {cap}">{I["image"]}</span><figcaption>{cap}</figcaption></figure></li>')
+    for src, cap, alt in L.ROLL) + '</ul></div>')
 OPEN = ('<div class="lp-open"><span class="pm-badge pm-badge--success lp-open__badge"><span class="lp-open__dot" aria-hidden="true"></span>Open to product design roles</span>'
         '<div class="lp-open__links">'
         f'<a class="pm-btn pm-btn--secondary pm-btn--sm" href="https://www.linkedin.com/in/serena-daswani" target="_blank" rel="noopener">LinkedIn{I["ext"]}<span class="pm-sr"> (opens in a new tab)</span></a>'
@@ -467,8 +503,8 @@ page = f'''<!doctype html>
 
 <main class="cx-main">
   <section class="pm-split__section lp-sec" id="about" aria-labelledby="lp-about-h">
-    <div class="lp-sec__head"><h2 class="lp-sec__h" id="lp-about-h">Hi, I’m Serena<span>Designing in San Francisco</span></h2>{PHOTO}</div>
-    <div class="lp-sec__body"><div class="lp-about" style="gap:var(--space-4)">{''.join(f'<p>{x}</p>' for x in L.BIO)}{OPEN}{FACTS}</div></div>
+    <div class="lp-sec__head"><h2 class="lp-sec__h" id="lp-about-h">Hi, I’m Serena<span>Designing in San Francisco</span></h2>{IDCARD}</div>
+    <div class="lp-sec__body"><div class="lp-about" style="gap:var(--space-4)">{''.join(f'<p>{x}</p>' for x in L.BIO)}{OPEN}{ROLL}</div></div>
     <div class="lp-sec__head lp-sec__head--sub"><h3 class="lp-sec__h lp-sec__h--sub" id="lp-work-h">How I work</h3></div>
     <div class="lp-sec__body lp-sec__body--sub"><ul class="lp-how" aria-labelledby="lp-work-h">{HOW}</ul></div>
     <div class="lp-sec__head lp-sec__head--sub"><h3 class="lp-sec__h lp-sec__h--sub" id="lp-exp-h">Experience<span>2022 – 2026</span></h3></div>

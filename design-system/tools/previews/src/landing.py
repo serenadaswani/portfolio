@@ -26,6 +26,14 @@ FACTS = [('Usual spot', 'Philz Coffee'),
          ('Ecosystem', 'All in on Apple'),
          ('Off the clock', 'Streetwear, Lego, Beli, new cities'),
          ('Lego sets built', None), ('Beli rankings', None), ('Cities explored', None), ('Playlists curated', None)]
+# Camera roll under the bio (Serena, 2026-12-01): (photo path or None, caption, alt). None shows a labelled placeholder
+# tile until she sends the photo; swap every None before the site goes live.
+ROLL = [(None, 'Puppet', 'Puppet, the dog we rescued'),
+        (None, 'Lego builds', 'A finished Lego build'),
+        (None, 'Streetwear', 'An outfit'),
+        (None, 'Matcha & coffee', 'A matcha'),
+        (None, 'New cities', 'A trip'),
+        (None, 'Bay Area sports', 'At a game')]
 EDUCATION = ('University of California, Davis', 'B.A. Design, minor in Psychology', '2020 – 2023')
 SOCIAL = [('LinkedIn', 'https://www.linkedin.com/in/serena-daswani'), ('GitHub', 'https://github.com/serenadaswani')]  # Framer removed (Serena, 2026-12-01)
 SECTIONS = ['Work', 'About']
