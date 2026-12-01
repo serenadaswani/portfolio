@@ -102,7 +102,7 @@ QA_COLS = [('To fix', [('P0', 'Save &amp; Fetch stays enabled with no date range
            ('In review', [('P1', 'Seasons dates don’t fill in after picking a year', 'Date range'), ('P2', 'Selection pills overflow without Show less', 'Edit chart')]),
            ('Done', [('P2', 'Stepper spacing differs between steps', 'Guided Setup'), ('P3', 'Preset tags use the wrong text style', 'Presets'), ('P4', 'Icon size in the chart bar', 'Chart bar')])]
 
-BODY = ''.join([  # copy from the older Mensio page (artifact 91d61863), Serena's refined version, 2026-11-30
+BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview artifact C1XbodJG, mensio.html), 2026-11-30
     section('overview', 'Overview', 'Mensio is a powerful tool that tracks brand exposure across TV and social…',
         lede('Brands, teams and networks use it for sponsorship and ad intelligence. It watches every second of 185 TV networks and 2,000+ social handles, and catches 13,000+ brand logos at 99%+ accuracy.')
         + '<h3 class="cs-h3">…but customers couldn’t get the data out on their own.</h3>'
@@ -123,6 +123,7 @@ BODY = ''.join([  # copy from the older Mensio page (artifact 91d61863), Serena'
         lede('A one-line customer email became an eight-step process across two people and three tools.')
         + vis(CS.timeline(), 'A custom request, step by step')
         + vis(CS.emails(), 'Customers asked analysts to check their own pulls')
+        + CS.todo('Session clip', 'A frustrated session in the old explorer (draft video, not final)')
         + sub('Impact on analysts', 'Analysts spent most of their day fulfilling requests.')
         + stats([('~1 day', 'End to end, per request'), ('85%', 'Of an analyst’s day on requests, exports and cleanup'), ('1 in 3', 'Requests came back for rework')], ' pm-stats--sm')
         + sub('Impact on the business', 'Customers couldn’t see Mensio’s value or potential unless they used it themselves.')
@@ -137,7 +138,7 @@ BODY = ''.join([  # copy from the older Mensio page (artifact 91d61863), Serena'
     section('interviews', 'Analyst interviews', 'We studied the analyst workflow to rebuild it for customers.',
         lede('Since analysts were doing the work, we studied their workflow to understand what customers actually received. We used Mensio daily and interviewed the media analysts who handled customer requests.')
         + vis(MP.stickies(), 'What analysts told us')
-        + '<figure class="cs-quote"><blockquote><p>“There is no checklist, so you are trying to remember off the top of your head…”</p></blockquote></figure>'
+        + '<figure class="cs-quote"><blockquote><p>“There is no checklist, so you are trying to remember off the top of your head…”</p></blockquote><figcaption>Analyst</figcaption></figure>'
         + CS.callout('Insight', 'The analysts’ follow-up questions became the structure of the wizard.')),
 
     section('roadmap', 'Wishlist to roadmap', 'We merged stakeholder requests and research findings into one roadmap.',
@@ -152,7 +153,7 @@ BODY = ''.join([  # copy from the older Mensio page (artifact 91d61863), Serena'
         + vis(MP.customer_map(), 'How often they use Mensio vs. how much they trust themselves')),
 
     section('exploration', 'Navigating the mess', 'Three flow variations led to our final wizard.',
-        lede('Feedback from analysts, engineers and stakeholders shaped each version. Switch a design to Final to see what it became.')
+        lede('Feedback from analysts, engineers and stakeholders shaped each version.')
         + explore_rows()),
 
     section('solution', 'The solution', 'Six design decisions shaped Guided Setup.',
@@ -164,12 +165,12 @@ BODY = ''.join([  # copy from the older Mensio page (artifact 91d61863), Serena'
         lede('We acted as our own PMs, worked within the rules for valid chart combinations, asked for a Seasons API, and triaged QA by priority across a 14-week build.',
              'In parallel, we built a new design system now adopted across all Deploy products, and mapped its components to Mensio’s production screens.',
              'Along the way, we found capabilities, like multiple date ranges, that neither the analytics team nor the engineers knew existed, and turned them into features.')
-        + vis(CS.qa_board(QA_COLS), 'Design QA, triaged P0–P4')),
+        + CS.qa_board(QA_COLS)),
 
     section('reflection', 'Impact &amp; reflection', 'Customers now build their own charts.',
-        bullets(['Clients now use scatterplots and heatmaps the team never built for them before.',
-                 'Multiple date ranges replace stitching several charts together in Excel.',
-                 'Customers know where the exclusion filters are, and why they matter.'])
+        points([('New chart types', 'Clients now use scatterplots and heatmaps the team never built for them before.'),
+                ('No more stitching', 'Multiple date ranges replace stitching several charts together in Excel.'),
+                ('Filters understood', 'Customers know where the exclusion filters are, and why they matter.')])
         + '<div class="cs-pair">' + vis(MP.scatter(), 'Scatterplot preset') + vis(MP.heatmap(), 'Heatmap preset') + '</div>'
         + '<div class="cs-pair">'
         + panel('Encode expert knowledge into the product', '<p>Presets, defaults and tooltips now ask what analysts used to ask over email.</p>', ' pm-panel--tonal', 'p-l1')
@@ -456,8 +457,9 @@ def render(p):
 
 MENSIO = dict(page_title='Mensio Case Study', out='mensio/index.html', sections=SECTIONS, body=BODY,
     header=f'''  <header class="cs-head">
-    <ul class="cs-badges" aria-label="Status and disciplines"><li class="pm-badge pm-badge--success">{S["success"]}Shipped</li><li class="pm-badge">Product design</li><li class="pm-badge">Redesign</li></ul>
-    <h1 class="cs-title">Redesigning Mensio’s Data Explorer for <span class="cs-nowrap">self-serve</span> analysis</h1>
+    <p class="pm-card__eyebrow"><span class="pm-meta-text">2026</span> · Mensio</p>
+    <h1 class="cs-title">Redesigning Mensio’s custom chart builder for <span class="cs-nowrap">self-serve</span> data analysis</h1>
+    <ul class="cs-badges" aria-label="Status and disciplines"><li class="pm-badge pm-badge--success">{S["success"]}Shipped</li><li class="pm-badge">Product design</li><li class="pm-badge">Redesign</li><li class="pm-badge">Web</li></ul>
   </header>
 
   <section class="cs-facts" aria-label="Project details"><dl class="cs-facts__list">
