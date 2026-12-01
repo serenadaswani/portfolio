@@ -725,10 +725,13 @@ html.ms-noscroll { overflow: hidden; }
 .ms-sg__hs[aria-expanded="true"] { transform: translate(-50%, -50%) scale(1.2); box-shadow: 0 0 0 2px var(--paper), 0 2px 6px rgb(11 18 32 / 30%); }
 @media (prefers-reduced-motion: no-preference) { .ms-sg__hs:not([aria-expanded="true"]) { animation: ms-hs 2.4s ease-in-out infinite; } }
 @keyframes ms-hs { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-annotation) 45%, transparent), 0 1px 3px rgb(11 18 32 / 28%); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-annotation) 0%, transparent), 0 1px 3px rgb(11 18 32 / 28%); } }
-.ms-sg__note { position: absolute; z-index: 3; width: 15rem; margin: var(--space-4) 0 0 var(--space-4); padding: var(--space-3) var(--space-4); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-md);
-  font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
-.ms-sg__note b { display: block; font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-sg__note { position: absolute; z-index: 3; width: 14rem; margin: var(--space-4) 0 0 var(--space-4); padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm); background: var(--color-bg-inverse); box-shadow: var(--shadow-lg);
+  font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: color-mix(in srgb, var(--color-text-inverse) 82%, transparent); }  /* dark, like the system's Tooltip */
+.ms-sg__note b { display: block; margin-bottom: 2px; font-weight: var(--weight-medium); color: var(--color-text-inverse); }
+.ms-sg__note::before { content: ""; position: absolute; top: -5px; left: 12px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); border-radius: 2px 0 0 0; }  /* points up at its hotspot */
 .ms-sg__note--l { transform: translateX(calc(-100% - 2 * var(--space-4))); }
+.ms-sg__note--l::before { left: auto; right: 12px; }
 .ms-sg__note[hidden] { display: none; }
 .ms-sg__cap { margin: 0; min-height: calc(2 * var(--line-body-sm) * var(--type-body-sm)); font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
 .ms-sg__cap b { font-weight: var(--weight-medium); color: var(--color-text-primary); }
