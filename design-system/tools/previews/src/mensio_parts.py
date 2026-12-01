@@ -1,7 +1,6 @@
 """Mensio case-study visuals, brought over from the older Mensio page (artifact 91d61863, 2026-11-30) and rebuilt
 on Paper × Midnight: semantic tokens, Panel / Badge / Button / ImageFrame, Lucide icons, no literal colours.
-Exceptions, as the design rules allow: the sticky notes are an illustration (state *-bg tints as paper colours),
-and the heatmap ramp uses the cobalt primitives (the system's one hue) because a sequential scale needs steps.
+Exceptions, as the design rules allow: the sticky notes are an illustration (state *-bg tints as paper colours).
 
 Builders return markup; MP_CSS and MP_JS hold the styles and behaviour for all of them.
 Everything moving has a Pause control (WCAG 2.2.2), stops off screen, and rests on a finished frame with reduced motion.
@@ -81,11 +80,6 @@ def annotated(img, w, h, alt, notes, caption, pid, start=0):
             f'<div class="ms-pinwrap ms-ann__img"><img class="ms-shot" src="{img}" width="{w}" height="{h}" loading="lazy" alt="{alt}">{pins}'
             f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm pm-frame__expand cs-expand" data-lb-open aria-label="View larger: {caption}">{I["expand"]}</button></div></div>')
 
-def measure(items):
-    """How the projected numbers will be measured: a default Panel with a short list."""
-    return ('<section class="pm-panel ms-measure" aria-labelledby="ms-measure-h"><h4 id="ms-measure-h">How we’ll measure it</h4><ul>'
-            + ''.join(f'<li>{_l("check")}<span>{t}</span></li>' for t in items) + '</ul></section>')
-
 def shot(src, w, h, alt):
     """A screen in a frame, with ImageFrame's expand button (shared Lightbox; caption from the figure)."""
     return (f'<div class="ms-pinwrap ms-shotwrap" data-lb-item data-lb-caption="{alt}"><img class="ms-shot" src="{src}" width="{w}" height="{h}" loading="lazy" alt="{alt}">'
@@ -130,7 +124,6 @@ def customer_map():
 
 # ---------- The stakeholders' left-to-right vision: a six-step wizard that steps itself ----------
 WIZ = ['Chart type', 'Metrics', 'Data groupings', 'Date range', 'Filters', 'Schedule', 'Review']  # Serena, 2026-11-30
-def _sk(w, cls=''): return f'<i class="ms-sk{cls}" style="width:{w}%"></i>'
 def wizard():
     """The stakeholders' left-to-right vision as a process, not a UI (Serena, 2026-11-30: don't give away the wizard):
     seven chevron segments that fill one after another, left to right, then loop. Below a 560px stage they stack as a list."""
@@ -238,31 +231,9 @@ def bento():
                   f'style="width:{round(cw * CROP_K)}px"></div></article>')
     return f'<div class="ms-bento-wrap"><div class="ms-bento" data-bento>{cells}</div></div>' + _pause('bento')
 
-# ---------- Select screens: a tour that zooms into each part of the UI ----------
-TOUR = [('metrics-expanded', (208, 24, 900, 600), 'Step by step', 'One decision per step', 'A fixed order, metrics to review, so customers never face every option at once.'),
-        ('review', (430, 118, 1232, 344), 'Choices in view', 'Your choices stay visible', 'Every selection becomes a pill at the top, so the chart’s recipe is always in view.'),
-        ('review', (430, 360, 1240, 992), 'Review first', 'Review before you fetch', 'One summary of every step, each with an Edit link, before any data is pulled.'),
-        ('viewchart', (20, 190, 1420, 700), 'Live results', 'A chart you can keep changing', 'The result is a live chart with its own filters, not a one-off Excel export.'),
-        ('editchart', (10, 76, 1100, 256), 'Edit in place', 'Edit from any selection', 'Clicking a pill on the chart opens Guided Setup at that exact step.')]
-TOUR_ALT = {'metrics-expanded': 'Guided Setup’s Metrics step', 'review': 'Guided Setup’s Review step with selection pills and a summary of every step',
-            'viewchart': 'The finished table with its own filters', 'editchart': 'Editing a chart: selection pills above the chart'}
-
-def tour():
-    tabs = ''.join(
-        f'<button type="button" class="ms-tour__tab" role="tab" id="tour-t{i}" aria-controls="tour-p" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}" '
-        f'data-img="{k}" data-r="{",".join(map(str, r))}" data-t="{t}" data-d="{d}"><span class="pm-meta-text">{i + 1:02d}</span><span class="ms-tour__lab">{lab}</span>'
-        f'<span class="ms-tour__trk" aria-hidden="true"><i></i></span></button>' for i, (k, r, lab, t, d) in enumerate(TOUR))
-    imgs = ''.join(f'<img src="{A}screens/{k}.webp" alt="{TOUR_ALT[k]}" data-k="{k}" width="1440" height="1024" loading="lazy"{ONCLS if k == TOUR[0][0] else ""}>'
-                   for k in dict.fromkeys(x[0] for x in TOUR))
-    return ('<div class="ms-tour" data-tour>'
-            f'<div class="ms-tour__tabs" role="tablist" aria-label="Select screens">{tabs}</div>'
-            f'<div class="ms-tour__panel" role="tabpanel" id="tour-p" aria-labelledby="tour-t0"><div class="ms-tour__head" aria-live="polite"><h4>{TOUR[0][3]}</h4><p>{TOUR[0][4]}</p></div>'
-            f'<div class="ms-tour__frame"><div class="ms-tour__layer">{imgs}<span class="ms-tour__ring" aria-hidden="true"></span></div></div></div>'
-            + _pause('tour') + '</div>')
-
 # ---------- Guided Setup, step by step (Serena, 2026-11-30): the whole path from question to chart on the real screens.
 # Numbered tabs with a progress track; plays through while in view unless paused; arrow keys move between steps.
-# Steps without an export yet show a labelled placeholder. Replaces the select-screens tour. ----------
+# Steps without an export yet show a labelled placeholder. ----------
 WALK = [  # screen (None = export to come), tab label, what the customer decides there
     ('new-choose-path', 'Choose a path', 'Preset Templates for recurring questions, or Guided Setup for everything else.'),
     ('new-metrics', 'Metrics', 'Pick a metric group; its usual metrics come pre-selected.'),
@@ -276,21 +247,6 @@ WALK_ALT = {'new-choose-path': 'Create New Chart: Guided Setup or Preset Templat
             'new-chart': 'The finished table with its own filters',
             'walk-data-grouping': 'Guided Setup’s Data Grouping step: frequently selected groupings as checkboxes, other options below',
             'walk-filters': 'Guided Setup’s Filters step: frequently selected filters, each with a line explaining what it does'}
-
-def walkthrough():
-    tabs = ''.join(
-        f'<button type="button" class="ms-tour__tab" role="tab" id="walk-t{i}" aria-controls="walk-p{i}" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}">'
-        f'<span class="pm-meta-text">{i + 1:02d}</span><span class="ms-tour__lab">{lab}</span><span class="ms-tour__trk" aria-hidden="true"><i></i></span></button>'
-        for i, (k, lab, d) in enumerate(WALK))
-    panels = ''
-    for i, (k, lab, d) in enumerate(WALK):
-        shot = (f'<img src="{A}screens/{k}.webp" alt="{WALK_ALT[k]}" width="1440" height="1024" loading="lazy">' if k else
-                f'<div class="pm-media__fallback">{I["image"]}<span>Export to come</span><span>The {lab} step</span></div>')
-        panels += (f'<div class="ms-walk__p" role="tabpanel" id="walk-p{i}" aria-labelledby="walk-t{i}"{"" if i == 0 else " hidden"}>'
-                   f'<p class="ms-walk__d"><b>Step {i + 1} · {lab}.</b> {d}</p>'
-                   f'<div class="pm-media ms-walk__shot{"" if k else " ms-walk__shot--ph"}" style="--pm-ratio:1440 / 1024">{shot}</div></div>')
-    return (f'<div class="ms-tour ms-walk" data-walk><div class="ms-tour__tabs" role="tablist" aria-label="Guided Setup, step by step">{tabs}</div>{panels}'
-            + _pause('walk') + '</div>')
 
 # ---------- Step by step (Serena, 2026-12-01): a step rail like Guided Setup's own stepper beside the screen.
 # Watch (default): the prototype video, muted and looping; the rail and caption follow it, and a step jumps the video there.
@@ -337,68 +293,10 @@ def guided_steps():
             f'<div class="ms-sg__explore" hidden>{shots}</div>'
             f'<p class="ms-sg__cap" aria-live="polite"><b>Step 1 · {WALK[0][1]}.</b> {WALK[0][2]}</p></div></div></div>')
 
-# ---------- Impact: the scatterplot and heatmap presets, drawn from illustrative data ----------
-def _rnd(seed):
-    s = [seed]
-    def f():
-        s[0] = (s[0] * 16807) % 2147483647
-        return s[0] / 2147483647
-    return f
-
-BRANDS = [('Ford', 210, 62), ('Toyota', 150, 44), ('Chevrolet', 95, 30), ('Honda', 300, 78), ('Nissan', 60, 22)]
-def scatter():
-    r, pts = _rnd(11), []
-    for b, (n, bx, by) in enumerate(BRANDS):
-        for k in range(4):
-            d = bx * (0.7 + r() * 0.6); e = by * (0.75 + r() * 0.5)
-            pts.append((n, b, d, e, d * e / 40, k + 1))
-    w, h, x0, y1, x1, y0 = 320, 190, 34, 166, 312, 8
-    sx = lambda d: x0 + d / 420 * (x1 - x0)
-    sy = lambda e: y1 - e / 100 * (y1 - y0)
-    s = f'<svg class="ms-chart__svg" viewBox="0 0 {w} {h + 16}" role="img" aria-label="Scatterplot of on-screen duration against average equivalency for five car brands, four episodes each; bubble size is media value.">'
-    for e in range(0, 101, 25):
-        s += f'<line class="ms-chart__grid" x1="{x0}" x2="{x1}" y1="{sy(e)}" y2="{sy(e)}"/><text class="ms-chart__ax" x="{x0 - 6}" y="{sy(e) + 3}" text-anchor="end">{e}%</text>'
-    for d in range(0, 421, 120):
-        s += f'<text class="ms-chart__ax" x="{sx(d)}" y="{y1 + 13}" text-anchor="middle">{d // 60}:00</text>'
-    s += f'<text class="ms-chart__ax" x="{(x0 + x1) / 2}" y="{y1 + 27}" text-anchor="middle">Duration (MM:SS) → · Avg. equivalency ↑</text>'
-    for n, b, d, e, v, ep in sorted(pts, key=lambda p: -p[4]):
-        mm, ss = int(d // 60), str(round(d % 60)).zfill(2)
-        s += (f'<circle class="ms-chart__pt ms-c{b}" data-n="{n}" data-tip="&lt;b&gt;{n}&lt;/b&gt; · Episode {ep}&lt;br&gt;{mm}:{ss} on screen · {round(e)}% equivalency" '
-              f'cx="{sx(d):.1f}" cy="{sy(e):.1f}" r="{2.5 + (v ** 0.5) * 0.42:.1f}"/>')
-    s += '</svg>'
-    legend = '<ul class="ms-chart__legend" aria-label="Brands">' + ''.join(
-        f'<li><button type="button" data-n="{n}"><span class="ms-c{b}"></span>{n}</button></li>' for b, (n, _, _) in enumerate(BRANDS)) + '</ul>'
-    return ('<div class="pm-panel ms-chart" data-chart><h4>Duration vs. Equivalency</h4><p class="pm-meta-text">Bubble size is media value · Illustrative data</p>'
-            f'<div class="ms-chart__plot">{s}</div>{legend}<div class="ms-chart__tip" hidden></div></div>')
-
-def heatmap():
-    brands, assets = ['Capital One', 'Ford', 'Toyota', 'Chevrolet', 'Honda'], ['Jersey', 'Helmet', 'Signage', 'Scoreboard', 'Overlay']
-    r = _rnd(5)
-    vals = [[round((r() ** 1.5) * 900 + 15) for _ in assets] for _ in brands]
-    vals[0][2], vals[1][4], vals[3][0] = 1240, 980, 860
-    mx = max(max(v) for v in vals)
-    L, T, cw, ch = 62, 4, 50, 30
-    s = f'<svg class="ms-chart__svg" viewBox="0 0 {L + cw * 5 + 4} {T + ch * 5 + 20}" role="img" aria-label="Heatmap of visual occurrences by brand and asset; Capital One on signage is highest at 1,240.">'
-    for i, b in enumerate(brands):
-        s += f'<text class="ms-chart__ax" x="{L - 6}" y="{T + i * ch + ch / 2 + 3}" text-anchor="end">{b}</text>'
-        for j, a in enumerate(assets):
-            v = vals[i][j]; lv = min(8, round(v / mx * 8))
-            s += (f'<g class="ms-chart__cell ms-h{lv}" data-tip="&lt;b&gt;{b}&lt;/b&gt; · {a}&lt;br&gt;{v:,} visual occurrences">'
-                  f'<rect x="{L + j * cw}" y="{T + i * ch}" width="{cw - 2}" height="{ch - 2}" rx="3"/>'
-                  f'<text x="{L + j * cw + (cw - 2) / 2}" y="{T + i * ch + ch / 2 + 3}" text-anchor="middle">{v:,}</text></g>')
-    for j, a in enumerate(assets):
-        s += f'<text class="ms-chart__ax" x="{L + j * cw + (cw - 2) / 2}" y="{T + 5 * ch + 12}" text-anchor="middle">{a}</text>'
-    s += '</svg>'
-    return ('<div class="pm-panel ms-chart" data-chart><h4>Total Brand Exposures by Asset</h4><p class="pm-meta-text">Visual occurrence count · Illustrative data</p>'
-            f'<div class="ms-chart__plot">{s}</div><div class="ms-chart__tip" hidden></div></div>')
-
-
 MP_CSS = r"""
 /* ===== Mensio visuals (mensio_parts.py), rebuilt on tokens ===== */
 .ms-ctl { display: flex; justify-content: flex-end; margin-top: var(--space-3); }
 .ms-ctl .pm-icon { width: 14px; height: 14px; }
-.ms-hint { margin: var(--space-4) 0 0; text-align: center; }
-.ms-sk { display: block; height: 8px; border-radius: var(--radius-sm); background: var(--color-bg-sunken); }
 
 /* Analyst board (after the Apple case study's Round 1 board): classic sticky colours by speaker (illustration: exempt from
    token-only colour, pinned light in both themes so the ink stays dark), a segmented Raw notes | Grouped toggle with the
@@ -451,13 +349,6 @@ MP_CSS = r"""
 .ms-qi { display: grid; gap: var(--space-1); padding: var(--space-5) var(--space-6); }
 .ms-qi__k { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-secondary); }
 .ms-qi__t { margin: 0; font-size: var(--type-h4); line-height: var(--line-h4); font-weight: var(--weight-medium); letter-spacing: var(--tracking-h4); color: var(--color-text-primary); text-wrap: balance; }
-
-/* How we'll measure it */
-.ms-measure { padding: var(--space-5) var(--space-6); display: grid; gap: var(--space-3); }
-.ms-measure h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.ms-measure ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
-.ms-measure li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--space-2); font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
-.ms-measure li .pm-icon { width: 16px; height: 16px; margin-top: calc((var(--line-body-sm) * var(--type-body-sm) - 16px) / 2); color: var(--color-text-tertiary); }
 
 /* Old builder: segmented toggle over three annotated screens */
 .ms-at__tabs { margin-bottom: var(--space-5); } .ms-at__tabs .pm-tabs__list { display: flex; width: 100%; } .ms-at__tabs .pm-tabs__tab { flex: 1 1 0; justify-content: center; gap: var(--space-2); }
@@ -554,9 +445,6 @@ MP_CSS = r"""
 .ms-wf__r { flex: none; width: 1.1em; height: 1.1em; margin-top: .1em; border-radius: 50%; box-shadow: inset 0 0 0 .1em var(--color-border-control); }
 .ms-wf__r.is-on { box-shadow: inset 0 0 0 .35em var(--color-action-primary); }
 .ms-wf__bar { display: block; height: .7em; border-radius: .3em; background: var(--color-bg-sunken); } .ms-wf__bar + .ms-wf__bar { margin-top: .6em; }
-.ms-wf__chip { display: inline-flex; align-items: center; gap: .4em; margin-top: .6em; padding: .25em .6em; border-radius: .4em; background: var(--color-action-selected-bg); color: var(--color-action-selected-text); font-size: .8em; font-weight: var(--weight-medium); white-space: nowrap; }
-.ms-wf__chip .pm-icon { width: 1.1em; height: 1.1em; }
-.ms-wf__chip--hi { margin: 0; background: var(--color-bg-elevated); color: var(--color-text-primary); box-shadow: inset 0 0 0 .2em var(--color-annotation); }
 .ms-a-out--box { overflow: hidden; max-height: 6em; padding-top: .7em; }
 .ms-wf__vstep > .ms-a-out--step { margin-top: .45em; }
 .ms-wf__nd { display: inline-grid; place-items: center; flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; box-shadow: inset 0 0 0 .1em var(--color-border-default); font-size: .8em; color: var(--color-text-tertiary); }
@@ -593,9 +481,6 @@ MP_CSS = r"""
 .ms-wf__fly { --fx: 0px; --fy: 0px; display: inline-flex; align-items: center; gap: .35em; padding: .3em .55em; border-radius: .4em; background: var(--color-bg-elevated);
   box-shadow: inset 0 0 0 .15em var(--color-annotation), var(--shadow-sm); font-size: .8em; line-height: 1.3; font-weight: var(--weight-medium); color: var(--color-text-primary); white-space: nowrap; opacity: 0; }
 .ms-wf__fly .pm-icon { width: 1.1em; height: 1.1em; }
-.ms-wf__cbar { position: absolute; top: 1.4em; left: 8%; right: 8%; display: flex; align-items: center; gap: .8em; padding: .6em 1em; border-radius: .6em; background: var(--color-bg-elevated); box-shadow: 0 0 0 .1em var(--color-border-subtle), var(--shadow-xs); }
-.ms-wf__cbar > .ms-wf__bar:first-child { margin-right: auto; } .ms-wf__cbar .ms-wf__bar + .ms-wf__bar { margin-top: 0; }
-.ms-wf__win--low { top: auto; bottom: 1.4em; transform: translateX(-50%); }
 /* The loop (6s): explored holds 0–20%, changes 20–38%, final holds 38–84%, reverts 84–96% */
 @keyframes ms-ex-out { 0%, 20% { opacity: 1; max-height: var(--mh); padding-top: var(--pt, 0); margin-top: var(--mt, 0); } 27% { opacity: 0; max-height: var(--mh); padding-top: var(--pt, 0); margin-top: var(--mt, 0); }
   38%, 84% { opacity: 0; max-height: 0; padding-top: 0; margin-top: 0; } 91% { opacity: 0; max-height: var(--mh); padding-top: var(--pt, 0); margin-top: var(--mt, 0); } 97%, 100% { opacity: 1; max-height: var(--mh); padding-top: var(--pt, 0); margin-top: var(--mt, 0); } }
@@ -657,42 +542,6 @@ MP_CSS = r"""
 .ms-seg-steps__lab { font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-secondary); }
 .ms-seg-steps li.is-on .ms-seg-steps__lab, .ms-seg-steps li.is-done .ms-seg-steps__lab { color: var(--color-text-primary); }
 
-/* Screen tour: numbered tabs with a progress track; the screen zooms to each region, ringed in annotation coral */
-.ms-tour { container: ms-tour / inline-size; display: grid; gap: var(--space-4); }
-.ms-tour__tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(7.5rem, 1fr); gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
-.ms-tour__tabs::-webkit-scrollbar { display: none; }
-.ms-tour__tab { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-2); align-items: baseline; padding: var(--space-2) var(--space-1) 0; border: 0; background: none; text-align: left; font: inherit; color: var(--color-text-secondary); cursor: pointer; }
-.ms-tour__lab { font-size: var(--type-body-sm); line-height: var(--line-body-sm); white-space: nowrap; }
-.ms-tour__tab[aria-selected="true"] { color: var(--color-text-primary); } .ms-tour__tab[aria-selected="true"] .ms-tour__lab { font-weight: var(--weight-medium); }
-.ms-tour__tab:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
-@media (hover: hover) { .ms-tour__tab:hover { color: var(--color-text-primary); } }
-.ms-tour__trk { grid-column: 1 / -1; display: block; height: 2px; margin-top: var(--space-1); border-radius: 1px; background: var(--color-border-default); overflow: hidden; }
-.ms-tour__trk i { display: block; height: 100%; width: 0; background: var(--color-text-primary); }
-.ms-tour__tab.is-done .ms-tour__trk i { width: 100%; background: var(--color-border-strong); }
-.ms-tour__tab[aria-selected="true"] .ms-tour__trk i { width: 100%; }
-.ms-tour.is-playing .ms-tour__tab[aria-selected="true"] .ms-tour__trk i { animation: ms-seg var(--tour-dur, 4800ms) linear forwards; }
-.ms-tour__head { display: grid; gap: var(--space-1); min-height: calc(2 * var(--line-body-sm) * var(--type-body-sm) + var(--line-body-md) * var(--type-body-md) + var(--space-1)); margin-bottom: var(--space-4); }
-.ms-tour__head h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.ms-tour__head p { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
-.ms-tour__frame { position: relative; overflow: hidden; aspect-ratio: 1440 / 1024; border-radius: var(--radius-md); background: var(--color-bg-elevated); box-shadow: 0 0 0 1px var(--color-border-subtle), var(--shadow-sm); }
-.ms-tour__layer { position: absolute; inset: 0; transform-origin: 0 0; }
-.ms-tour__layer img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.ms-tour__layer img.is-on { opacity: 1; }
-.ms-tour__ring { position: absolute; border-radius: var(--radius-sm); box-shadow: 0 0 0 2px var(--color-annotation); opacity: 0; pointer-events: none; }
-.ms-tour__ring.is-on { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) { .ms-tour__layer { transition: transform .7s cubic-bezier(.45,0,.25,1); } .ms-tour__layer img { transition: opacity .35s ease; } .ms-tour__ring { transition: opacity .3s ease; } }
-
-/* Walk-through: one step at a time (tabs and progress track shared with the tour) */
-.ms-walk__p[hidden] { display: none; }
-.ms-walk .ms-tour__tabs { grid-auto-columns: minmax(5.25rem, 1fr); }  /* all seven fit at the column width */
-.ms-walk .ms-tour__lab { white-space: normal; text-wrap: balance; text-align: left; justify-self: start; }
-.ms-walk .ms-tour__tab { align-items: start; grid-template-rows: 1fr auto; }
-.ms-walk__d { margin: 0 0 var(--space-4); min-height: calc(2 * var(--line-body-sm) * var(--type-body-sm)); font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
-.ms-walk__d b { font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.ms-walk__shot { border-radius: var(--radius-md); box-shadow: 0 0 0 1px var(--color-border-subtle), var(--shadow-sm); background: var(--color-bg-elevated); }
-.ms-walk__shot--ph { background: var(--color-bg-surface); }
-.ms-walk.is-playing .ms-tour__tab[aria-selected="true"] .ms-tour__trk i { animation: ms-seg var(--walk-dur, 4500ms) linear forwards; }
-
 /* Step by step: a step rail like Guided Setup's stepper (numbered circles on a line; done = cobalt check) beside the screen */
 .ms-sg { container: ms-sg / inline-size; display: grid; gap: var(--space-4); }
 .ms-sg template { display: none; }
@@ -744,27 +593,6 @@ html.ms-noscroll { overflow: hidden; }
 .ms-sg__cap { margin: 0; min-height: calc(2 * var(--line-body-sm) * var(--type-body-sm)); font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
 .ms-sg__cap b { font-weight: var(--weight-medium); color: var(--color-text-primary); }
 
-/* Charts: the system's cobalt (heatmap ramp) and inks, on a white panel */
-.ms-chart { position: relative; padding: var(--space-5); display: grid; gap: var(--space-1); align-content: start; }
-.ms-chart h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.ms-chart__plot { margin-top: var(--space-3); }
-.ms-chart__svg { display: block; width: 100%; height: auto; overflow: visible; }
-.ms-chart__grid { stroke: var(--color-border-subtle); stroke-width: 1; }
-.ms-chart__ax { fill: var(--color-text-tertiary); font-family: var(--font-sans); font-size: 8.5px; }
-.ms-c0 { --c: var(--cobalt-700); } .ms-c1 { --c: var(--cobalt-500); } .ms-c2 { --c: var(--cobalt-300); } .ms-c3 { --c: var(--color-text-primary); } .ms-c4 { --c: var(--color-text-tertiary); }
-.ms-chart__pt { fill: var(--c); fill-opacity: .85; stroke: var(--color-bg-elevated); stroke-width: 1.2; }
-.ms-chart.is-dim .ms-chart__pt:not(.is-on), .ms-chart.is-dim .ms-chart__cell:not(.is-on) { opacity: .25; }
-@media (prefers-reduced-motion: no-preference) { .ms-chart__pt, .ms-chart__cell { transition: opacity .2s ease; } }
-.ms-chart__legend { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
-.ms-chart__legend button { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px 0; border: 0; background: none; font: inherit; font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-secondary); cursor: default; }
-.ms-chart__legend button:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
-.ms-chart__legend span { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-.ms-chart__cell rect { fill: var(--h); } .ms-chart__cell text { fill: var(--ht, var(--ink)); font-family: var(--font-sans); font-size: 9.5px; font-variant-numeric: tabular-nums; }
-.ms-h0 { --h: var(--color-bg-surface); --ht: var(--color-text-secondary); } .ms-h1 { --h: var(--cobalt-50); } .ms-h2 { --h: var(--cobalt-100); } .ms-h3 { --h: var(--cobalt-200); } .ms-h4 { --h: var(--cobalt-300); }
-.ms-h5 { --h: var(--cobalt-400); } .ms-h6 { --h: var(--cobalt-500); --ht: var(--white); } .ms-h7 { --h: var(--cobalt-600); --ht: var(--white); } .ms-h8 { --h: var(--cobalt-700); --ht: var(--white); }
-.ms-chart__tip { position: absolute; z-index: 2; transform: translate(-50%, calc(-100% - var(--space-2))); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm);
-  background: var(--color-bg-inverse); color: var(--color-text-inverse); font-size: var(--type-label); line-height: var(--line-label); white-space: nowrap; pointer-events: none; box-shadow: var(--shadow-md); }
-.ms-chart__tip b { font-weight: var(--weight-medium); }
 """
 
 MP_JS = r"""
@@ -898,65 +726,6 @@ MP_JS = r"""
     msLoop('bento', ol, function () { if (!running) { running = true; i = 0; tick(); } }, function () { running = false; clearTimeout(t); rest(); });
   });
 
-  // Screen tour: tabs zoom into each region of the screen; plays through while in view unless paused
-  document.querySelectorAll('[data-tour]').forEach(function (tour) {
-    var frame = tour.querySelector('.ms-tour__frame'), layer = tour.querySelector('.ms-tour__layer'), ring = tour.querySelector('.ms-tour__ring');
-    var tabs = [].slice.call(tour.querySelectorAll('[role="tab"]')), imgs = [].slice.call(layer.querySelectorAll('img')), head = tour.querySelector('.ms-tour__head');
-    var panel = tour.querySelector('[role="tabpanel"]'), W = 1440, H = 1024, DUR = 4800, i = 0, timer = null, playing = false, t1, t2;
-    tour.style.setProperty('--tour-dur', DUR + 'ms');
-    function rect() { return tabs[i].dataset.r.split(',').map(Number); }
-    function zoom(r) {
-      var fw = frame.clientWidth, fh = frame.clientHeight, base = fw / W;
-      if (!r) { layer.style.transform = 'none'; return; }
-      var rw = r[2] - r[0], rh = r[3] - r[1], s = Math.max(1, Math.min(Math.min(fw * .86 / (rw * base), fh * .8 / (rh * base)), 2.1));
-      var tx = fw / 2 - (r[0] + rw / 2) * base * s, ty = fh / 2 - (r[1] + rh / 2) * base * s;
-      tx = Math.min(0, Math.max(fw - fw * s, tx)); ty = Math.min(0, Math.max(fh - H * base * s, ty));
-      layer.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
-    }
-    function go(k, user) {
-      i = (k + tabs.length) % tabs.length; var t = tabs[i], r = rect();
-      tabs.forEach(function (b, j) { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; b.classList.toggle('is-done', j < i); });
-      panel.setAttribute('aria-labelledby', t.id);
-      head.children[0].textContent = t.dataset.t; head.children[1].textContent = t.dataset.d;
-      ring.classList.remove('is-on'); clearTimeout(t1); clearTimeout(t2);
-      var bar = t.querySelector('.ms-tour__trk i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
-      function land() { imgs.forEach(function (im) { im.classList.toggle('is-on', im.dataset.k === t.dataset.img); });
-        ring.style.left = r[0] / W * 100 + '%'; ring.style.top = r[1] / H * 100 + '%'; ring.style.width = (r[2] - r[0]) / W * 100 + '%'; ring.style.height = (r[3] - r[1]) / H * 100 + '%';
-        zoom(r); if (reduce) ring.classList.add('is-on'); else t2 = setTimeout(function () { ring.classList.add('is-on'); }, 700); }
-      if (reduce) land(); else { zoom(null); t1 = setTimeout(land, 450); }
-      clearTimeout(timer); if (playing) timer = setTimeout(function () { go(i + 1); }, DUR);
-      if (user) t.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
-    }
-    tabs.forEach(function (t, k) {
-      t.addEventListener('click', function () { go(k, true); });
-      t.addEventListener('keydown', function (e) { var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); go(i + d, true); tabs[i].focus(); });
-    });
-    addEventListener('resize', function () { zoom(rect()); });
-    go(0);
-    msLoop('tour', tour, function () { if (!playing) { playing = true; tour.classList.add('is-playing'); go(i); } },
-                         function () { playing = false; tour.classList.remove('is-playing'); clearTimeout(timer); });
-  });
-
-  // Walk-through: tabs switch steps; it plays through while in view unless paused; arrow keys move between tabs
-  document.querySelectorAll('[data-walk]').forEach(function (w) {
-    var tabs = [].slice.call(w.querySelectorAll('[role="tab"]')), panels = [].slice.call(w.querySelectorAll('[role="tabpanel"]')), i = 0, timer = null, playing = false, DUR = 4500;
-    w.style.setProperty('--walk-dur', DUR + 'ms');
-    function go(k, focus) {
-      i = (k + tabs.length) % tabs.length;
-      tabs.forEach(function (t, j) { t.setAttribute('aria-selected', String(j === i)); t.tabIndex = j === i ? 0 : -1; t.classList.toggle('is-done', j < i); });
-      panels.forEach(function (p, j) { p.hidden = j !== i; });
-      var bar = tabs[i].querySelector('.ms-tour__trk i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
-      if (!reduce && panels[i].animate) panels[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
-      if (focus) { tabs[i].focus(); tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }
-      clearTimeout(timer); if (playing) timer = setTimeout(function () { go(i + 1); }, DUR);
-    }
-    tabs.forEach(function (t, k) {
-      t.addEventListener('click', function () { go(k); });
-      t.addEventListener('keydown', function (e) { var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); go(i + d, true); });
-    });
-    msLoop('walk', w, function () { if (!playing) { playing = true; w.classList.add('is-playing'); go(i); } }, function () { playing = false; w.classList.remove('is-playing'); clearTimeout(timer); });
-  });
-
   // Step by step: Watch follows the video (rail + caption); Explore shows stills with hotspots; a step jumps either view
   document.querySelectorAll('[data-sg]').forEach(function (sg) {
     var starts = sg.dataset.starts.split(',').map(Number), steps = [].slice.call(sg.querySelectorAll('[data-sg-i]')), shots = [].slice.call(sg.querySelectorAll('[data-sg-shot]'));
@@ -1007,23 +776,5 @@ MP_JS = r"""
     show(0); if (reduce) setMode('explore'); else syncBtn();
   });
 
-  // Charts: hover a point or cell for its value; hover or focus a legend item to pick out one brand
-  document.querySelectorAll('[data-chart]').forEach(function (box) {
-    var tip = box.querySelector('.ms-chart__tip');
-    function clear() { tip.hidden = true; box.classList.remove('is-dim'); box.querySelectorAll('.is-on').forEach(function (x) { x.classList.remove('is-on'); }); }
-    box.addEventListener('pointermove', function (e) {
-      if (e.target.closest('.ms-chart__legend')) return;
-      var el = e.target.closest('[data-tip]'); box.querySelectorAll('.is-on').forEach(function (x) { if (x !== el) x.classList.remove('is-on'); });
-      if (!el) { tip.hidden = true; box.classList.remove('is-dim'); return; }
-      var o = box.getBoundingClientRect(), r = el.getBoundingClientRect();
-      tip.innerHTML = el.dataset.tip; tip.hidden = false; tip.style.left = (r.left - o.left + r.width / 2) + 'px'; tip.style.top = (r.top - o.top) + 'px';
-      el.classList.add('is-on'); box.classList.add('is-dim');
-    });
-    box.addEventListener('pointerleave', clear);
-    box.querySelectorAll('.ms-chart__legend button').forEach(function (b) {
-      function pick() { box.classList.add('is-dim'); box.querySelectorAll('.ms-chart__pt').forEach(function (p) { p.classList.toggle('is-on', p.dataset.n === b.dataset.n); }); }
-      b.addEventListener('pointerenter', pick); b.addEventListener('focus', pick); b.addEventListener('pointerleave', clear); b.addEventListener('blur', clear);
-    });
-  });
 """
 MP_JS = MP_JS.replace('__PLAY__', repr(I['play'])).replace('__PAUSE__', repr(I['pause'])).replace('__MAX__', repr(_l('maximize-2'))).replace('__MIN__', repr(_l('minimize-2')))

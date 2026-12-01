@@ -20,24 +20,6 @@ NAME = 'Serena Daswani'
 import re
 A = 'assets/'  # project media, relative to mensio/index.html
 
-def mensio_logo(h=40):
-    """Mensio's wordmark in white (fills forced to currentColor), sized by height."""
-    svg = open(os.path.join(REPO, 'assets', 'logos', 'mensio.svg')).read().strip()
-    svg = re.sub(r'<defs>.*?</defs>', '', svg, flags=re.S)
-    svg = re.sub(r'fill="(?!none)[^"]*"', 'fill="currentColor"', svg)
-    svg = re.sub(r'\s(width|height)="[^"]*"', '', svg, count=2)
-    return svg.replace('<svg ', f'<svg class="cs-hero__logo" aria-hidden="true" focusable="false" ', 1)
-
-# Hero (after a product-launch banner): a Mensio-blue stage (project art) with the logo and the feature name in the
-# middle, and real Figma screens tilted along the bottom edge, cropped by the stage. Screens are project media.
-HERO_SHOTS = [  # file, class (position), rotation
-    ('screens/editchart.webp', 'cs-hero__shot--1', -7), ('bento/screen-charts.webp', 'cs-hero__shot--2', 4),
-    ('screens/tooltip.webp', 'cs-hero__shot--3', -4), ('screens/viewchart.webp', 'cs-hero__shot--4', 7)]
-def hero():
-    shots = ''.join(f'<img class="cs-hero__shot {c}" src="{A}{f}" alt="" loading="eager" width="1440" height="1024" style="--rot:{r}deg">' for f, c, r in HERO_SHOTS)
-    return ('<figure class="cs-hero" role="img" aria-label="Mensio Guided Setup: screens from the redesigned chart builder">'
-            f'<div class="cs-hero__copy" aria-hidden="true">{mensio_logo()}<p class="cs-hero__h">Guided Setup</p></div>{shots}</figure>')
-
 _fig = [0]
 def fig(caption, planned, ratio='16x10', variant=''):
     """ImageFrame with an empty slot. Swap the fallback div for <img alt="..."> once the asset exists."""
@@ -90,8 +72,6 @@ def sub(label, title):
     """A subsection inside a section: its label above an h3 (from the older page's subsections)."""
     return f'<div class="cs-sub"><p class="cs-sub__k">{label}</p><h3 class="cs-h3">{title}</h3></div>'
 
-def bullets(items):
-    return '<ul class="cs-bullets">' + ''.join(f'<li>{t}</li>' for t in items) + '</ul>'
 
 def explore_rows():
     n0 = _fig[0] + 1
@@ -337,21 +317,6 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
 .cs-hero-well { margin-bottom: var(--space-10); }
 .cs-nowrap { white-space: nowrap; }
 
-/* Hero banner: project art. The blue is Mensio's (as on the landing card); the screens are real Figma exports */
-.cs-hero { position: relative; overflow: hidden; margin: 0 0 var(--space-10); aspect-ratio: 16 / 7; border-radius: var(--radius-lg);
-  background: radial-gradient(70% 90% at 50% 120%, #3693F9 0%, rgb(54 147 249 / 0) 70%), linear-gradient(180deg, #175CFF 0%, #206CFD 100%); color: var(--white);
-  container-type: inline-size; isolation: isolate; }
-.cs-hero__copy { position: absolute; z-index: 2; left: 50%; top: 38%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 3cqw; width: max-content; text-align: center; }
-.cs-hero__logo { height: clamp(22px, 4.2cqw, 48px); width: auto; }
-.cs-hero__h { margin: 0; font-size: clamp(36px, 9cqw, 112px); line-height: 0.95; font-weight: var(--weight-medium); letter-spacing: -0.035em; font-stretch: var(--font-width-display); }
-.cs-hero__shot { position: absolute; z-index: 1; width: 30cqw; height: auto; aspect-ratio: 1440 / 1024; object-fit: cover; object-position: left top;
-  border-radius: var(--radius-md); background: var(--white); transform: rotate(var(--rot)); box-shadow: 0 1px 2px rgb(0 0 0 / 12%), 0 18px 40px rgb(0 20 80 / 28%); }
-.cs-hero__shot--1 { left: -4cqw; bottom: -10cqw; }
-.cs-hero__shot--2 { left: 21cqw; bottom: -16cqw; z-index: 0; }
-.cs-hero__shot--3 { right: 19cqw; bottom: -17cqw; z-index: 0; }
-.cs-hero__shot--4 { right: -5cqw; bottom: -8cqw; }
-@container (max-width: 560px) { .cs-hero { aspect-ratio: 4 / 3; } }
-@container (max-width: 560px) { .cs-hero__shot { width: 52cqw; } .cs-hero__shot--2, .cs-hero__shot--3 { display: none; } .cs-hero__shot--1 { bottom: -14cqw; } .cs-hero__shot--4 { bottom: -12cqw; } .cs-hero__copy { top: 36%; } }
 
 /* View toggle: Tabs --segmented as a full-width block; panels hold page content, so they keep the page's own type */
 .cs-views { margin-top: var(--space-10); }
@@ -584,27 +549,19 @@ def tldr_story():
     return html, mk_css + CP.PT_CSS + MS_TL_CSS, ann_js
 
 MS_TL_CSS = """
-/* Hero: the prototype video (cs_parts.hero); undo the old banner draft's .cs-hero rules in PAGE_CSS */
-.cs-hero { aspect-ratio: auto; overflow: visible; background: none; border-radius: 0; color: inherit; margin: 0 0 var(--space-10); }
-.cs-hero__video { aspect-ratio: 1440 / 1024; }
 .pm-stats.cs-reach { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @container (min-width: 600px) { .pm-stats.cs-reach { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.cs-trio { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
-@container (min-width: 768px) { .cs-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.cs-trio > .pm-panel { height: 100%; }
 .cs-proj { margin: calc(var(--space-2) * -1) 0 0; }
 .cs-tldr__body .cs-proj { margin: calc(var(--space-6) * -1) 0 0; }
 /* Starting assumption: two panels of equal height, each holding its evidence in a 16:10 well at the bottom */
 .cs-pair--ev > .pm-panel { display: flex; flex-direction: column; }
 .cs-pair--ev .pm-panel__body { flex: 1; display: flex; flex-direction: column; gap: var(--space-4); }
 .cs-pair--ev .pm-panel__body > .pm-media { margin-top: auto; border-radius: var(--radius-sm); }
-/* Mensio body: subsections, bullets, stat values on one top line */
+/* Mensio body: subsections, stat values on one top line */
 .cs-section > .pm-stats { align-items: start; } .cs-section > .pm-stats .pm-stats__item { justify-content: flex-end; }  /* values share a top line when labels wrap */
 .cs-sub { margin-top: var(--space-6); display: grid; gap: var(--space-1); }
 .cs-sub__k { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
 .cs-sub .cs-h3 { margin: 0; }
-.cs-bullets { margin: 0; padding-left: 1.25em; display: grid; gap: var(--space-2); max-width: var(--reading-max-width); font-size: var(--type-body-md); line-height: var(--line-body-md); color: var(--color-text-secondary); }
-.cs-bullets li::marker { color: var(--color-text-tertiary); }
 /* ===== Mensio TL;DR story (Procense's blocks, PT_CSS) ===== */
 /* The request: eight steps, number + who + a two-line title; four across from a 480px stage, two below */
 .ms-tlr { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5) var(--space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -628,8 +585,6 @@ MS_TL_CSS = """
 .ms-tla li > .pm-icon { width: 16px; height: 16px; color: var(--color-text-tertiary); }
 .ms-tla__q { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
 .ms-tla__s { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-xs); font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.ms-tl-goal { display: grid; gap: var(--space-2); padding: var(--panel-p); }
-.ms-tl-goal__t { margin: 0; font-size: var(--type-h4); line-height: var(--line-h4); font-weight: var(--weight-medium); color: var(--color-text-primary); text-wrap: balance; }
 /* Roadmap: wish -> evidence -> built; three columns from a 560px stage, stacked below */
 .ms-tlm { list-style: none; margin: 0; padding: 0; display: grid; }
 .ms-tlm li { display: grid; gap: var(--space-3); padding: var(--space-4) 0; border-top: 1px solid var(--color-border-subtle); }
