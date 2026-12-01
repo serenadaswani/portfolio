@@ -124,7 +124,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
         + panel('What we assumed', '<p>Customers built their own charts, and their pain points would show us what to fix.</p>'
                 + CS.email_well('Customers asked analysts to check their own pulls'), ' pm-panel--tonal', 'p-assumed')
         + panel('What we found', '<p>There were no documented customer pain points. Analysts were doing the work, so their workflow was what we needed to study.</p>'
-                + CS.video_slot('An analyst’s session in the old Data Explorer'), '', 'p-found')
+                + CS.clip(f'{A}analyst-session.mp4', f'{A}screens/analyst-session-poster.webp', 'Screen recording: an analyst picks creatives and asset types in the old builder, then hits a vague “Invalid selection combinations” error', 1908, 932, 'An analyst’s session in the old builder'), '', 'p-found')
         + '</div>'),
 
     section('problem', 'The problem', 'Every custom chart went through an analyst.',
@@ -643,7 +643,7 @@ if __name__ == '__main__':
     import casestudy_procense as CP
     LB_CSS = CP._between(CP.CSS, '/* Expand control (ImageFrame)', '/* Fig. 3 sketches')
     LB_JS = (CP._between(CP.JS, '  // Lightbox:', '  // Solution card animations')
-             .replace("} else if (img) {", "} else if (it.querySelector('[data-fit]')) { node = it.querySelector('[data-fit]').cloneNode(true); node.removeAttribute('style');\n      } else if (img) {")
+             .replace("} else if (img) {", "} else if (it.querySelector('video')) { var sv = it.querySelector('video'); node = document.createElement('video'); node.src = sv.currentSrc; node.poster = sv.poster; node.muted = node.loop = node.controls = node.playsInline = true; node.setAttribute('aria-label', sv.getAttribute('aria-label')); node.currentTime = sv.currentTime; sv.pause(); if (!reduce) node.play().catch(function () {});\n      } else if (it.querySelector('[data-fit]')) { node = it.querySelector('[data-fit]').cloneNode(true); node.removeAttribute('style');\n      } else if (img) {")
              .replace("dlg.querySelector('[data-lb-total]').textContent = items.length;",
                       "dlg.querySelector('[data-lb-total]').textContent = items.length;\n    if (items.length < 2) dlg.querySelectorAll('[data-lb-prev], [data-lb-next], .pm-lightbox__count').forEach(function (e) { e.hidden = true; });"))
     MENSIO.update(body=BODY + CP.lightbox(), tldr_after=_h, css=CS.PARTS_CSS + MP.MP_CSS + LB_CSS + _c, js=CS.PARTS_JS + MP.MP_JS + LB_JS + _j)

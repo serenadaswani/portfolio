@@ -9,13 +9,13 @@ from lib import I, _l
 
 A = 'assets/'  # Mensio media, relative to mensio/index.html
 
-# ---------- Hero: looping product video on a Mensio-blue stage (project art), with a pause control ----------
-def hero(src, poster, label):
-    return (f'<figure class="cs-hero"><div class="cs-hero__stage">'
-            f'<video class="cs-hero__video" muted loop playsinline preload="metadata" poster="{poster}" aria-label="{label}" data-autoplay>'
+# ---------- Clip: a short muted loop in a 16:10 ImageContainer, letterboxed on the sunken surface, with a pause control ----------
+def clip(src, poster, label, w, h, caption):
+    return (f'<div class="pm-media pm-media--16x10 cs-clip" data-lb-item data-lb-caption="{caption}">'
+            f'<video class="cs-clip__video" muted loop playsinline preload="metadata" width="{w}" height="{h}" poster="{poster}" aria-label="{label}" data-autoplay>'
             f'<source src="{src}" type="video/mp4"></video>'
-            f'<button type="button" class="pm-btn pm-btn--secondary pm-btn--icon pm-btn--sm cs-hero__toggle" aria-label="Pause video" data-video-toggle>{I["pause"]}</button>'
-            f'</div></figure>')
+            f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm cs-clip__toggle" aria-label="Pause video" data-video-toggle>{I["pause"]}</button>'
+            f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm pm-frame__expand cs-expand" data-lb-open aria-label="View larger: {caption}">{I["expand"]}</button></div>')
 
 # ---------- Before/after slider ----------
 def before_after(before, before_alt, after, after_alt, before_note, after_note, w=1440, h=1024):
@@ -140,11 +140,6 @@ def email_well(caption):
             f'<div class="cs-mailwell__fit" data-fit="720">{emails()}</div>'
             f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm pm-frame__expand cs-expand" data-lb-open aria-label="View larger: {caption}">{I["expand"]}</button></div>')
 
-def video_slot(label, ratio='16x10'):
-    """ImageContainer placeholder for a video that's still to come."""
-    return (f'<div class="pm-media pm-media--{ratio}" role="img" aria-label="Video to come: {label}">'
-            f'<div class="pm-media__fallback">{I["play"]}<span>Video to come</span><span>{label}</span></div></div>')
-
 # ---------- Icon cards (business impact) ----------
 def icon_cards(items):
     return '<ul class="cs-icards">' + ''.join(
@@ -198,14 +193,11 @@ PARTS_CSS = r"""
 /* ===== Case-study parts (Mensio handoff, rebuilt on tokens) ===== */
 .cs-note { margin: 0; }
 
-/* Hero: project art. The Mensio-blue stage is brand colour, like the landing card; the video docks to the bottom edge */
-.cs-hero { margin: var(--space-10) 0 0; }
-.cs-hero__stage { position: relative; overflow: hidden; border-radius: var(--radius-lg); padding: var(--space-10) var(--space-6) 0;
-  background: radial-gradient(120% 90% at 85% 100%, #3693F9 0%, rgb(54 147 249 / 0) 60%), linear-gradient(160deg, #175CFF 0%, #206CFD 55%, #2A78FB 100%); }
-@container (min-width: 768px) { .cs-hero__stage { padding: var(--space-16) var(--space-16) 0; } }
-.cs-hero__video { display: block; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 1440 / 900; object-fit: cover; object-position: top;
-  border-radius: var(--radius-md) var(--radius-md) 0 0; background: var(--white); box-shadow: 0 -2px 24px rgb(0 0 0 / 18%); }
-.cs-hero__toggle { position: absolute; right: var(--space-3); bottom: var(--space-3); }
+/* Clip: the recording keeps its own aspect ratio inside the 16:10 well, so nothing at its edges is cropped */
+.cs-clip { background: var(--color-bg-sunken); }
+.cs-clip__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.cs-clip__toggle { position: absolute; left: var(--space-2); bottom: var(--space-2); }
+.pr-lb__slot video { display: block; max-width: 100%; max-height: min(calc(100svh - 190px), 1100px); border-radius: var(--radius-sm); background: var(--color-bg-sunken); }
 
 /* Before/after slider */
 .cs-ba { display: grid; gap: var(--space-4); }
@@ -386,13 +378,16 @@ PARTS_CSS = r"""
 """
 
 PARTS_JS = r"""
-  // Hero video: autoplay only without reduced motion; the button pauses and resumes (WCAG 2.2.2)
+  // Looping clips: play only while in view and without reduced motion; the button pauses and resumes (WCAG 2.2.2)
   document.querySelectorAll('[data-autoplay]').forEach(function (v) {
-    var btn = v.parentNode.querySelector('[data-video-toggle]'), ICON_PLAY = __PLAY__, ICON_PAUSE = __PAUSE__;
+    var btn = v.parentNode.querySelector('[data-video-toggle]'), ICON_PLAY = __PLAY__, ICON_PAUSE = __PAUSE__, held = reduce;
     function sync() { var p = v.paused; btn.innerHTML = p ? ICON_PLAY : ICON_PAUSE; btn.setAttribute('aria-label', p ? 'Play video' : 'Pause video'); }
-    if (!reduce) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
-    btn.addEventListener('click', function () { if (v.paused) v.play(); else v.pause(); });
+    function play() { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    btn.addEventListener('click', function () { held = !v.paused; if (v.paused) play(); else v.pause(); });
     v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) {
+      if (e.isIntersecting) { if (!held) play(); } else if (!v.paused) v.pause(); }); }, { threshold: 0.4 }).observe(v);
+    else if (!held) play();
   });
 
   // Scale-to-fit wells ([data-fit] = design width): content is laid out at that width, then scaled and centred to fit its box

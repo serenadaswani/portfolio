@@ -11,3 +11,6 @@ apple/full.html
 design-system/tools/previews/src/casestudy_apple.py
 design-system/tools/previews/src/apple_hero.py
 design-system/tools/previews/src/casestudy_qa.py
+
+# Raw Mensio recordings show a real analyst name: only the masked mensio/assets/analyst-session.mp4 is published
+mensio/assets/Mensio - Existing UI Error State Recordings/
