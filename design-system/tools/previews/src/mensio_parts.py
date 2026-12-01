@@ -414,7 +414,8 @@ MP_CSS = r"""
     clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%, var(--tip) 50%); margin-right: calc(var(--tip) * -1 + 3px); }
   .ms-lr__seg:first-child { clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%); border-radius: var(--radius-sm) 0 0 var(--radius-sm); padding-left: var(--space-3); }
   .ms-lr__seg:last-child { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--tip) 50%); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding-right: var(--space-3); margin-right: 0; }
-  .ms-lr__lab { font-size: var(--type-label); line-height: var(--line-label); }
+  .ms-lr__lab { font-size: var(--type-label); line-height: var(--line-label); min-height: calc(2 * var(--line-label) * var(--type-label)); }  /* every label holds two lines */
+  .ms-lr__seg { justify-content: flex-start; padding-top: var(--space-5); }  /* icons share one row, labels start on one line */
 }
 @media (prefers-reduced-motion: no-preference) { .ms-lr__seg, .ms-lr__n, .ms-lr__n b, .ms-lr__n .pm-icon { transition: background-color .35s ease, color .35s ease, opacity .25s ease; } }
 
