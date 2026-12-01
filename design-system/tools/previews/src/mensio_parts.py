@@ -68,14 +68,14 @@ def callout(label, text):
     """Key statement callout (Panel --tonal --callout): a small label over an h4-size line. Used for the Insight and the Design goal."""
     return f'<aside class="pm-panel pm-panel--tonal pm-panel--callout ms-qi"><p class="ms-qi__k">{label}</p><p class="ms-qi__t">{text}</p></aside>'
 
-def annotated(img, w, h, alt, notes, caption, pid):
+def annotated(img, w, h, alt, notes, caption, pid, start=0):
     """An annotated screen, as on Procense's final screens: note cards (three across from a 720px stage) above the image,
     coral badges on the image; hovering either side lights up its partner. The expand button opens the shared Lightbox."""
     cards = ''.join(
-        f'<li class="pm-card pm-card--outlined pr-card pr-note-card" data-ann-card="{i}"><span class="pr-mk pr-mk--key" aria-hidden="true">{i + 1}</span>'
+        f'<li class="pm-card pm-card--outlined pr-card pr-note-card" data-ann-card="{i}"><span class="pr-mk pr-mk--key" aria-hidden="true">{start + i + 1}</span>'
         f'<div><h4 class="pm-card__title"><button type="button" class="pr-note-card__btn" data-ann-jump="{i}" aria-describedby="{pid}-{i}">{t}</button></h4>'
         f'<p class="pm-card__summary" id="{pid}-{i}">{d}</p></div></li>' for i, (t, d, x, y) in enumerate(notes))
-    pins = ''.join(f'<button type="button" class="pr-mk pr-mk--btn" data-ann="{i}" style="left:{x}%;top:{y}%" aria-label="Annotation {i + 1}: {t}" aria-describedby="{pid}-{i}">{i + 1}</button>'
+    pins = ''.join(f'<button type="button" class="pr-mk pr-mk--btn" data-ann="{i}" style="left:{x}%;top:{y}%" aria-label="Annotation {start + i + 1}: {t}" aria-describedby="{pid}-{i}">{start + i + 1}</button>'
                    for i, (t, d, x, y) in enumerate(notes))
     return (f'<div class="pr-sfig ms-ann" data-ann-fig data-lb-item data-lb-caption="{caption}"><ol class="ms-ann__cards">{cards}</ol>'
             f'<div class="ms-pinwrap ms-ann__img"><img class="ms-shot" src="{img}" width="{w}" height="{h}" loading="lazy" alt="{alt}">{pins}'
@@ -90,6 +90,17 @@ def shot(src, w, h, alt):
     """A screen in a frame, with ImageFrame's expand button (shared Lightbox; caption from the figure)."""
     return (f'<div class="ms-pinwrap ms-shotwrap" data-lb-item data-lb-caption="{alt}"><img class="ms-shot" src="{src}" width="{w}" height="{h}" loading="lazy" alt="{alt}">'
             f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm pm-frame__expand cs-expand" data-lb-open aria-label="View larger">{I["expand"]}</button></div>')
+
+def annotated_tabs(screens):
+    """Several annotated screens behind one segmented toggle (one shows at a time); badges number on across screens.
+    screens: [(tab label, img, w, h, alt, notes)]."""
+    btns, panels, n = '', '', 0
+    for i, (lab, img, w, h, alt, notes) in enumerate(screens):
+        btns += f'<button type="button" class="pm-tabs__tab" aria-pressed="{"true" if i == 0 else "false"}" data-at="{i}"><span class="pm-meta-text">{i + 1}</span>{lab}</button>'
+        panels += (f'<div class="ms-at__p" data-at-p="{i}"{"" if i == 0 else " hidden"}>' + annotated(img, w, h, alt, notes, f'{lab}: the old builder, annotated', f'at{i}', n) + '</div>')
+        n += len(notes)
+    return ('<div class="ms-at" data-at><div class="pm-tabs pm-tabs--segmented ms-seg2 ms-at__tabs"><div class="pm-tabs__list" role="group" aria-label="Old builder screen">'
+            + btns + '</div></div>' + panels + '</div>')
 
 # ---------- Customer groups: usage vs. self-trust ----------
 GROUPS = [('Super users', '5–10 people, about 5%', 'Live in Data Explorer, but still make mistakes they don’t know about.', 70, 12, False),
@@ -188,17 +199,21 @@ def explore(n0):
 
 # ---------- The solution: seven decisions, each with a crop of the real screen ----------
 SEG = ['Preset or Guided Setup', 'Metrics', 'Date Range', 'Data Grouping', 'Filters', 'Review &amp; Fetch']
-BENTO = [  # area, title, text, image, alt, frame aspect, image width % of frame, translate, findings behind it (1-based)
+def _crop(src, rx, ry, rw, rh):
+    """A region of a full 1440 x 1024 screen, given in a 2000 x 1422 view: frame aspect, image width %, translate %."""
+    return (src, f'{rw}/{rh}', round(2000 / rw * 100, 3), (round(-rx / 2000 * 100, 3), round(-ry / 1422 * 100, 3)))
+
+BENTO = [  # area, title, text, crop (image, frame aspect, image width % of frame, translate), alt, findings behind it (1-based)
     ('hero', 'Presets for common questions', 'Six presets answer the requests analysts got most, from season totals to scatterplots.',
-     'bento/screen-presets.webp', 'Create New Chart with Preset Templates selected and the list of presets', '1000/1000', 139.5, (0, -25), [1]),
+     _crop('screens/new-presets.webp', 505, 588, 990, 660), 'Create New Chart with Preset Templates selected and the list of presets', [1]),
     ('side', 'Smart defaults', 'Picking a metric group pre-selects its most-used metrics, so nobody over-pulls to be safe.',
-     'bento/screen-metrics.webp', 'Guided Setup Metrics step with pre-selected metric pills and TV Sponsorship [Visual] selected', '660/415', 233.636, (-16.342, -7.1), [2]),
+     _crop('screens/new-metrics.webp', 605, 168, 1095, 425), 'Guided Setup Metrics step with pre-selected metric pills and TV Sponsorship [Visual] selected', [2]),
     ('strip', 'Guardrails in the copy', 'Tooltips explain the trade-off before customers make a choice.',
-     'bento/guardrails.webp', 'Tooltip on TV Sponsorship [Visual and Verbal] noting it limits access to certain visual and verbal metrics', '1512/404', 101.587, (-0.781, -2.804), [3, 4]),
+     _crop('screens/new-guardrails.webp', 605, 418, 1095, 200), 'Tooltip on TV Sponsorship [Visual & Verbal] noting it limits access to certain visual and verbal metrics', [3, 4]),
     ('pairw', 'Chart types beyond tables', 'Scatterplots and heatmaps, which analysts had never built for clients.',
-     'bento/screen-charts.webp', 'Chart Style options including Stacked Bar, Horizontal Bar, Scatterplot and Heatmap', '1310/448', 152.672, (-34, -62.176), []),
+     _crop('screens/new-chart-types.webp', 505, 790, 990, 262), 'Chart Style options including Stacked Bar, Horizontal Bar, Scatterplot and Heatmap', []),
     ('pairn', 'A Seasons date picker', 'Pick a league and a year, and the start and end dates fill in.',
-     'bento/screen-seasons.webp', 'League and Season dropdown with the start date filled in', '1012/570', 197.628, (-24.4, -1.587), [1])]
+     _crop('screens/new-date-range.webp', 818, 528, 625, 232), 'League and Season dropdown with the start date filled in', [1])]
 
 def _from(ns):
     """'From Finding n' chips: each opens that finding on the analyst board."""
@@ -212,7 +227,7 @@ def bento():
            + ''.join(f'<li><span class="ms-seg-steps__bar"><i></i></span><span class="ms-seg-steps__lab">{s}</span></li>' for s in SEG) + '</ol>')
     cells = (f'<article class="pm-panel ms-bc ms-bc--wide"><header>{_top("01", [1])}<h4>One path from question to chart</h4>'
              f'<p>Every chart follows the same six steps, in the order analysts asked their follow-ups, ending in one review before the data is fetched.</p></header>{seg}</article>')
-    for k, (area, t, d, img, alt, ar, iw, (tx, ty), ns) in enumerate(BENTO):
+    for k, (area, t, d, (img, ar, iw, (tx, ty)), alt, ns) in enumerate(BENTO):
         cells += (f'<article class="pm-panel ms-bc ms-bc--{area}"><header>{_top(f"{k + 2:02d}", ns)}<h4>{t}</h4><p>{d}</p></header>'
                   f'<div class="ms-bc__fr" style="aspect-ratio:{ar}"><img src="{A}{img}" alt="{alt}" loading="lazy" decoding="async" '
                   f'style="width:{iw}%;transform:translate({tx}%,{ty}%)"></div></article>')
@@ -244,16 +259,16 @@ def tour():
 # Numbered tabs with a progress track; plays through while in view unless paused; arrow keys move between steps.
 # Steps without an export yet show a labelled placeholder. Replaces the select-screens tour. ----------
 WALK = [  # screen (None = export to come), tab label, what the customer decides there
-    ('flowtype', 'Choose a path', 'Preset Templates for recurring questions, or Guided Setup for everything else.'),
-    ('metrics-expanded', 'Metrics', 'Pick a metric group; its usual metrics come pre-selected.'),
-    ('seasons', 'Date range', 'Type dates, pick a preset range, or choose a league and season.'),
+    ('new-choose-path', 'Choose a path', 'Preset Templates for recurring questions, or Guided Setup for everything else.'),
+    ('new-metrics', 'Metrics', 'Pick a metric group; its usual metrics come pre-selected.'),
+    ('new-date-range', 'Date range', 'Type dates, pick a preset range, or choose a league and season.'),
     ('walk-data-grouping', 'Data grouping', 'Choose how the data is broken out; the most common groupings come first.'),
     ('walk-filters', 'Filters', 'Narrow the data, with each filter explaining what it includes and leaves out.'),
-    ('review', 'Review', 'Check every choice in one place, and edit any step, before fetching the data.'),
-    ('viewchart', 'Your chart', 'A live chart with its own filters, not a one-off Excel file.')]
-WALK_ALT = {'flowtype': 'Create New Chart: Guided Setup or Preset Templates, then a chart style', 'metrics-expanded': 'Guided Setup’s Metrics step',
-            'seasons': 'Guided Setup’s Date Range step with presets and a league and season picker', 'review': 'Guided Setup’s Review step',
-            'viewchart': 'The finished table with its own filters',
+    ('new-review', 'Review', 'Check every choice in one place, and edit any step, before fetching the data.'),
+    ('new-chart', 'Your chart', 'A live chart with its own filters, not a one-off Excel file.')]
+WALK_ALT = {'new-choose-path': 'Create New Chart: Guided Setup or Preset Templates, then a chart style', 'new-metrics': 'Guided Setup’s Metrics step',
+            'new-date-range': 'Guided Setup’s Date Range step with presets and a league and season picker', 'new-review': 'Guided Setup’s Review step',
+            'new-chart': 'The finished table with its own filters',
             'walk-data-grouping': 'Guided Setup’s Data Grouping step: frequently selected groupings as checkboxes, other options below',
             'walk-filters': 'Guided Setup’s Filters step: frequently selected filters, each with a line explaining what it does'}
 
@@ -393,6 +408,10 @@ MP_CSS = r"""
 .ms-measure ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .ms-measure li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--space-2); font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
 .ms-measure li .pm-icon { width: 16px; height: 16px; margin-top: calc((var(--line-body-sm) * var(--type-body-sm) - 16px) / 2); color: var(--color-text-tertiary); }
+
+/* Old builder: segmented toggle over three annotated screens */
+.ms-at__tabs { margin-bottom: var(--space-5); } .ms-at__tabs .pm-tabs__list { display: flex; width: 100%; } .ms-at__tabs .pm-tabs__tab { flex: 1 1 0; justify-content: center; gap: var(--space-2); }
+.ms-at__p[hidden] { display: none; }
 
 /* Annotated screen: cards above, image below */
 .ms-ann { container: msann / inline-size; display: grid; gap: var(--space-5); margin: 0; }
@@ -688,6 +707,15 @@ MP_JS = r"""
     }
     picks.forEach(function (b, i) { b.addEventListener('click', function () { pick(i, true); if (picker.scrollWidth > picker.clientWidth) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }); });
     pick(0, false);
+  });
+
+  // Old builder toggle: one annotated screen at a time
+  document.querySelectorAll('[data-at]').forEach(function (at) {
+    var bs = [].slice.call(at.querySelectorAll('[data-at]')).filter(function (b) { return b !== at; }), ps = [].slice.call(at.querySelectorAll('[data-at-p]'));
+    bs.forEach(function (b, i) { b.addEventListener('click', function () {
+      bs.forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === i)); }); ps.forEach(function (p, j) { p.hidden = j !== i; });
+      if (!reduce && ps[i].animate) ps[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+    }); });
   });
 
   // Customer map: the description sits beside the dot it belongs to (hover or focus)

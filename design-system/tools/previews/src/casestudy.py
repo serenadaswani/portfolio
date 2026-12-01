@@ -110,7 +110,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
         + lede('Data Explorer showed every option at once, so customers asked Mensio’s analysts to pull data for them.',
                'Another product designer and I co-led the redesign: Guided Setup, a step-by-step wizard with presets, shipped in 14 weeks.')
         + vis(CS.before_after(f'{A}screens/old-builder-add-metric.webp', 'Before: the Add Metric dialog listing every metric at once',
-                              f'{A}screens/metrics-expanded.webp', 'After: Guided Setup on the Metrics step, with a metric group chosen and its usual metrics pre-selected',
+                              f'{A}screens/new-metrics.webp', 'After: Guided Setup on the Metrics step, with a metric group chosen and its usual metrics pre-selected',
                               'Every metric in one dialog, with no order and no guidance.', 'Five steps in a fixed order, with the usual metrics pre-selected.', w=1440, h=821))),
 
     section('assumption', 'Starting assumption', 'We assumed customers were our primary users. We were wrong.',
@@ -139,18 +139,17 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 
     # Draft callouts on the only old screen we have (Serena will name 3–5 issues and send exports)
     section('oldbuilder', 'The old builder', 'The old builder showed every option and explained none.',
-        vis(MP.annotated(f'{A}screens/old-builder-add-metric.webp', 1440, 821, 'The old Add Metric dialog: nine categories of metrics as checkboxes, a selection count, and Done and Cancel buttons.',
-                           [('No guidance', 'It says how many to pick, not which ones.', 6.6, 13.6),
-                            ('Too many options', 'Every metric in one long list.', 28.6, 17.9),
-                            ('Expert-only labels', 'Names assume you know the data model.', 67.4, 30.9)],
-                           'The old Add Metric dialog, annotated', 'ob-ann'),
-              'The old Add Metric dialog, annotated')
-        + '<div class="cs-pair">'
-        + vis(MP.shot(f'{A}screens/old-builder-blank.webp', 1440, 821, 'The old chart builder on a new chart: an empty canvas with one Add button and three requirements to meet.'),
-              'It started from a blank canvas and one Add button.')
-        + vis(MP.shot(f'{A}screens/old-builder-chips.webp', 1440, 821, 'The old chart builder after adding a metric, date range, filter and grouping: one row of chips, all requirements checked, Fetch enabled, and the Add menu open with advanced options.'),
-              'Choices piled up as chips; Fetch unlocked once the counts were met.')
-        + '</div>'),
+        # the old builder, start to finish, with the UX issues on each screen (Serena: add the issues to the old screens)
+        vis(MP.annotated_tabs([
+            ('Start', f'{A}screens/old-builder-blank.webp', 1440, 821, 'The old chart builder on a new chart: an empty canvas, one Add button and three requirements to meet.',
+             [('Blank start', 'One Add button for everything, and no hint where to begin.', 12.4, 12.6)]),
+            ('Add a metric', f'{A}screens/old-builder-add-metric.webp', 1440, 821, 'The old Add Metric dialog: nine categories of metrics as checkboxes, a selection count, and Done and Cancel buttons.',
+             [('No guidance', 'It says how many to pick, not which ones.', 6.6, 13.6),
+              ('Too many options', 'Every metric in one long list.', 28.6, 17.9)]),
+            ('Ready to fetch', f'{A}screens/old-builder-chips.webp', 1440, 821, 'The old builder after adding a metric, date range, filter and grouping: one row of chips, all requirements checked, and Fetch enabled.',
+             [('No sense of order', 'Every choice lands in one row, with nothing grouping related ones.', 12.6, 12.0),
+              ('Fetch too soon', 'It counts choices, not whether they fit together.', 86.6, 12.4)])]),
+            'The old builder, from a blank canvas to Fetch')),
 
     section('interviews', 'Analyst interviews', 'We studied the analyst workflow to rebuild it for customers.',
         lede('We used Mensio daily and interviewed the two analysts who handled customer requests.')
@@ -511,12 +510,12 @@ MENSIO = dict(page_title='Mensio Case Study', out='mensio/index.html', sections=
 # because casestudy_procense imports this module.
 # Solution screens, one per row: file, alt, note title, note text, badge x %, badge y % (of the 1440 x 1024 export)
 MS_SHOTS = [
-    ('flowtype', 'Create New Chart: choose Guided Setup (recommended) or Preset Templates, then a chart style.',
-     'Two paths', 'Presets answer the common questions. Guided Setup walks through everything else.', 26.1, 43.1),
-    ('metrics-expanded', 'Guided Setup’s Metrics step: five steps down the left, each metric group phrased as a question.',
+    ('new-choose-path', 'Create New Chart: choose Guided Setup (recommended) or Preset Templates, then a chart style.',
+     'Two paths', 'Presets answer the common questions. Guided Setup walks through everything else.', 26.1, 43.3),
+    ('new-metrics', 'Guided Setup’s Metrics step: five steps down the left, each metric group phrased as a question.',
      'One question at a time', 'Metrics, date range, grouping, filters, review. Each step shows only the options that fit.', 15.5, 33.0),
-    ('review', 'Guided Setup’s Review step: every choice as a chip and in a summary, with Edit on each step.',
-     'Check before you fetch', 'Every choice shows up for review, so a missing filter is caught before the data is pulled.', 30.6, 11.2)]
+    ('new-review', 'Guided Setup’s Review step: every choice as a chip and in a summary, with Edit on each step.',
+     'Check before you fetch', 'Every choice shows up for review, so a missing filter is caught before the data is pulled.', 30.6, 13.5)]
 # What analysts asked over email, and the Guided Setup step that now asks it
 MS_ASKS = [('Which metrics?', 'Metrics'), ('Over what dates?', 'Date range'), ('Broken out by asset or network?', 'Data grouping'),
            ('Live or replay? Which competitors?', 'Filters')]
@@ -553,7 +552,7 @@ def tldr_story():
         for i, (f, alt, t, d, x, y) in enumerate(MS_SHOTS))
     screens = f'<div class="pr-sfig ms-tlsfig" data-ann-fig><ol class="pr-tlsc">{rows}</ol></div>'
     compare = before_after(f'{A}screens/old-builder-add-metric.webp', 'The old Add Metric dialog: every metric in every category, all at once, as checkboxes.',
-                           f'{A}screens/metrics-expanded.webp', MS_SHOTS[1][1],
+                           f'{A}screens/new-metrics.webp', MS_SHOTS[1][1],
                            'Before: every metric, all at once.', 'After: one question at a time.', w=1440, h=821)
     html = ('<div class="pr-tls ms-tls">'
             + blk('problem', 'The problem', 'Every custom chart went through an analyst.',
@@ -579,6 +578,9 @@ def tldr_story():
     return html, mk_css + CP.PT_CSS + MS_TL_CSS, ann_js
 
 MS_TL_CSS = """
+/* Hero: the prototype video (cs_parts.hero); undo the old banner draft's .cs-hero rules in PAGE_CSS */
+.cs-hero { aspect-ratio: auto; overflow: visible; background: none; border-radius: 0; color: inherit; margin: 0 0 var(--space-10); }
+.cs-hero__video { aspect-ratio: 1440 / 1024; }
 .pm-stats.cs-reach { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @container (min-width: 600px) { .pm-stats.cs-reach { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .cs-trio { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
@@ -640,6 +642,7 @@ MS_TL_CSS = """
 
 if __name__ == '__main__':
     _h, _c, _j = tldr_story()
+    MENSIO.update(hero=CS.hero(f'{A}prototype.mp4', f'{A}screens/prototype-poster.webp', 'Prototype: building a chart in Guided Setup, from Create to the finished table'))
     import casestudy_procense as CP
     LB_CSS = CP._between(CP.CSS, '/* Expand control (ImageFrame)', '/* Fig. 3 sketches')
     LB_JS = (CP._between(CP.JS, '  // Lightbox:', '  // Solution card animations')
