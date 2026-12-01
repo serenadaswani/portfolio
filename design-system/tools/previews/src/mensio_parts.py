@@ -511,7 +511,7 @@ MP_CSS = r"""
 .ms-wf__dim--on { opacity: 1; }
 .ms-wf__chartph { height: 12em; margin-top: 1em; border-radius: .5em; box-shadow: inset 0 0 0 .1em var(--color-border-subtle); }
 /* The chip that travels from the stepper into the header (--fx/--fy: its start, relative to where it lands) */
-.ms-wf__fly { position: absolute; z-index: 3; left: 20.5em; top: 1.95em; --fx: -14.8em; --fy: 19.2em; display: inline-flex; align-items: center; gap: .4em; padding: .25em .6em; border-radius: .4em;
+.ms-wf__fly { position: absolute; z-index: 3; left: 20.5em; top: 1.95em; --fx: -14.8em; --fy: 21.3em; display: inline-flex; align-items: center; gap: .4em; padding: .25em .6em; border-radius: .4em;
   background: var(--color-bg-elevated); box-shadow: inset 0 0 0 .2em var(--color-annotation), var(--shadow-sm); font-size: .8em; font-weight: var(--weight-medium); color: var(--color-text-primary); white-space: nowrap; opacity: 0; }
 .ms-wf__fly .pm-icon { width: 1.1em; height: 1.1em; }
 .ms-wf__cbar { position: absolute; top: 1.4em; left: 8%; right: 8%; display: flex; align-items: center; gap: .8em; padding: .6em 1em; border-radius: .6em; background: var(--color-bg-elevated); box-shadow: 0 0 0 .1em var(--color-border-subtle), var(--shadow-xs); }

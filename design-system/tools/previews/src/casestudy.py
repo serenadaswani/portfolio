@@ -104,19 +104,20 @@ QA_COLS = [('To fix', [('P0', 'Save &amp; Fetch stays enabled with no date range
 
 BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview artifact C1XbodJG, mensio.html), 2026-11-30
     section('overview', 'Overview', 'Mensio is a powerful tool that tracks brand exposure across TV and social…',
-        lede('Brands, teams and networks use it for sponsorship and ad intelligence. It watches every second of 185 TV networks and 2,000+ social handles, and catches 13,000+ brand logos at 99%+ accuracy.')
+        lede('Brands, teams and networks use it for sponsorship and ad intelligence.')
+        + stats([('185', 'TV networks, every second'), ('2,000+', 'Social handles'), ('13,000+', 'Brand logos'), ('99%+', 'Detection accuracy')], ' pm-stats--sm cs-reach')
         + '<h3 class="cs-h3">…but customers couldn’t get the data out on their own.</h3>'
-        + lede('Data Explorer showed every metric, grouping and filter at once. Customers didn’t know which combination answered their question, so they leaned on Mensio’s analysts to pull the data for them.',
-               'We redesigned chart building into Guided Setup, a step-by-step wizard with presets, and shipped it in 14 weeks. Another product designer and I co-led every design decision.')
+        + lede('Data Explorer showed every option at once, so customers asked Mensio’s analysts to pull data for them.',
+               'Another product designer and I co-led the redesign: Guided Setup, a step-by-step wizard with presets, shipped in 14 weeks.')
         + vis(CS.before_after(f'{A}screens/old-addmetric.webp', 'Before: the Add Metric dialog listing every metric at once',
                               f'{A}screens/metrics-expanded.webp', 'After: Guided Setup on the Metrics step, with a metric group chosen and its usual metrics pre-selected',
                               'Every metric in one dialog, with no order and no guidance.', 'Five steps in a fixed order, with the usual metrics pre-selected.', w=1440, h=821))),
 
     section('assumption', 'Starting assumption', 'We assumed customers were our primary users. We were wrong.',
         # customer groups came first (Serena): the first analytics-team conversations sorted customers into groups
-        lede('Our first conversations with the analytics team sorted customers into four groups by how they use Mensio. Usage and common requests varied by group.')
+        lede('The analytics team first sorted customers into four groups by how they use Mensio.')
         + vis(MP.customer_map(), 'How often they use Mensio vs. how much they trust themselves')
-        + lede('New to Mensio, we planned to start with customer pain points. Those same conversations changed that.')
+        + lede('We planned to start with customer pain points. Those conversations changed that.')
         # Each panel holds its evidence (Serena, 2026-11-30): the emails customers sent analysts in What we assumed,
         # a customer's session in What we found; both wells 16:10, aligned to the panels' bottoms
         + '<div class="cs-pair cs-pair--ev">'
@@ -138,8 +139,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 
     # Draft callouts on the only old screen we have (Serena will name 3–5 issues and send exports)
     section('oldbuilder', 'The old builder', 'The old builder showed every option and explained none.',
-        lede('Adding metrics to a chart meant one dialog with every metric in it, and a count as the only guide.')
-        + vis(MP.annotated(f'{A}screens/old-addmetric.webp', 1440, 821, 'The old Add Metric dialog: nine categories of metrics as checkboxes, a selection count, and Done and Cancel buttons.',
+        vis(MP.annotated(f'{A}screens/old-addmetric.webp', 1440, 821, 'The old Add Metric dialog: nine categories of metrics as checkboxes, a selection count, and Done and Cancel buttons.',
                            [('Counts, not guidance', 'It tells customers how many metrics to pick, not which ones answer their question.', 6.6, 13.6),
                             ('Every option at once', 'All metrics appear together, so customers scan the full list to find what fits.', 28.6, 17.9),
                             ('Built for experts', 'Names and labels only make sense to someone who already knows the data model.', 67.4, 30.9)],
@@ -147,23 +147,22 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
               'The old Add Metric dialog, annotated')),
 
     section('interviews', 'Analyst interviews', 'We studied the analyst workflow to rebuild it for customers.',
-        lede('Since analysts were doing the work, we studied their workflow to understand what customers actually received. We used Mensio daily and interviewed the media analysts who handled customer requests.')
+        lede('We used Mensio daily and interviewed the two analysts who handled customer requests.')
         + vis(MP.stickies(), 'What analysts told us')
         # the checklist quote lives in finding 3 on the board; the insight stands alone (Serena, 2026-11-30)
         + MP.callout('Insight', 'The analysts’ follow-up questions became the structure of the wizard.')),
 
     section('insight', 'The insight', 'The process lived in analysts’ heads.',
-        lede('Accurate pulls depend on knowing which filters and exclusions go together. Adding teams, for example, requires home, neutral and non-game filters to avoid double-counting. None of it was documented.')
+        lede('Accurate pulls depend on knowing which filters go together, like adding home, neutral and non-game filters with teams. None of it was written down.')
         + MP.callout('Design goal', 'Have the product ask the questions an analyst would.')),
 
     section('roadmap', 'Wishlist to roadmap', 'We merged stakeholder requests and research findings into one roadmap.',
-        lede('Stakeholders brought a wishlist, led by a left-to-right flow. We validated each item against the interviews and prioritized what to build.')
+        lede('Stakeholders brought a wishlist. We kept what the interviews backed up.')
         + vis(MP.wizard(), 'The stakeholders’ left-to-right vision')
         + CS.roadmap([('Streamlined left-to-right flow', 'Build a chart in sequence, not all at once', 'Same questions, every request', 'Analysts asked the same follow-ups, in the same order', 'Guided Setup', 'Five sequential steps, from metrics to review'),
                       ('Show only what’s relevant', 'Guide customers through filter choices', 'Hidden nuances in data', 'Filters confused customers; 1 in 3 requests needed rework', 'Progressive options', 'Each step shows only what fits, with tooltips and guardrails'),
                       ('Offer pre-set views', 'Answers to the questions customers ask most', 'Repeated requests', 'Most were a metric plus a brand or program', 'Six presets', 'Based on the most common use cases')])
-        + lede('We chose a wizard as the core pattern. It matched the stakeholders’ left-to-right vision and mirrored how analysts already worked.',
-               'Customer groups shaped the wizard’s two branches. From one entry point, people choose how to build a chart: a preset for recurring questions, or Guided Setup for everything else.')),
+        + lede('A wizard matched the stakeholders’ vision and how analysts already worked. Presets serve recurring questions; Guided Setup handles the rest.')),
 
     section('exploration', 'Navigating the mess', 'Three flow variations led to our final wizard.',
         lede('Feedback from analysts, engineers and stakeholders shaped each version.')
@@ -175,9 +174,9 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
         + vis(MP.tour())),
 
     section('engineering', 'Design × engineering', 'We designed within the backend’s rules.',
-        lede('We acted as our own PMs, worked within the rules for valid chart combinations, asked for a Seasons API, and triaged QA by priority across a 14-week build.',
-             'In parallel, we built a new design system now adopted across all Deploy products, and mapped its components to Mensio’s production screens.',
-             'Along the way, we found capabilities, like multiple date ranges, that neither the analytics team nor the engineers knew existed, and turned them into features.')
+        CS.icon_cards([('layers', 'Backend rules', 'We designed within the rules for valid chart combinations, and asked for a Seasons API.'),
+                       ('sparkles', 'Hidden features', 'We found capabilities nobody knew existed, like multiple date ranges, and surfaced them.'),
+                       ('clipboard-list', 'Our own PMs', 'With no PM, we ran the roadmap and triaged QA by priority across 14 weeks.')])
         + CS.qa_board(QA_COLS)),
 
     section('reflection', 'Impact &amp; reflection', 'Customers now build their own charts.',
@@ -548,19 +547,19 @@ def tldr_story():
                            'Before: every metric, all at once.', 'After: one question at a time.', w=1440, h=821)
     html = ('<div class="pr-tls ms-tls">'
             + blk('problem', 'The problem', 'Every custom chart went through an analyst.',
-                  'Data Explorer showed every metric, grouping and filter at once. So customers emailed a one-line request, and it became eight steps across two people and three tools. Now the customer does it alone, in six.',
+                  'Customers emailed a one-line request, and it became eight steps across two people and three tools. Now the customer does it alone, in six.',
                   problem, '#problem', 'See the request, before and after')
             + blk('research', 'Research', 'The process lived in analysts’ heads.',
-                  'We interviewed the media analysts who handled requests. They asked every customer the same follow-up questions, but none of it was written down.',
+                  'Analysts asked every customer the same follow-up questions. None of it was written down.',
                   asks, '#interviews', 'See the research', after=research_after)
             + blk('roadmap', 'Roadmap', 'We built the wishes the interviews backed up.',
-                  'Stakeholders brought a wishlist. We checked each item against the interviews and kept the three that held up.',
+                  'We kept the three wishlist items the interviews backed up.',
                   road, '#roadmap', 'See the roadmap')
             + blk('solution', 'The solution', 'One entry point, two paths.',
-                  'Guided Setup asks what an analyst would, one step at a time, and presets cover the most common questions.',
+                  'Guided Setup asks what an analyst would, one step at a time. Presets cover the common questions.',
                   screens, '#solution', 'See every decision')
             + blk('impact', 'Impact', 'Customers now build their own charts.',
-                  'Shipped in 14 weeks. Customers now make scatterplots and heatmaps the team never built for them, and compare date ranges without stitching charts together in Excel.',
+                  'Shipped in 14 weeks. Customers now make chart types the team never built for them, without Excel.',
                   compare, '#reflection', 'Read the reflection')
             + '<p class="pr-tls__cta"><a class="pm-btn pm-btn--secondary" href="#overview">Read the full case study</a></p></div>')
     mk_css = (CP._between(CP.CSS, '/* Annotation badges', '/* Expand control')
@@ -570,6 +569,8 @@ def tldr_story():
     return html, mk_css + CP.PT_CSS + MS_TL_CSS, ann_js
 
 MS_TL_CSS = """
+.pm-stats.cs-reach { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (min-width: 600px) { .pm-stats.cs-reach { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .cs-trio { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
 @container (min-width: 768px) { .cs-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .cs-trio > .pm-panel { height: 100%; }
