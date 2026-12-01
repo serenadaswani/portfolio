@@ -221,6 +221,9 @@ def more_cards(items):
    runs past the card's right and bottom edges like a screenshot would. The shot, device included, is what lifts on hover. */
 .lp-shot--dev { container-type: size; overflow: visible; background: none; box-shadow: none; }
 .lp-shot--dev::after { display: none; }
+/* The showcase card styles every image in its shot (16:10 crop, border, corner radius, an 8px lift on hover). Inside a device
+   those images are the screen's own layers, so none of that applies: the screen stays put and only the device lifts. */
+.pm-card--showcase .lp-shot--dev img { aspect-ratio: auto; max-width: none; box-shadow: none; border-radius: inherit; transform: none !important; transition: none; }
 .lp-shot--dev .mh.mh--card .md, .lp-shot--dev .oh.oh--card .od { --u: 1.74cqw; left: 0; top: 0; transform: none; }
 .lp-shot--dev .md-base, .lp-shot--dev .od-base { display: none; }
 .lp-shot--dev .mh--card .mh-q { left: calc(1.5 * var(--u)); top: calc(19 * var(--u)); }
