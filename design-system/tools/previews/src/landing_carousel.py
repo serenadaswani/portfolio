@@ -59,11 +59,12 @@ def shot(j):
 
 CSS = r"""
 /* How I work: three icon tiles, a short phrase each (tonal surface, cobalt icon chip); a list of rows when narrow */
-.lp-how-wrap { display: grid; gap: var(--space-3); margin-top: var(--space-6); }
+.lp-how-wrap { display: grid; gap: var(--space-2); margin-top: var(--space-6); }
 .lp-how__k { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); font-weight: var(--weight-regular, 400); color: var(--color-text-tertiary); }
-.lp-how { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.lp-how { list-style: none; margin: 0; padding: 0; display: grid; max-width: 26rem; }
 /* How I work: a compact list, an icon beside each phrase (Serena, 2026-12-01: no cards, save space) */
-.lp-how li { display: flex; align-items: center; gap: var(--space-3); }
+.lp-how li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--color-border-subtle); }
+.lp-how li:last-child { border-bottom: 1px solid var(--color-border-subtle); }  /* hairline dividers between the items */
 .lp-how__ic { display: inline-flex; flex: none; width: 20px; height: 20px; color: var(--color-text-secondary); }
 .lp-how__ic .pm-icon { width: 20px; height: 20px; }
 .lp-how__t { font-size: var(--type-body-md); line-height: var(--line-body-md); color: var(--color-text-primary); }
