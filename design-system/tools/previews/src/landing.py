@@ -29,7 +29,7 @@ ID_MARKS = [('inline', 'apple', 'Apple'), ('img', 'assets/about/logos/philz.png'
 EDUCATION = ('University of California, Davis', 'B.A. Design, minor in Psychology', '2020 – 2023')
 SOCIAL = [('LinkedIn', 'https://www.linkedin.com/in/serena-daswani'), ('GitHub', 'https://github.com/serenadaswani')]  # Framer removed (Serena, 2026-12-01)
 SECTIONS = ['Work', 'About']
-BIO = ['I’m a product designer in San Francisco who turns complexity into clarity. I’m designing at Deploy; before that I designed at Apple and Procense, and interned at OmniSynkAI.',
+BIO = ['I turn complexity into clarity. I’m designing at Deploy; before that I designed at Apple and Procense, and interned at OmniSynkAI.',
        'My background is enterprise design: data-heavy tools for testing, QA and engineering. I’m hands-on from research and prototyping through to UI polish.']
 
 # Project art, after Apple Music's banners: a bright brand-colour background, a soft glow behind the screenshot,

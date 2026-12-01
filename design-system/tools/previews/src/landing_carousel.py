@@ -78,9 +78,9 @@ CSS = r"""
 /* Bevelled edges (light along the top, shade along the bottom), thickness (stacked edge lines) and a two-layer shadow */
 .lp-wallet__back { top: 10cqw; box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), inset 0 -2px 3px rgb(2 10 40 / 45%), inset 0 0 0 1px rgb(2 10 40 / 30%),
   0 1px 0 #163a8e, 0 2px 0 #112f75, 0 3px 0 #0d265f, 0 4cqw 6cqw -1cqw rgb(6 16 50 / 45%), 0 10cqw 14cqw -4cqw rgb(6 16 50 / 30%); }
-.lp-wallet__front { top: 34cqw; z-index: 2; border-radius: 1.2cqw 1.2cqw 4.5cqw 4.5cqw; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 26%), inset 0 -2px 3px rgb(2 10 40 / 40%), inset 0 0 0 1px rgb(2 10 40 / 25%), 0 -1px 2px rgb(2 10 40 / 30%); }
+.lp-wallet__front { top: 21cqw; z-index: 2; border-radius: 1.2cqw 1.2cqw 4.5cqw 4.5cqw; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 26%), inset 0 -2px 3px rgb(2 10 40 / 40%), inset 0 0 0 1px rgb(2 10 40 / 25%), 0 -1px 2px rgb(2 10 40 / 30%); }
 /* The pocket lip casts a soft shadow onto the card tucked behind it */
-.lp-wallet__lip { position: absolute; left: 2cqw; right: 2cqw; top: calc(34cqw - 5cqw); height: 5cqw; z-index: 2; pointer-events: none;
+.lp-wallet__lip { position: absolute; left: 2cqw; right: 2cqw; top: calc(21cqw - 5cqw); height: 5cqw; z-index: 2; pointer-events: none;
   background: linear-gradient(to top, rgb(4 14 48 / 38%) 0%, rgb(4 14 48 / 0) 100%); border-radius: 50% 50% 0 0 / 30% 30% 0 0; }
 .lp-wallet.is-out .lp-wallet__lip { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) { .lp-wallet__lip { transition: opacity .3s ease; } }
@@ -95,7 +95,7 @@ CSS = r"""
 .lp-wallet__name { position: absolute; left: 50%; bottom: 5cqw; width: 74cqw; height: auto; transform: translateX(-50%); overflow: visible; }
 .lp-wallet__hit { position: absolute; inset: 0; z-index: 5; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4.5cqw; }
 .lp-wallet__hit:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 4px; }
-.lp-wallet__hint { position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--space-6)); margin: 0; text-align: center; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.lp-wallet__hint { position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--space-6)); margin: 0; text-align: center; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
 .lp-wallet.is-out .lp-wallet__hint { visibility: hidden; }
 /* The ID card: horizontal (ID-1 proportions): portrait left; name, role and logo marks right */
 .lp-id { position: absolute; left: 50%; top: 0; z-index: 1; width: 88cqw; aspect-ratio: 85.6 / 54; margin: 0; padding: 3.5cqw; box-sizing: border-box;
@@ -469,7 +469,7 @@ IDCARD = ('<div class="lp-wallet" data-wallet>'
           f'<span class="lp-id__runs">Runs on</span><span class="lp-id__marks">{"".join(_mark(m) for m in L.ID_MARKS)}</span></figcaption></figure>'
           '<span class="lp-wallet__lip" aria-hidden="true"></span><span class="lp-wallet__front" aria-hidden="true"><span class="lp-wallet__slot"></span>' + EMB_NAME + '</span>'
           '<button type="button" class="lp-wallet__hit" data-wallet-hit aria-expanded="false" aria-label="Take out Serena’s ID card"></button>'
-          '<p class="lp-wallet__hint" aria-hidden="true">Tap the card</p></div>')
+          '<p class="lp-wallet__hint" aria-hidden="true">Click or tap the card</p></div>')
 HOW = ''.join(f'<li><span class="lp-how__ic" aria-hidden="true">{_l(ic)}</span><span class="lp-how__t">{t}</span></li>' for ic, t in L.WORK)
 OPEN = ('<div class="lp-open"><span class="pm-badge pm-badge--success lp-open__badge"><span class="lp-open__dot" aria-hidden="true"></span>Open to product design roles</span>'
         '<div class="lp-open__links">'
