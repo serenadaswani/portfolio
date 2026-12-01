@@ -1110,6 +1110,11 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
 .cs-wrap { max-width: var(--content-max-width); margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-16); }
 @container (min-width: 768px) { .cs-wrap { padding: var(--space-10) var(--space-10) var(--space-24); } }
 
+.cs-top { position: fixed; z-index: 30; right: max(var(--space-6), env(safe-area-inset-right)); bottom: max(var(--space-6), env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-md); opacity: 0; transform: translateY(var(--space-2)); pointer-events: none; }
+.cs-top.is-on { opacity: 1; transform: none; pointer-events: auto; }
+@media (prefers-reduced-motion: no-preference) { .cs-top { transition: opacity var(--motion-duration-base) var(--motion-ease), transform var(--motion-duration-base) var(--motion-ease); } }
+@media (max-width: 599px) { .cs-top { right: var(--space-4); bottom: var(--space-4); padding-inline: 0; width: var(--control-min-target, 44px); min-height: var(--control-min-target, 44px); border-radius: 50%; } .cs-top__t { display: none; } }
 .cs-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); }
 .cs-back { display: inline-flex; align-items: center; gap: var(--space-1); }
 .cs-back .pm-icon { flex: none; width: 16px; height: 16px; }
@@ -1735,6 +1740,7 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
   <p class="pm-meta-text cs-colophon">© 2026 Serena Daswani · Built on Paper × Midnight v1.9</p>
 </div>
 </div>
+<button type="button" class="pm-btn pm-btn--secondary pm-btn--sm cs-top" data-top aria-label="Back to top: TL;DR and Detailed" tabindex="-1" aria-hidden="true"><svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span class="cs-top__t">Back to top</span></button>
 
 <script>
 (function () {
@@ -1751,6 +1757,7 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
     tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
       document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
     if (focus) t.focus();
+    try { sessionStorage.setItem('cs-view:' + location.pathname, t.id); } catch (e) {}
     if (links) spy();
   }
   tabs.forEach(function (t, i) {
@@ -1760,8 +1767,24 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
       if (k === undefined) return; e.preventDefault(); select(tabs[(k + tabs.length) % tabs.length], true);
     });
   });
-  function openFromHash() { var h = location.hash && document.querySelector(location.hash); if (h && h.closest('#view-detailed')) { select(document.getElementById('tab-detailed')); h.scrollIntoView(); } }
-  window.addEventListener('hashchange', openFromHash); openFromHash();
+  function openFromHash() { var h = location.hash && document.querySelector(location.hash); if (h && h.closest('#view-detailed')) { select(document.getElementById('tab-detailed')); h.scrollIntoView(); return true; } return false; }
+  window.addEventListener('hashchange', openFromHash);
+  // A reload keeps the view you were reading (unless the link points into Detailed)
+  if (!openFromHash()) { try { var saved = sessionStorage.getItem('cs-view:' + location.pathname); if (saved && document.getElementById(saved)) select(document.getElementById(saved)); } catch (e) {} }
+  // TL;DR links jump into Detailed; the browser's Back button brings you back to TL;DR where you were
+  document.querySelectorAll('#view-tldr a[href^="#"]').forEach(function (a) { a.addEventListener('click', function () { history.replaceState({ csView: 'tab-tldr', y: window.scrollY }, ''); }); });
+  window.addEventListener('popstate', function (e) { var st = e.state; if (st && st.csView) { select(document.getElementById(st.csView)); requestAnimationFrame(function () { window.scrollTo(0, st.y); }); } });
+
+  // Back to top: appears once the view switch is well out of sight; it returns to the switch (TL;DR | Detailed), not the hero
+  var topBtn = document.querySelector('[data-top]'), views = document.querySelector('[data-views]');
+  function topSync() { var on = views.getBoundingClientRect().top < -window.innerHeight * 0.6;
+    topBtn.classList.toggle('is-on', on); topBtn.tabIndex = on ? 0 : -1; if (on) topBtn.removeAttribute('aria-hidden'); else topBtn.setAttribute('aria-hidden', 'true'); }
+  window.addEventListener('scroll', topSync, { passive: true }); window.addEventListener('resize', topSync); topSync();
+  topBtn.addEventListener('click', function () {
+    var y = views.getBoundingClientRect().top + window.scrollY - 24;
+    window.scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' });
+    var cur = views.querySelector('[role="tab"][aria-selected="true"]'); if (cur) cur.focus({ preventScroll: true });
+  });
 
   // Scroll-spy on the "On this page" index; the current item scrolls into view in the narrow strip
   var links = [].slice.call(document.querySelectorAll('[data-spy]')), last = null;
