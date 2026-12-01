@@ -8,7 +8,7 @@ Run: python3 design-system/tools/previews/src/casestudy.py  ->  mensio/index.htm
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lib import I, S, showcase
+from lib import I, S, showcase, _l
 import cs_parts as CS
 import mensio_parts as MP
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..'))
@@ -499,24 +499,22 @@ def tldr_story():
     import casestudy_procense as CP
     from cs_parts import STEPS8, LANES, before_after
     blk = CP._tl_block
-    steps = ('<ol class="ms-tlr">' + ''.join(
-        f'<li><span class="ms-tlr__n">{i + 1}</span><p class="ms-tlr__who">{LANES[lane]}</p>'
-        f'<p class="ms-tlr__t"><span>{t[0]}</span> <span>{t[1]}</span></p></li>' for i, (lane, t, _, _) in enumerate(STEPS8)) + '</ol>')
-    from cs_parts import AFTER6
-    after = ('<p class="ms-tlr__k">Before: 8 steps, 2 people, 3 tools</p>' + steps
-             + '<p class="ms-tlr__k ms-tlr__k--after">After: 6 steps, the customer alone, in Mensio</p><ol class="ms-tlr ms-tlr--after">'
-             + ''.join(f'<li><span class="ms-tlr__n">{i + 1}</span><p class="ms-tlr__t">{t}</p></li>' for i, t in enumerate(AFTER6)) + '</ol>')
-    problem = after + stats([('~1 day', 'per request, end to end'), ('85%', 'of an analyst’s day on requests'),
-                             ('1 in 3', 'requests came back for rework')], ' pm-stats--sm ms-tls__stats')
-    asks = ('<p class="ms-tla__head"><span>What analysts asked</span><span>Guided Setup step</span></p><ol class="ms-tla">'
-            + ''.join(f'<li><p class="ms-tla__q">“{q}”</p>{I["arrow"]}<p class="ms-tla__s">{s}</p></li>' for q, s in MS_ASKS) + '</ol>')
+    # Problem: Fig. 2 itself, Before stacked over After (no toggle), full width under the text
+    problem = CS.timeline(stacked=True, uid='-tldr')
+    # Research: a typical one-line request, the analyst's follow-ups as reply bubbles, each pointing to the step that asks it now
+    link = f'<span class="ms-chat__line" aria-hidden="true">{_l("arrow-right")}</span>'
+    step = lambda t: f'<p class="ms-chat__s">{_l("corner-down-right", "pm-icon ms-chat__sic")}{t}</p>'
+    asks = ('<div class="ms-chat"><div class="ms-chat__in"><p class="ms-chat__who">Customer · a typical request</p>'
+            '<p class="ms-chat__b">“Can you send me a chart of how Brand A did on Monday Night Football?”</p></div>'
+            '<p class="ms-chat__k"><span>Analyst follow-ups</span><span>Guided Setup step</span></p><ol class="ms-chat__ol">'
+            + ''.join(f'<li><p class="ms-chat__b ms-chat__b--re">{_l("reply")}<span>{q}</span></p>{link}{step(s_)}</li>' for q, s_ in MS_ASKS)
+            + '</ol></div>')
     research_after = MP.callout('Design goal', 'Have the product ask the questions an analyst would.')
-    road = ('<ol class="ms-tlm">' + ''.join(
-        f'<li><div><p class="ms-tlm__k">Stakeholders wanted</p><h4>{w}</h4></div><div><p class="ms-tlm__k">Interviews showed</p><p>{e}</p></div>'
-        f'<div class="ms-tlm__b"><p class="ms-tlm__k">We built</p><h4>{b}</h4></div></li>' for w, e, b in [
-            ('A left-to-right flow', 'Analysts asked the same follow-ups, in the same order', 'Guided Setup'),
-            ('Only what’s relevant', 'Filters confused customers; 1 in 3 requests needed rework', 'Options that fit each step'),
-            ('Pre-set views', 'Most requests were a metric plus a brand or program', 'Six presets')]) + '</ol>')
+    # Roadmap: just wish -> what we built (the evidence lives in the Detailed view)
+    road = ('<div class="ms-chat"><p class="ms-chat__k"><span>Stakeholders wanted</span><span>We built</span></p><ol class="ms-chat__ol">'
+            + ''.join(f'<li><p class="ms-chat__w">{w}</p>{link}{step(b_)}</li>' for w, b_ in [
+                ('A left-to-right flow', 'Guided Setup'), ('Only what’s relevant', 'Options per step'), ('Pre-set views', 'Six presets')])
+            + '</ol></div>')
     rows = ''.join(
         f'<li><div class="pr-tlsc__img ms-pinwrap"><img class="ms-shot" src="{A}screens/{f}.webp" width="1440" height="1024" loading="lazy" alt="{alt}">'
         f'<button type="button" class="pr-mk pr-mk--btn" data-ann="{i}" style="left:{x}%;top:{y}%" aria-label="Annotation {i + 1}: {t}" aria-describedby="tl-ann-{i}">{i + 1}</button></div>'
@@ -531,7 +529,7 @@ def tldr_story():
     html = ('<div class="pr-tls ms-tls">'
             + blk('problem', 'The problem', 'Every custom chart went through an analyst.',
                   'Customers emailed a one-line request, and it became eight steps across two people and three tools. Now the customer does it alone, in six.',
-                  problem, '#problem', 'See the request, before and after')
+                  problem, '#problem', 'See the request, before and after', wide=True)
             + blk('research', 'Research', 'The process lived in analysts’ heads.',
                   'We expected customer pain points and found analysts doing the work. They asked every customer the same follow-ups, and none of it was written down.',
                   asks, '#interviews', 'See the research', after=research_after)
@@ -567,36 +565,36 @@ MS_TL_CSS = """
 .cs-sub .cs-h3 { margin: 0; }
 /* ===== Mensio TL;DR story (Procense's blocks, PT_CSS) ===== */
 /* The request: eight steps, number + who + a two-line title; four across from a 480px stage, two below */
-.ms-tlr { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5) var(--space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@container pr-tlv (min-width: 480px) { .ms-tlr { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.ms-tlr li { display: grid; gap: var(--space-1); align-content: start; }
-.ms-tlr__n { display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: var(--space-2); border-radius: 50%; background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-default); font-family: var(--font-meta); font-size: var(--type-label); font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
-.ms-tlr__who { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
-.ms-tlr__t { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.ms-tlr__t > span { display: block; }
-.ms-tlr__k { margin: 0 0 var(--space-4); font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
-.ms-tlr__k--after { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--color-border-subtle); }
-@container pr-tlv (min-width: 480px) { .ms-tlr--after { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.ms-tlr--after .ms-tlr__n { background: var(--color-action-primary); color: var(--color-text-on-accent); box-shadow: none; }
-.pm-stats.ms-tls__stats { margin: var(--space-6) 0 0; padding-top: var(--space-6); border-top: 1px solid var(--color-border-subtle); align-items: start; }
-.ms-tls__stats .pm-stats__item { justify-content: flex-end; }
-/* What analysts asked -> the step that asks it now */
-.ms-tla__head { margin: 0 0 var(--space-3); display: grid; grid-template-columns: minmax(0, 1fr) 16px 8.5rem; gap: var(--space-3); font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
-.ms-tla__head span:last-child { grid-column: 3; }
-.ms-tla { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
-.ms-tla li { display: grid; grid-template-columns: minmax(0, 1fr) 16px 8.5rem; gap: var(--space-3); align-items: center; }
-.ms-tla li > .pm-icon { width: 16px; height: 16px; color: var(--color-text-tertiary); }
-.ms-tla__q { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
-.ms-tla__s { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-xs); font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-/* Roadmap: wish -> evidence -> built; three columns from a 560px stage, stacked below */
-.ms-tlm { list-style: none; margin: 0; padding: 0; display: grid; }
-.ms-tlm li { display: grid; gap: var(--space-3); padding: var(--space-4) 0; border-top: 1px solid var(--color-border-subtle); }
-.ms-tlm li:first-child { border-top: 0; padding-top: 0; } .ms-tlm li:last-child { padding-bottom: 0; }
-@container pr-tlv (min-width: 560px) { .ms-tlm li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); column-gap: var(--space-5); } }
-.ms-tlm__k { margin: 0 0 var(--space-1); font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
-.ms-tlm h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.ms-tlm p:not(.ms-tlm__k) { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
-.ms-tlm__b h4 { color: var(--color-action-selected-text); }
+/* Research and roadmap rows (TL;DR): left item, a connector arrow, then the Guided Setup step / what we built */
+.ms-chat { display: grid; gap: var(--space-4); }
+.ms-chat__in { justify-self: start; max-width: 30rem; display: grid; gap: var(--space-1); }
+.ms-chat__who { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.ms-chat__in .ms-chat__b { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md) var(--radius-md) var(--radius-md) var(--radius-xs, 4px);
+  background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle); font-size: var(--type-body-md); line-height: var(--line-body-md); color: var(--color-text-primary); }
+.ms-chat__b { margin: 0; }
+.ms-chat__k { margin: var(--space-2) 0 0; display: flex; justify-content: space-between; gap: var(--space-3); font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.ms-chat__k span:last-child { width: 9rem; }
+.ms-chat__ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.ms-chat__ol li { display: grid; grid-template-columns: auto minmax(var(--space-6), 1fr) 9rem; gap: var(--space-2); align-items: center; }
+.ms-chat__b--re { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xs, 4px) var(--radius-md) var(--radius-md) var(--radius-md); background: color-mix(in srgb, var(--color-action-primary) 12%, var(--color-bg-elevated)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-action-primary) 18%, transparent);
+  font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-primary); }
+.ms-chat__b--re .pm-icon { flex: none; width: 14px; height: 14px; color: var(--color-action-selected-text); }
+.ms-chat__w { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-chat__line { position: relative; display: flex; align-items: center; justify-content: flex-end; height: 16px; color: var(--color-text-tertiary); }
+.ms-chat__line::before { content: ""; position: absolute; left: 0; right: 2px; top: 50%; border-top: 1px dashed var(--color-border-strong); }
+.ms-chat__line .pm-icon { position: relative; width: 16px; height: 16px; margin-right: -4px; background: var(--color-bg-surface); }
+.ms-chat__s { margin: 0; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm);
+  background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-sm);
+  font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-action-selected-text); }
+.ms-chat__sic { display: none; flex: none; width: 14px; height: 14px; color: var(--color-text-tertiary); }
+/* Narrow stage: each row stacks, and the step hangs under its item with a corner arrow */
+@container pr-tlv (max-width: 439px) {
+  .ms-chat__k span:last-child, .ms-chat__line { display: none; }
+  .ms-chat__ol { gap: var(--space-3); }
+  .ms-chat__ol li { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-1); }
+  .ms-chat__s { margin-left: var(--space-4); background: none; box-shadow: none; padding: 0; } .ms-chat__sic { display: block; }
+}
 /* Solution screens with coral badges */
 .ms-tlsfig { margin: 0; }
 .ms-pinwrap { position: relative; isolation: isolate; }
