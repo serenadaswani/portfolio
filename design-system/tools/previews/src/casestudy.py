@@ -641,6 +641,7 @@ if __name__ == '__main__':
              .replace("dlg.querySelector('[data-lb-total]').textContent = items.length;",
                       "dlg.querySelector('[data-lb-total]').textContent = items.length;\n    if (items.length < 2) dlg.querySelectorAll('[data-lb-prev], [data-lb-next], .pm-lightbox__count').forEach(function (e) { e.hidden = true; });"))
     _mh, _mc = more_cards(MORE_MENSIO)
-    MENSIO.update(more=_mh, body=BODY + CP.lightbox(), tldr_after=_h, css=CS.PARTS_CSS + MP.MP_CSS + LB_CSS + _c + _mc, js=CS.PARTS_JS + MP.MP_JS + LB_JS + _j)
+    import mensio_hero as MH
+    MENSIO.update(hero=MH.html(I), more=_mh, body=BODY + CP.lightbox(), tldr_after=_h, css=CS.PARTS_CSS + MP.MP_CSS + LB_CSS + _c + _mc + MH.CSS, js=CS.PARTS_JS + MP.MP_JS + LB_JS + _j + MH.JS)
     print(len(render(MENSIO)))
 
