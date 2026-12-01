@@ -67,40 +67,50 @@ CSS = r"""
 .lp-how__ic { display: block; width: 22px; height: 22px; color: var(--color-text-primary); }
 .lp-how__ic .pm-icon { width: 22px; height: 22px; }
 .lp-how__t { font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); text-wrap: balance; }
-/* Card holder: a leather wallet (illustration: literal leather tones) with a pocket; the ID card peeks out of it */
-.lp-wallet { position: relative; width: min(100%, 17.5rem); height: 15rem; margin-top: var(--space-10); }
-.lp-wallet__back, .lp-wallet__front { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 18px; }
-.lp-wallet__back { top: 3rem; background: radial-gradient(120% 80% at 30% 0%, #8A5E3E 0%, rgb(138 94 62 / 0) 60%), linear-gradient(160deg, #6E4A31 0%, #573823 100%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 var(--space-3) var(--space-6) rgb(30 18 10 / 28%); }
-.lp-wallet__front { top: 6.4rem; z-index: 2; border-radius: 6px 6px 18px 18px; background: radial-gradient(100% 90% at 70% 0%, #93653F 0%, rgb(147 101 63 / 0) 65%), linear-gradient(170deg, #7B5235 0%, #5E3D27 100%);
-  box-shadow: inset 0 2px 0 rgb(255 255 255 / 10%), 0 -2px 6px rgb(20 10 5 / 30%); }
-.lp-wallet__back::after, .lp-wallet__front::after { content: ""; position: absolute; inset: 8px; border-radius: 12px; border: 1.5px dashed rgb(230 196 152 / 45%); pointer-events: none; }
-.lp-wallet__front::after { border-top: 0; border-radius: 0 0 12px 12px; top: 0; }
-.lp-wallet__hit { position: absolute; inset: 0; z-index: 5; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 18px; }
+/* Card holder (Serena, 2026-12-01: after Every Other Thursday's): cobalt pebbled leather (an SVG noise grain over the blue),
+   gold stitching, her name in gold script; a horizontal ID card peeks out of the top slot. Illustration: literal leather and
+   gold tones. Everything is sized in cqw of the holder, so it scales as one piece. */
+.lp-wallet { position: relative; container-type: inline-size; width: min(100%, 25rem); aspect-ratio: 1 / .9; margin-top: var(--space-10); }
+.lp-wallet__back, .lp-wallet__front { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 4.5cqw; overflow: hidden;
+  background-color: #1F4FB8; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.05'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)'/%3E%3C/svg%3E"), radial-gradient(120% 80% at 25% 0%, rgb(255 255 255 / 14%) 0%, rgb(255 255 255 / 0) 60%), linear-gradient(160deg, #2A5CC8 0%, #1B43A0 100%); background-size: 160px 160px, auto, auto; }
+.lp-wallet__back { top: 10cqw; box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), 0 3cqw 7cqw rgb(10 22 60 / 32%); }
+.lp-wallet__front { top: 34cqw; z-index: 2; border-radius: 1.5cqw 1.5cqw 4.5cqw 4.5cqw; box-shadow: inset 0 2px 0 rgb(255 255 255 / 14%), 0 -1px 4px rgb(5 12 35 / 35%); }
+/* Gold stitching inset from each edge */
+.lp-wallet__back::after, .lp-wallet__front::after { content: ""; position: absolute; inset: 2.4cqw; border-radius: 3cqw; border: max(1.5px, .45cqw) dashed #D8B868; opacity: .85; pointer-events: none; }
+.lp-wallet__front::after { top: 0; border-top: 0; border-radius: 0 0 3cqw 3cqw; }
+/* A second card slot line on the pocket, like the reference holder */
+.lp-wallet__slot { position: absolute; left: 0; right: 0; top: 7cqw; height: 0; border-top: 1px solid rgb(5 12 35 / 40%); box-shadow: 0 1px 0 rgb(255 255 255 / 12%); }
+.lp-wallet__slot::after { content: ""; position: absolute; left: 2.4cqw; right: 2.4cqw; top: 2cqw; border-top: max(1.5px, .45cqw) dashed #D8B868; opacity: .7; }
+/* Her name, embroidered in gold script */
+.lp-wallet__name { position: absolute; left: 0; right: 0; bottom: 8cqw; text-align: center; font-family: 'Pinyon Script', 'Snell Roundhand', cursive; font-size: 8.5cqw; line-height: 1;
+  background: linear-gradient(180deg, #F3DFA2 0%, #D4AF5E 55%, #A9843C 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 0 rgb(5 12 35 / 55%)); }
+.lp-wallet__hit { position: absolute; inset: 0; z-index: 5; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4.5cqw; }
 .lp-wallet__hit:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 4px; }
 .lp-wallet__hint { position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--space-6)); margin: 0; text-align: center; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
 .lp-wallet.is-out .lp-wallet__hint { visibility: hidden; }
-/* The ID card: horizontal (ID-1 proportions), portrait left, name, role and logo marks right */
-.lp-id { position: absolute; left: 50%; top: 0; z-index: 1; width: 15.5rem; aspect-ratio: 85.6 / 54; margin: 0; padding: var(--space-3); box-sizing: border-box;
-  display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: var(--space-3); border-radius: 12px; background: var(--color-bg-elevated);
-  box-shadow: inset 0 0 0 1px var(--color-border-subtle), 0 2px 6px rgb(0 0 0 / 14%); transform: translate(-50%, 0); }
-.lp-id__photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; border-radius: 8px; }
-.lp-id__info { display: grid; align-content: start; gap: 2px; min-width: 0; }
-.lp-id__info b { font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.lp-id__info > span:not(.lp-id__marks) { font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-secondary); }
-.lp-id__marks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px dashed var(--color-border-default); }
-.lp-id__logo { display: block; height: 14px; width: auto; color: var(--color-text-primary); }
-.lp-id__badge { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 4px; background: var(--color-bg-surface); box-shadow: inset 0 0 0 1px var(--color-border-subtle);
-  font-size: 10px; line-height: 1; font-weight: var(--weight-medium); color: var(--color-text-secondary); white-space: nowrap; }
-/* Out: the card rises from the pocket, comes forward, and lies over the holder; In: the reverse. Hover lifts it a little. */
-@keyframes lp-id-out { 0% { transform: translate(-50%, 0) rotate(0); z-index: 1; } 42% { transform: translate(-50%, -2.2rem) rotate(-1deg); z-index: 1; } 43% { z-index: 3; } 100% { transform: translate(-50%, 4.4rem) rotate(-2deg); z-index: 3; } }
-@keyframes lp-id-in { 0% { transform: translate(-50%, 4.4rem) rotate(-2deg); z-index: 3; } 55% { transform: translate(-50%, -2.2rem) rotate(-1deg); z-index: 3; } 56% { z-index: 1; } 100% { transform: translate(-50%, 0) rotate(0); z-index: 1; } }
-.lp-wallet.is-out .lp-id { transform: translate(-50%, 4.4rem) rotate(-2deg); z-index: 3; box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-lg); }
+/* The ID card: horizontal (ID-1 proportions): portrait left; name, role and logo marks right */
+.lp-id { position: absolute; left: 50%; top: 0; z-index: 1; width: 88cqw; aspect-ratio: 85.6 / 54; margin: 0; padding: 3.5cqw; box-sizing: border-box;
+  display: grid; grid-template-columns: 30cqw minmax(0, 1fr); gap: 3.5cqw; border-radius: 3.5cqw; background: var(--color-bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle), 0 2px 6px rgb(0 0 0 / 16%); transform: translate(-50%, 0); }
+.lp-id__photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; border-radius: 2.2cqw; }
+.lp-id__info { display: grid; align-content: start; gap: .6cqw; min-width: 0; }
+.lp-id__info b { font-size: 5.6cqw; line-height: 1.25; font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.lp-id__info > span:not(.lp-id__marks) { font-size: 3.8cqw; line-height: 1.3; color: var(--color-text-secondary); }
+.lp-id__marks { display: flex; flex-wrap: wrap; align-items: center; gap: 2.4cqw 3cqw; margin-top: 2.4cqw; padding-top: 2.6cqw; border-top: 1px dashed var(--color-border-default); }
+.lp-id__logo { display: block; height: 6.4cqw; width: auto; color: var(--color-text-primary); }
+.lp-id__beli { display: inline-flex; align-items: center; gap: 1.2cqw; height: 6.4cqw; padding: 0 2.6cqw; border-radius: 999px; background: linear-gradient(90deg, #B58E3F 0%, #6F6A4A 45%, #1E3A42 100%);
+  color: #FFFFFF; font-size: 3.1cqw; line-height: 1; font-weight: 700; white-space: nowrap; }
+.lp-id__beli .pm-icon { width: 3.8cqw; height: 3.8cqw; }
+/* Out: the card rises from the slot, comes forward, and lies over the holder; In: the reverse. Hover lifts it a little. */
+@keyframes lp-id-out { 0% { transform: translate(-50%, 0) rotate(0); z-index: 1; } 42% { transform: translate(-50%, -12cqw) rotate(-1deg); z-index: 1; } 43% { z-index: 3; } 100% { transform: translate(-50%, 26cqw) rotate(-2deg); z-index: 3; } }
+@keyframes lp-id-in { 0% { transform: translate(-50%, 26cqw) rotate(-2deg); z-index: 3; } 55% { transform: translate(-50%, -12cqw) rotate(-1deg); z-index: 3; } 56% { z-index: 1; } 100% { transform: translate(-50%, 0) rotate(0); z-index: 1; } }
+.lp-wallet.is-out .lp-id { transform: translate(-50%, 26cqw) rotate(-2deg); z-index: 3; box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-lg); }
 @media (prefers-reduced-motion: no-preference) {
   .lp-wallet.is-out .lp-id { animation: lp-id-out .75s cubic-bezier(.45, 0, .25, 1) both; }
   .lp-wallet.is-in .lp-id { animation: lp-id-in .7s cubic-bezier(.45, 0, .25, 1); }
   .lp-id { transition: transform var(--motion-duration-base) var(--motion-ease); }
-  @media (hover: hover) { .lp-wallet:not(.is-out):not(.is-in):hover .lp-id, .lp-wallet.is-in:not(:active):hover .lp-id { transform: translate(-50%, -.6rem); } }
+  @media (hover: hover) { .lp-wallet:not(.is-out):hover .lp-id { transform: translate(-50%, -3cqw); } }
 }
 /* Education: one line */
 .lp-edu { margin: 0; display: grid; gap: var(--space-1); }
@@ -422,20 +432,22 @@ roles = ''.join(L.tl_item(len(L.ROLES) - 1 - j, len(L.ROLES), *r) for j, r in en
 # ID card in a leather card holder (Serena, 2026-12-01): a horizontal ID peeks out of the holder's pocket; a click takes it
 # out and lays it over the holder, another click tucks it back. The card shows her portrait, name and role, and a row of
 # marks (logos; text badges until a logo file exists). The leather is illustration (literal colours); the card is the system's.
-def _mark(slug, label):
-    f = os.path.join(L.REPO, 'landing', 'logos', slug + '.svg')
-    if os.path.exists(f):
-        svg = open(f).read().strip()
-        return svg.replace('<svg ', f'<svg class="lp-id__logo lp-id__logo--{slug}" role="img" aria-label="{label}" focusable="false" ', 1)
-    return f'<span class="lp-id__badge">{label}</span>'
+def _mark(m):
+    kind = m[0]
+    if kind == 'inline':
+        svg = open(os.path.join(L.REPO, 'landing', 'logos', m[1] + '.svg')).read().strip()
+        return svg.replace('<svg ', f'<svg class="lp-id__logo" role="img" aria-label="{m[2]}" focusable="false" ', 1)
+    if kind == 'img':
+        return f'<img class="lp-id__logo" src="{m[1]}" alt="{m[2]}" loading="lazy" decoding="async">'
+    return f'<span class="lp-id__beli">{_l("croissant")}<span><span class="pm-sr">Beli: </span>{m[1]}</span></span>'
 IDCARD = ('<div class="lp-wallet" data-wallet>'
           '<span class="lp-wallet__back" aria-hidden="true"></span>'
           '<figure class="lp-id" aria-label="Serena’s ID card">'
           '<img class="lp-id__photo" src="assets/about/serena.jpg" width="480" height="600" loading="lazy" decoding="async" '
           'alt="Serena smiling in sunglasses and a black jacket, with the Brooklyn Bridge and the Manhattan skyline behind her">'
           '<figcaption class="lp-id__info"><b>Serena Daswani</b><span>Product designer</span>'
-          f'<span class="lp-id__marks">{"".join(_mark(sl, lb) for sl, lb in L.ID_MARKS)}</span></figcaption></figure>'
-          '<span class="lp-wallet__front" aria-hidden="true"></span>'
+          f'<span class="lp-id__marks">{"".join(_mark(m) for m in L.ID_MARKS)}</span></figcaption></figure>'
+          '<span class="lp-wallet__front" aria-hidden="true"><span class="lp-wallet__slot"></span><span class="lp-wallet__name">Serena Daswani</span></span>'
           '<button type="button" class="lp-wallet__hit" data-wallet-hit aria-expanded="false" aria-label="Take out Serena’s ID card"></button>'
           '<p class="lp-wallet__hint" aria-hidden="true">Tap the card</p></div>')
 HOW = ''.join(f'<li><span class="lp-how__ic" aria-hidden="true">{_l(ic)}</span><span class="lp-how__t">{t}</span></li>' for ic, t in L.WORK)
@@ -466,7 +478,7 @@ page = f'''<!doctype html>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&display=swap">
 {PH.HEAD}<style>
 /* ===== Paper × Midnight {L.VER} · tokens.css (verbatim) ===== */
 {L.tokens}
