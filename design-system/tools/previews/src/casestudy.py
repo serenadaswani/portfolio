@@ -114,15 +114,19 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 
     section('assumption', 'Starting assumption', 'We assumed customers were our primary users. We were wrong.',
         lede('New to Mensio, we planned to start with customer pain points. Our first stakeholder conversations changed that.')
-        + '<div class="cs-pair">'
+        # Each column: the panel, then its evidence (Serena, 2026-11-30): a customer's session under What we assumed,
+        # the emails customers sent analysts under What we found
+        + '<div class="cs-pair cs-pair--cols"><div class="cs-col">'
         + panel('What we assumed', '<p>Customers built their own charts, and their pain points would show us what to fix.</p>', ' pm-panel--tonal', 'p-assumed')
+        + vis(CS.video_slot('A customer’s session in the old Data Explorer'), 'A customer’s session in the old Data Explorer')
+        + '</div><div class="cs-col">'
         + panel('What we found', '<p>There were no documented customer pain points. Analysts were doing the work, so their workflow was what we needed to study.</p>', '', 'p-found')
-        + '</div>'),
+        + vis(CS.emails(), 'Customers asked analysts to check their own pulls')
+        + '</div></div>'),
 
     section('problem', 'The problem', 'Every custom chart went through an analyst.',
         lede('A one-line customer email became an eight-step process across two people and three tools.')
         + vis(CS.timeline(), 'A custom request, step by step')
-        + vis(CS.emails(video='A customer’s session in the old Data Explorer'), 'Customers asked analysts to check their own pulls')
         + sub('Impact on analysts', 'Analysts spent most of their day fulfilling requests.')
         + stats([('~1 day', 'End to end, per request'), ('85%', 'Of an analyst’s day on requests, exports and cleanup'), ('1 in 3', 'Requests came back for rework')], ' pm-stats--sm')
         + sub('Impact on the business', 'Customers couldn’t see Mensio’s value or potential unless they used it themselves.')
@@ -540,6 +544,9 @@ def tldr_story():
     return html, mk_css + CP.PT_CSS + MS_TL_CSS, ann_js
 
 MS_TL_CSS = """
+/* Starting assumption: two columns, each a panel with its evidence under it */
+.cs-pair--cols { align-items: start; }
+.cs-col { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
 /* Mensio body: subsections, bullets, stat values on one top line */
 .cs-section > .pm-stats { align-items: start; } .cs-section > .pm-stats .pm-stats__item { justify-content: flex-end; }  /* values share a top line when labels wrap */
 .cs-sub { margin-top: var(--space-6); display: grid; gap: var(--space-1); }
