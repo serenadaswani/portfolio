@@ -45,6 +45,12 @@ STEPS8 = [
 ]
 
 CHECK = _l('check', 'pm-icon cs-tl__ck')
+AFTER6 = ['Preset or Guided Setup', 'Metrics', 'Date range', 'Groupings', 'Filters', 'Review &amp; Fetch']  # the customer-run flow (Serena: her collaborator's after steps)
+def _after():
+    """The same request after the redesign: one person, one tool, six steps in a single Customer lane."""
+    steps = ''.join(f'<li><span class="cs-tl__num">{i + 1}</span><span class="cs-tla__t">{t}</span></li>' for i, t in enumerate(AFTER6))
+    return (f'<div class="cs-tla" data-tl-after hidden><p class="cs-tla__lane">Customer</p><ol class="cs-tla__steps" aria-label="The request now, six steps">{steps}</ol>'
+            '<p class="cs-tl__sum">One person, one tool: the customer builds the chart in Mensio, with no analyst in the loop.</p></div>')
 def timeline():
     VW, LT, LH = 680, 0, 120
     xs = [134 + i * 68 for i in range(8)]
@@ -84,16 +90,20 @@ def timeline():
     vert = '<ol class="cs-tl__list">' + ''.join(
         f'<li><span class="cs-tl__num" aria-hidden="true">{i + 1}</span><div><p class="cs-tl__who">{LANES[s[0]]}</p>'
         f'<p class="cs-tl__t">{" ".join(s[1])}</p><p class="cs-tl__d">{s[3]}</p></div></li>' for i, s in enumerate(STEPS8)) + '</ol>'
-    facts = ('<dl class="cs-tl__facts">' + ''.join(f'<div><dd>{v}</dd><dt>{k}</dt></div>' for v, k in
-             [('8', 'steps'), ('3', 'roles'), ('3', 'tools'), ('~1 day', 'end to end')]) + '</dl>')
-    return ('<div class="cs-tl" data-tl>' + facts + data +
+    facts = lambda rows, attr: (f'<dl class="cs-tl__facts" {attr}>' + ''.join(f'<div><dd>{v}</dd><dt>{k}</dt></div>' for v, k in rows) + '</dl>')
+    toggle = ('<div class="pm-tabs pm-tabs--segmented cs-tl__seg"><div class="pm-tabs__list" role="group" aria-label="Show the request">'
+              '<button type="button" class="pm-tabs__tab" aria-pressed="true" data-tl-view="before">Before: analyst-run</button>'
+              '<button type="button" class="pm-tabs__tab" aria-pressed="false" data-tl-view="after">After: customer-run</button></div></div>')
+    head = ('<div class="cs-tl__head">' + toggle + facts([('8', 'steps'), ('3', 'roles'), ('3', 'tools'), ('~1 day', 'end to end')], 'data-tl-before-facts')
+            + facts([('6', 'steps'), ('1', 'person'), ('1', 'tool'), ('~10 min', 'projected')], 'data-tl-after-facts hidden') + '</div>')
+    return ('<div class="cs-tl" data-tl>' + head + data + '<div data-tl-before>' +
             f'<div class="cs-tl__wide"><div class="cs-tl__stage">{svg}{btns}</div>'
             '<div class="cs-tl__detail" data-tl-live><span class="cs-tl__num cs-tl__num--lg" data-n>8</span><div data-tl-body>'
             '<p class="cs-tl__who" data-who>The whole request</p><p class="cs-tl__t" data-t>8 steps and 7 handoffs for one chart</p>'
             '<p class="cs-tl__d" data-d>About a day end to end. Hover, tap or use the arrow keys on a step to see what happened there.</p></div></div>'
             f'<div class="cs-tl__bar"><button type="button" class="pm-btn pm-btn--ghost pm-btn--sm" aria-pressed="false" data-tl-toggle hidden>{I["pause"]}<span>Pause</span></button></div></div>'
             f'<div class="cs-tl__narrow">{vert}<p class="cs-tl__sum">8 steps and 7 handoffs for one chart, about a day end to end. About 1 in 3 come back for rework.</p></div>'
-            '</div>')
+            '</div>' + _after() + '</div>')
 
 # ---------- Customer emails (content after Serena's reference, 2026-11-30), built from the system: each is a default
 # Panel; the questions are marked in annotation coral (marking up a recreated artifact); the pull is a row of Badges,
@@ -213,6 +223,18 @@ PARTS_CSS = r"""
 /* Request timeline: horizontal from a 560px container, a vertical list below */
 .cs-tl { container: cs-tl / inline-size; display: grid; gap: var(--space-5); }
 .cs-tl template { display: none; }
+.cs-tl__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); }
+.cs-tl__seg .pm-tabs__tab[aria-pressed="true"] { background: var(--color-bg-elevated); box-shadow: var(--shadow-xs); color: var(--color-text-primary); }
+.cs-tl__facts[hidden], [data-tl-before][hidden], .cs-tla[hidden] { display: none !important; }
+/* After: one Customer lane, six steps joined by a cobalt line; three across below a 560px container */
+.cs-tla { display: grid; gap: var(--space-4); }
+.cs-tla__lane { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.cs-tla__steps { position: relative; list-style: none; margin: 0; padding: var(--space-5) var(--space-4); border-radius: var(--radius-md); background: var(--color-bg-surface); display: grid; gap: var(--space-4) var(--space-2); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@container cs-tl (min-width: 560px) { .cs-tla__steps { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cs-tla__steps::before { content: ""; position: absolute; left: calc(var(--space-4) + (100% - 2 * var(--space-4)) / 12); right: calc(var(--space-4) + (100% - 2 * var(--space-4)) / 12); top: calc(var(--space-5) + 13px); height: 2px; background: var(--color-action-primary); } }
+.cs-tla__steps li { position: relative; display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
+.cs-tla__steps .cs-tl__num { background: var(--color-action-primary); color: var(--color-text-on-accent); box-shadow: 0 0 0 4px var(--color-bg-surface); }
+.cs-tla__t { font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); text-wrap: balance; }
 .cs-tl__facts { margin: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2) 0; }
 .cs-tl__facts > div { display: flex; align-items: baseline; gap: var(--space-1); padding: 0 var(--space-4); border-left: 1px solid var(--color-border-subtle); }
 .cs-tl__facts > div:first-child { border-left: 0; }
@@ -401,6 +423,14 @@ PARTS_JS = r"""
       var s = steps[i]; n.textContent = i + 1; who.textContent = 'Step ' + (i + 1) + ' of ' + N + ' · ' + s[0]; tt.textContent = s[1]; dd.textContent = s[2];
       if (changed && !reduce && body.animate) [n, body].forEach(function (el, k) { el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: k * 60, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }); });
     }
+    var before = tl.querySelector('[data-tl-before]'), after = tl.querySelector('[data-tl-after]'), vbtns = [].slice.call(tl.querySelectorAll('[data-tl-view]'));
+    var bf = tl.querySelector('[data-tl-before-facts]'), af = tl.querySelector('[data-tl-after-facts]');
+    vbtns.forEach(function (b) { b.addEventListener('click', function () {
+      var a = b.dataset.tlView === 'after'; vbtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      before.hidden = a; bf.hidden = a; after.hidden = !a; af.hidden = !a;
+      if (!reduce && (a ? after : before).animate) (a ? after : before).animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+      tick();
+    }); });
     function wide() { return wideEl.offsetParent !== null; }
     function canRun() { return !reduce && !stopped && !hold && !offscreen && wide(); }
     function tick() {

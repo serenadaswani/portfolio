@@ -19,25 +19,29 @@ def _pause(target):
 # sticky treatment, Mensio content). "Grouped" (default, works without JS): a picker of the four findings, one cluster
 # shown (finding, what it meant, its notes). "Raw notes": every note, mixed, like the wall after the interviews; switching
 # moves the notes between views (FLIP), no motion with reduced motion. Note colour = who said it (legend). ----------
-SPEAKERS = [('analyst', 'Analyst'), ('senior', 'Senior analyst')]
+# Notes are the analysts' own words from Serena's interview doc (two analysts on the analytics team; names kept off the page)
+SPEAKERS = [('a', 'Analyst A'), ('b', 'Analyst B')]
 CLUSTERS = [
     ('Follow-up questions were consistent', 'Date range, live vs. replay, competitors, asset breakdown. Customers rarely specified these upfront.', [
-        ('analyst', '“Customers would email us with a one sentence that usually just included the metric and TV program or brand.”'),
-        ('analyst', '“We then have to follow up and ask for the date range… whether they want live events…”'),
-        ('senior', '“0–2 [clarifications], depending how specific they are in the original ask.”')]),
+        ('a', '“Customers would email us with one sentence that usually just included the metric and TV program or brand.”'),
+        ('a', '“We then have to follow up and ask for the date range, whether they want shoulder programming, whether they want live events…”'),
+        ('a', '“Sometimes it is too complex or there are too many questions, so we have to hop on a call to clarify.”'),
+        ('b', '“0–2 times, depending how specific they are in the original ask.”')]),
     ('Analysts over-pulled data', 'To avoid missing something, they pulled extra and filtered it in Excel.', [
-        ('analyst', '“We pull way more data than required… because we are afraid to miss something.”'),
-        ('analyst', '“We export more data than we need and manually filter out what we don’t need in Excel.”'),
-        ('analyst', '35% of the day went to exporting and cleaning up data.')]),
+        ('a', '“Often we pull way more data than we eventually need because we are afraid to miss something.”'),
+        ('a', '“We export more data than we need and manually filter out what we don’t need in Excel.”'),
+        ('a', '“35% of the day is spent exporting the data and manually cleaning up the data exports.”'),
+        ('b', '“Usually it helps to see 4/5 different versions of a pull to fully contextualize the results.”')]),
     ('Errors surfaced a month later', 'Finding a missing filter took about an hour, plus explaining the change to the customer.', [
-        ('analyst', '“The bulk of the time is when we have to go back and add a metric about a month later.”'),
-        ('analyst', 'About 1 in 3 requests needed rework.'),
-        ('analyst', 'Finding the missing filter took about an hour, plus explaining the change.')]),
+        ('a', '“The bulk of the time is when we have to go back and add a metric about a month later.”'),
+        ('a', '“Usually once in every three data requests.”'),
+        ('a', '“Finding the reason or metric that we forgot takes a lot of reflection and discovery time (often around 1 hour).”')]),
     ('Customers didn’t understand the data model', 'Groupings and filters, such as programs vs. episodes, caused the most confusion.', [
-        ('senior', 'Customers relied on analysts to explain Brands, Programs, Episodes and Asset Types.'),
-        ('senior', '“Users often don’t understand how to interpret the data when segmented in different ways.”'),
-        ('analyst', 'Clients didn’t know where exclusion filters were, or why they mattered.')])]
-RAW_ORDER = [4, 9, 0, 7, 2, 11, 5, 1, 10, 6, 3, 8]  # a mixed order for the raw view
+        ('b', '“Understanding basic data groupings: Brands, Programs, Episodes, Asset Types, Logo Occurrences, Networks.”'),
+        ('b', '“Users often don’t understand how to interpret the data when segmented in different ways.”'),
+        ('a', '“Clients only get the Excel usually because they don’t know how to modify the chart.”'),
+        ('a', '“We don’t want them to change anything by accident and ruin the chart.”')])]
+RAW_ORDER = [5, 12, 0, 9, 3, 14, 7, 1, 11, 4, 13, 8, 2, 10, 6]  # a mixed order for the raw view
 
 def stickies():
     i, clusters, picks = 0, '', ''
@@ -278,8 +282,8 @@ MP_CSS = r"""
 .ms-st__chip { width: 14px; height: 14px; border-radius: 3px; background: var(--st); box-shadow: inset 0 0 0 1px rgb(30 35 43 / 22%); }
 .ms-board__toggle { margin-left: auto; } .ms-board__toggle[hidden] { display: none; }
 .ms-seg2 .pm-tabs__tab[aria-pressed="true"] { background: var(--color-bg-elevated); box-shadow: var(--shadow-xs); color: var(--color-text-primary); }
-.ms-st--analyst { --st: #FAEDB3; } .ms-st--senior { --st: #D8E7F8; }
-.ms-st { list-style: none; box-sizing: border-box; min-width: 0; min-height: 8.5rem; display: grid; gap: var(--space-2); align-content: start; padding: var(--space-2) var(--space-3) var(--space-3); background: var(--st);
+.ms-st--a { --st: #FAEDB3; } .ms-st--b { --st: #D8E7F8; }
+.ms-st { list-style: none; box-sizing: border-box; min-width: 0; min-height: 9.5rem; display: grid; gap: var(--space-2); align-content: start; padding: var(--space-2) var(--space-3) var(--space-3); background: var(--st);
   color: #1E232B; box-shadow: 0 1px 1px rgb(11 18 32 / 10%), 0 10px 10px -9px rgb(11 18 32 / 30%); transform: rotate(-1deg); }
 .ms-st:nth-child(3n+2) { transform: rotate(1.1deg); } .ms-st:nth-child(3n) { transform: rotate(-.4deg); }
 .ms-st__k { font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: #4A5160; }
