@@ -59,6 +59,8 @@ def shot(j):
 
 CSS = r"""
 /* How I work: three icon tiles, a short phrase each (tonal surface, cobalt icon chip); a list of rows when narrow */
+.lp-how-wrap { display: grid; gap: var(--space-3); margin-top: var(--space-6); }
+.lp-how__k { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); font-weight: var(--weight-regular, 400); color: var(--color-text-tertiary); }
 .lp-how { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 @container lp-body (min-width: 480px) { .lp-how { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .lp-how li { display: grid; gap: var(--space-4); align-content: start; padding: var(--space-5); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
@@ -551,9 +553,7 @@ page = f'''<!doctype html>
 <main class="cx-main">
   <section class="pm-split__section lp-sec" id="about" aria-labelledby="lp-about-h">
     <div class="lp-sec__head"><h2 class="lp-sec__h" id="lp-about-h">Hi, I’m Serena<span>Designing in San Francisco</span></h2>{IDCARD}</div>
-    <div class="lp-sec__body"><div class="lp-about" style="gap:var(--space-4)">{''.join(f'<p>{x}</p>' for x in L.BIO)}{OPEN}</div></div>
-    <div class="lp-sec__head lp-sec__head--sub"><h3 class="lp-sec__h lp-sec__h--sub" id="lp-work-h">How I work</h3></div>
-    <div class="lp-sec__body lp-sec__body--sub"><ul class="lp-how" aria-labelledby="lp-work-h">{HOW}</ul></div>
+    <div class="lp-sec__body"><div class="lp-about" style="gap:var(--space-4)">{''.join(f'<p>{x}</p>' for x in L.BIO)}{OPEN}<div class="lp-how-wrap"><h3 class="lp-how__k" id="lp-work-h">How I work</h3><ul class="lp-how" aria-labelledby="lp-work-h">{HOW}</ul></div></div></div>
     <div class="lp-sec__head lp-sec__head--sub"><h3 class="lp-sec__h lp-sec__h--sub" id="lp-exp-h">Experience<span>2022 – 2026</span></h3></div>
     <div class="lp-sec__body lp-sec__body--sub"><ol class="lp-tl" aria-labelledby="lp-exp-h">{roles}</ol></div>
     <div class="lp-sec__head lp-sec__head--sub"><h3 class="lp-sec__h lp-sec__h--sub" id="lp-edu-h">Education<span>{L.EDUCATION[2]}</span></h3></div>
