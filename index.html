@@ -1713,12 +1713,12 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
 @container (max-width: 767px) { .mh-wrap .mh { --pm-ratio: 4 / 3; --u: 1.5cqw; } .mh:not(.mh--card) .md { top: 6cqw; }
   .mh:not(.mh--card) .mh-q { left: calc(-1 * var(--u)); top: calc(27 * var(--u)); width: calc(25 * var(--u)); } }
 /* Inside the screen (cqw = the screen's width): a camera over the Data Explorer page, the dim, the modal and the chart page */
-.md-cam { position: absolute; inset: 0; transform-origin: 0 0; }
+.md-cam { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 .md-pg { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1440 / 1024; }
 .md-bg { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
 .md-edit { position: absolute; border-radius: .45cqw; background: rgb(8 20 60 / 24%); opacity: 0; }
 .md-dim { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1440 / 1024; background: rgb(0 0 0 / 50%); opacity: 0; }  /* the product's own backdrop (hero-start) */
-.mh-modal { position: absolute; left: 14.38cqw; top: 1.74cqw; width: 71.32cqw; aspect-ratio: 1200 / 1138; opacity: 0; border-radius: .9cqw; box-shadow: 0 1cqw 3cqw rgb(0 0 0 / 30%); }
+.mh-modal { will-change: transform, opacity; position: absolute; left: 14.38cqw; top: 1.74cqw; width: 71.32cqw; aspect-ratio: 1200 / 1138; opacity: 0; border-radius: .9cqw; box-shadow: 0 1cqw 3cqw rgb(0 0 0 / 30%); }
 .mh-g { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: inherit; opacity: 0; }
 .mh-mask { position: absolute; z-index: 1; background: #FFFFFF; }
 .mh-press { position: absolute; z-index: 2; border-radius: .5cqw; background: rgb(8 20 60 / 22%); opacity: 0; pointer-events: none; }
@@ -2090,7 +2090,7 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
       var zin = ease(cl((t - 2250) / 600)), zout = ease(cl((t - 9850) / 550)), S = 1 + (S1 - 1) * zin * (1 - zout);
       var pan = ease(cl((t - 8650) / 600));
       var yTop = -(MT - 1) * S, yBot = SH - (MB + 1) * S, ty = yTop + (yBot - yTop) * pan;
-      ty = Math.max(SH - PH * S, Math.min(0, ty)) * (1 - zout); var tx = 50 * (1 - S);  // the pull-back also scrolls to the top
+      ty = Math.max(SH - PH * S, Math.min(0, ty)) * zin * (1 - zout); var tx = 50 * (1 - S);  // still before the zoom, back to the top on the pull-back: first and last frames match
       cam.style.transform = 'translate(' + tx.toFixed(3) + 'cqw,' + ty.toFixed(3) + 'cqw) scale(' + S.toFixed(4) + ')';
     }
     hero.mhRender = render;  // lets a frame be checked by hand
@@ -2108,12 +2108,13 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
       function active() { return shot.getAttribute('data-active') === 'true'; }
       function rest() { if (raf) cancelAnimationFrame(raf); raf = 0; rig.render(rig.FINAL); }
       function play() {
-        rest(); rig.render(0);
+        rest();
         load().then(function () {
           if (!active()) return;
-          var start = null;
-          (function frame(now) { if (start === null) start = now; var t = now - start;
-            if (t >= rig.FINAL) { raf = 0; rig.render(rig.FINAL); return; }
+          // Begin where the loop ends (the chart page fading back to the empty state), so there is no cut, then play to the final frame
+          var start = null, LEAD = rig.T - 12900;
+          (function frame(now) { if (start === null) start = now; var e = now - start, t = e < LEAD ? 12900 + e : e - LEAD;
+            if (e >= LEAD && t >= rig.FINAL) { raf = 0; rig.render(rig.FINAL); return; }
             rig.render(t); raf = requestAnimationFrame(frame); })(performance.now());
         });
       }
