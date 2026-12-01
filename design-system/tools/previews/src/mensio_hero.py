@@ -1,8 +1,8 @@
 """Mensio hero and landing card (Serena, 2026-12-01): "Say it, then build it", on the same laptop as the OmniSynkAI and
-QA platform heroes (58 x 35.85 units; lid, silver rim, 16:10 screen, base). Inside the screen: the Data Explorer page;
-it dims as Guided Setup opens over it, and a camera moves in so the chips and each step read: Metrics, Date range,
+QA platform heroes (58 x 35.85 units; lid, silver rim, 16:10 screen, base). Inside the screen: the empty Data Explorer
+(No Chart Data); Edit Chart is pressed and it dims as Guided Setup opens over it on Metrics, and a camera moves in so the chips and each step read: Metrics, Date range,
 Data Grouping, Filters, Review. On Review the camera pans down to the footer and Save & Fetch is pressed; it pulls back
-as the modal closes and the chart page appears (the page's header and background with the finished trend line card).
+as the modal closes and the chart page appears (the empty state with the finished trend line card in its chart slot).
 
 The brand partner's request is overlaid on the laptop's lower-left edge (not floating beside it): it types itself, and
 as each step comes up the phrase it answers gets a marker sweep in its chip's colours (media value cobalt, the last 30
@@ -12,7 +12,7 @@ so its orange chip just appears.
 One clock (window.mhRig: render(t) sets every frame). Case-study hero: loops while in view, Pause/Play (WCAG 2.2.2).
 Landing card: rests on the final frame and plays once each time its card becomes active. Reduced motion or no JS: the
 final frame. Screens: Serena's exports (mensio/Figma/Hero/*.png, 2x) as mensio/assets/screens/hero-*.webp, plus the
-Data Explorer page (new-chart.webp) for the backdrop and the chart page's header.
+empty state (hero-empty-state.webp) and the opening Metrics step (hero-metrics-empty.webp, cropped from hero-start.png).
 """
 
 A = 'assets/screens/'
@@ -21,7 +21,8 @@ def _pc(x0, y0, x1, y1):                 # export px -> % of the frame
     return (round(x0 / OW * 100, 2), round(y0 / OH * 100, 2), round((x1 - x0) / OW * 100, 2), round((y1 - y0) / OH * 100, 2))
 CHIP = {'m': _pc(478, 210, 958, 270), 'd': _pc(966, 210, 1390, 270), 'g': _pc(1398, 210, 1602, 270), 'f': _pc(1610, 210, 1934, 270)}
 FETCH = _pc(1806, 1849, 2021, 1913)
-GUIDED = [('metrics', 'm'), ('date-range', 'd'), ('data-grouping', 'g'), ('filters', 'f'), ('review', '')]
+EDIT = (39.15, 69.9, 6.1, 3.45)  # Edit Chart on the empty state: % of the page width / height
+GUIDED = [('metrics-empty', ''), ('metrics', 'm'), ('date-range', 'd'), ('data-grouping', 'g'), ('filters', 'f'), ('review', '')]
 
 # The need, word by word; phrases carry the chip they become (m metric, d date range, f filter)
 SENTENCE = [('I', ''), ('need', ''), ('Brand A’s', 'f'), ('media value', 'm'), ('for', ''), ('the last 30 days.', 'd')]
@@ -51,10 +52,12 @@ def _device(base):
     masks = ''.join(_rect('mh-mask', CHIP[k], f' data-mask="{k}"') for _, k in GUIDED if k)
     glows = ''.join(_rect(f'mh-glow mh-glow--{k}', CHIP[k], f' data-glow="{k}"') for _, k in GUIDED if k)
     screen = ('<div class="md-cam" data-cam>'
-              f'<img class="md-bg" src="{base}new-chart.webp" alt="" width="1440" height="1024" decoding="async">'
+              f'<div class="md-pg"><img class="md-bg" src="{base}hero-empty-state.webp" alt="" width="1440" height="1024" decoding="async">'
+              f'{_rect("md-edit", EDIT, " data-edit")}</div>'
               '<span class="md-dim" data-dim></span>'
               f'<div class="mh-modal" data-modal>{guided}{masks}{glows}{_rect("mh-press", FETCH, " data-press")}</div>'
-              f'<div class="md-page" data-page><div class="md-page__head"><img src="{base}new-chart.webp" alt="" width="1440" height="1024" decoding="async"></div>'
+              f'<div class="md-page" data-page><img class="md-bg" src="{base}hero-empty-state.webp" alt="" width="1440" height="1024" decoding="async">'
+              '<span class="md-page__slot"></span>'
               f'<img class="md-page__card" src="{base}hero-chart.webp" alt="" width="1400" height="583" decoding="async"></div>'
               '</div>')
     return ('<div class="md"><div class="md-lid"><span class="md-cam-dot"></span>'
@@ -94,19 +97,20 @@ CSS = r"""
   .mh:not(.mh--card) .mh-q { left: calc(-1 * var(--u)); top: calc(27 * var(--u)); width: calc(25 * var(--u)); } }
 /* Inside the screen (cqw = the screen's width): a camera over the Data Explorer page, the dim, the modal and the chart page */
 .md-cam { position: absolute; inset: 0; transform-origin: 0 0; }
+.md-pg { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1440 / 1024; }
 .md-bg { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
-.md-dim { position: absolute; inset: 0; background: rgb(15 23 42 / 46%); opacity: 0; }
-.mh-modal { position: absolute; left: 19cqw; top: 3cqw; width: 62cqw; aspect-ratio: 1200 / 1138; opacity: 0; border-radius: .9cqw; box-shadow: 0 1cqw 3cqw rgb(0 0 0 / 30%); }
+.md-edit { position: absolute; border-radius: .45cqw; background: rgb(8 20 60 / 24%); opacity: 0; }
+.md-dim { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1440 / 1024; background: rgb(0 0 0 / 50%); opacity: 0; }  /* the product's own backdrop (hero-start) */
+.mh-modal { position: absolute; left: 14.38cqw; top: 1.74cqw; width: 71.32cqw; aspect-ratio: 1200 / 1138; opacity: 0; border-radius: .9cqw; box-shadow: 0 1cqw 3cqw rgb(0 0 0 / 30%); }
 .mh-g { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: inherit; opacity: 0; }
 .mh-mask { position: absolute; z-index: 1; background: #FFFFFF; }
 .mh-press { position: absolute; z-index: 2; border-radius: .5cqw; background: rgb(8 20 60 / 22%); opacity: 0; pointer-events: none; }
 .mh-glow { position: absolute; z-index: 2; border-radius: 999px; opacity: 0; pointer-events: none; }
 .mh-glow--m { box-shadow: 0 0 0 .16cqw rgb(31 91 255 / 12%); } .mh-glow--d { box-shadow: 0 0 0 .16cqw rgb(229 72 77 / 12%); } .mh-glow--g { box-shadow: 0 0 0 .16cqw rgb(230 140 20 / 14%); } .mh-glow--f { box-shadow: 0 0 0 .16cqw rgb(31 157 85 / 13%); }
-/* The chart page: the page's own header (cropped from the export) and background, with the finished trend line card */
-.md-page { position: absolute; inset: 0; background: #F8F9FC; opacity: 1; }
-.md-page__head { position: absolute; left: 0; top: 0; width: 100%; height: 4.1cqw; overflow: hidden; box-shadow: 0 1px 0 #E6E8EE; }
-.md-page__head img { display: block; width: 100%; height: auto; }
-.md-page__card { position: absolute; left: 2cqw; top: 8cqw; width: 96cqw; height: auto; display: block; }
+/* The chart page: the empty state with its chart slot cleared (page colour) and the finished trend line card set in it */
+.md-page { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1440 / 1024; opacity: 1; }
+.md-page__slot { position: absolute; left: 1.94cqw; top: 11.94cqw; width: 80.46cqw; height: 57.2cqw; background: #FCFCFF; }
+.md-page__card { position: absolute; left: 1.94cqw; top: 11.94cqw; width: 80.46cqw; height: auto; display: block; }
 /* The request, overlaid on the lid's lower-left edge */
 .mh-q { position: absolute; z-index: 3; left: calc(-10 * var(--u)); top: calc(22 * var(--u)); width: calc(20 * var(--u)); padding: calc(1.1 * var(--u)) calc(1.3 * var(--u)) calc(1.3 * var(--u));
   border-radius: calc(.9 * var(--u)); background: var(--white); box-shadow: 0 calc(.2 * var(--u)) calc(.6 * var(--u)) rgb(0 0 0 / 12%), 0 calc(1.4 * var(--u)) calc(3.4 * var(--u)) rgb(4 30 110 / 32%); }
@@ -139,15 +143,15 @@ RIG_JS = r"""
   window.mhRig = function (hero) {
     var T = 13600, FINAL = 12000;
     var chars = [].slice.call(hero.querySelectorAll('.mh-c')), card = hero.querySelector('.mh-q'), line = hero.querySelector('.mh-q__t'), caret = null;
-    var cam = hero.querySelector('[data-cam]'), dim = hero.querySelector('[data-dim]'), modal = hero.querySelector('[data-modal]'), page = hero.querySelector('[data-page]'), press = hero.querySelector('[data-press]');
+    var cam = hero.querySelector('[data-cam]'), dim = hero.querySelector('[data-dim]'), modal = hero.querySelector('[data-modal]'), page = hero.querySelector('[data-page]'), press = hero.querySelector('[data-press]'), edit = hero.querySelector('[data-edit]');
     var g = {}; [].forEach.call(hero.querySelectorAll('.mh-g'), function (e) { g[e.dataset.f] = e; });
     var ph = {}, glow = {}, mask = {};
     ['m', 'd', 'g', 'f'].forEach(function (k) { ph[k] = hero.querySelector('[data-ph="' + k + '"]'); glow[k] = hero.querySelector('[data-glow="' + k + '"]'); mask[k] = hero.querySelector('[data-mask="' + k + '"]'); });
     // Each phrase is marked (a 380ms sweep) once its step is in view; its chip fades in 380ms later. Grouping has no phrase.
     var HL = { m: 2750, d: 4150, g: 5550, f: 6950 }, CHIPIN = 380;
-    var STEPS = ['metrics', 'date-range', 'data-grouping', 'filters', 'review'], IN = { 'metrics': 1900, 'date-range': 3900, 'data-grouping': 5300, 'filters': 6700, 'review': 8150 };
-    // Camera (screen units: cqw of the screen, 64.641 tall): zoom 1 -> 1.55 on the modal's top (chips and step), pan to its footer, back to 1
-    var SH = 64.641, S1 = 1.55, MT = 3, MB = 3 + 62 * 1138 / 1200;
+    var STEPS = ['metrics-empty', 'metrics', 'date-range', 'data-grouping', 'filters', 'review'], IN = { 'metrics-empty': 1900, 'metrics': 2550, 'date-range': 3900, 'data-grouping': 5300, 'filters': 6700, 'review': 8150 };
+    // Camera (screen units: cqw of the screen, 64.641 tall; the page runs to 71.1): zoom 1 -> 1.35 on the modal's top (chips and step), pan to its footer, back to 1
+    var SH = 64.641, PH = 71.111, S1 = 1.35, MT = 1.74, MB = 1.74 + 71.32 * 1138 / 1200;
     function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     function ease(v) { return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; }
     function render(t) {
@@ -174,12 +178,13 @@ RIG_JS = r"""
         var gl = t < c ? 0 : .8 * Math.min(cl((t - c) / 250), 1 - cl((t - c - 250) / 600));
         glow[k].style.opacity = gl; glow[k].style.transform = 'scale(' + (1.03 - .03 * v) + ')';
       });
+      edit.style.opacity = t < 1500 ? 0 : Math.min(cl((t - 1500) / 90), 1 - cl((t - 1660) / 160));
       press.style.opacity = t < 9350 ? 0 : Math.min(cl((t - 9350) / 90), 1 - cl((t - 9510) / 160));
       // Camera: in on the modal's top, down to its footer on Review, back out as the chart page appears
       var zin = ease(cl((t - 2250) / 600)), zout = ease(cl((t - 9850) / 550)), S = 1 + (S1 - 1) * zin * (1 - zout);
       var pan = ease(cl((t - 8650) / 600));
       var yTop = -(MT - 1) * S, yBot = SH - (MB + 1) * S, ty = yTop + (yBot - yTop) * pan;
-      ty = Math.max(SH * (1 - S), Math.min(0, ty)); var tx = 50 * (1 - S);
+      ty = Math.max(SH - PH * S, Math.min(0, ty)) * (1 - zout); var tx = 50 * (1 - S);  // the pull-back also scrolls to the top
       cam.style.transform = 'translate(' + tx.toFixed(3) + 'cqw,' + ty.toFixed(3) + 'cqw) scale(' + S.toFixed(4) + ')';
     }
     hero.mhRender = render;  // lets a frame be checked by hand
