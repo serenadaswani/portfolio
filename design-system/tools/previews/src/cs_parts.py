@@ -95,23 +95,34 @@ def timeline():
             f'<div class="cs-tl__narrow">{vert}<p class="cs-tl__sum">8 steps and 7 handoffs for one chart, about a day end to end. About 1 in 3 come back for rework.</p></div>'
             '</div>')
 
-# ---------- Customer emails: email cards in segments (subject bar · sender · message · reply bar) ----------
-def _chip(icon, text): return f'<li class="pm-badge">{_l(icon, "pm-icon")}{text}</li>'
-def _mail(who, subject, body):
-    return (f'<li><article class="pm-panel cs-mail" aria-label="Email from {who}: {subject}">'
-            f'<div class="cs-mail__bar"><span class="cs-mail__ic" aria-hidden="true">{_l("mail")}</span><p class="cs-mail__subj">{subject}</p></div>'
-            f'<header class="cs-mail__head"><span class="cs-mail__av" aria-hidden="true">{I["user"]}</span>'
-            f'<dl class="cs-mail__meta"><div><dt>From</dt><dd class="cs-mail__from">{who}</dd></div><div><dt>To</dt><dd>Mensio analytics team</dd></div></dl></header>'
-            f'<div class="cs-mail__msg">{body}</div>'
-            f'<div class="cs-mail__foot" aria-hidden="true"><span class="cs-mail__reply">{_l("reply")}Reply</span></div></article></li>')
-def emails():
-    e1 = _mail('Client, media agency', 'Sponsorship value by team',
-               '<p class="cs-mail__body">We filtered to home games to avoid double counting. <mark>Is this right?</mark></p>')
-    e2 = _mail('Client, brand team', 'Checking my pull',
-               '<ul class="cs-mail__chips" aria-label="Their pull">' + _chip('ruler', 'Equivalent Media Value') + _chip('calendar', 'Last 12 months')
-               + _chip('funnel', 'Home Games') + '<li class="pm-badge pm-badge--meta">+6 filters</li></ul>'
-               '<p class="cs-mail__body"><mark>Can you check the numbers look right?</mark></p>')
-    return f'<ul class="cs-mails">{e1}{e2}</ul><p class="pm-meta-text cs-note">Names, companies and brands removed.</p>'
+# ---------- Customer emails (after Serena's reference, 2026-11-30): plain white email cards, stacked, with the
+# questions highlighted like a marker; the second shows the customer's pull as Mensio's colour-coded chips.
+# A video slot sits to the right (the session recording comes later). ----------
+def _hl(t): return f'<mark>{t}</mark>'
+CHIP_KIND = {'m': 'Metric', 'd': 'Date range', 'g': 'Grouping', 'f': 'Filter'}
+def _pull(chips):
+    return ('<ul class="cs-mail__chips" aria-label="Their pull">'
+            + ''.join(f'<li class="cs-mail__chip cs-mail__chip--{k}"><span aria-hidden="true"></span><span class="pm-sr">{CHIP_KIND[k]}: </span>{t}</li>' for k, t in chips) + '</ul>')
+def _mail(paras, sig, subject='', to=''):
+    head = ''
+    if subject:
+        head = (f'<dl class="cs-mail__meta"><div><dt>Subject:</dt><dd>{subject}</dd></div>'
+                f'<div><dt>To:</dt><dd>{to}</dd></div></dl>')
+    return f'<li><article class="cs-mail" aria-label="Email from a {sig.lower()}">{head}{paras}<p class="cs-mail__sig">{sig}</p></article></li>'
+def emails(video=''):
+    e1 = _mail('<p class="cs-mail__body">We’ve cut the data down to only home games as we think this is the cleanest way to isolate / keep from double counting. ' + _hl('Is this correct?') + '</p>'
+               '<p class="cs-mail__body">If the way we’ve cut the data for total EMV by team isn’t the cleanest way to do it, ' + _hl('could you please help us get there?') + '</p>',
+               'Consultant, strategy firm', 'RE: Retailer EMV by team', 'Mensio analytics team')
+    e2 = _mail('<p class="cs-mail__body">I was playing around with the dashboard and used these filters to pull the data for each brand individually into Excel.</p>'
+               + _pull([('m', 'Equivalent Media Value [Visual]'), ('d', '2025-08-01 – 2026-09-08'), ('g', 'Teams (Bars)'), ('g', 'Leagues (Bar Segments)'),
+                        ('f', 'Brands › Brand A'), ('f', 'Networks (165) › A&amp;E, ABC, ACC…'), ('f', 'Event Types › Home Games'),
+                        ('f', 'Asset Types (47) › Ball, Basketball…'), ('f', 'Program Sub-Genres (14) › NBA…')])
+               + '<p class="cs-mail__body">' + _hl('I just wanted to double-check that I’m doing this correctly') + ' and that the numbers look right.</p>',
+               'Brand partner')
+    mails = f'<ul class="cs-mails">{e1}{e2}</ul>'
+    if not video: return mails
+    return (f'<div class="cs-mailfig">{mails}<div class="pm-media cs-mailfig__video" role="img" aria-label="Video to come: {video}">'
+            f'<div class="pm-media__fallback">{I["play"]}<span>Video to come</span><span>{video}</span></div></div></div>')
 
 # ---------- Icon cards (business impact) ----------
 def icon_cards(items):
@@ -238,33 +249,30 @@ PARTS_CSS = r"""
 @container cs-tl (min-width: 560px) { .cs-tl__wide { display: block; } .cs-tl__narrow { display: none; } }
 @container cs-tl (max-width: 559px) { .cs-tl__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); } .cs-tl__facts > div { padding: 0; border-left: 0; } }
 
-/* Customer emails: a default Panel per email, split into segments by hairlines: subject bar (surface), sender (From / To),
-   the message, and a quiet reply bar. The question each customer asked is marked in annotation coral. */
-.cs-mails { container-type: inline-size; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: stretch; }
-@container (min-width: 560px) { .cs-mails { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.cs-mails > li { display: flex; }
-.cs-mails + .cs-note { margin-top: var(--space-4); }
-.cs-mail { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-.cs-mail__bar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--color-bg-surface); border-bottom: 1px solid var(--color-border-subtle); }
-.cs-mail__ic { display: grid; color: var(--color-text-tertiary); } .cs-mail__ic .pm-icon { width: 16px; height: 16px; }
-.cs-mail__subj { margin: 0; min-width: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.cs-mail__head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); border-bottom: 1px solid var(--color-border-subtle); }
-.cs-mail__av { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--color-bg-sunken); color: var(--color-text-tertiary); }
-.cs-mail__av .pm-icon { width: 16px; height: 16px; }
-.cs-mail__meta { margin: 0; display: grid; gap: 2px; min-width: 0; }
-.cs-mail__meta > div { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: baseline; }
-.cs-mail__meta dt { font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
-.cs-mail__meta dd { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
-.cs-mail__meta .cs-mail__from { font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.cs-mail__msg { flex: 1; display: grid; gap: var(--space-3); align-content: start; padding: var(--space-4) var(--space-4) var(--space-5); }
-.cs-mail__body { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
-.cs-mail__body mark { padding: 0 2px; border-radius: 2px; background: color-mix(in srgb, var(--color-annotation) 14%, transparent); box-shadow: inset 0 -2px 0 var(--color-annotation); color: var(--color-text-primary); font-weight: var(--weight-medium); }
+/* Customer emails: white cards (default Panel depth), stacked; the first tilts slightly, like the reference.
+   Highlights are a marker yellow (the warning hue: a light tint in light, the warning surface in dark). Chips keep
+   Mensio's colour coding, mapped to system hues: metric = cobalt, date = error, grouping = warning, filter = success.
+   From 640px the emails sit on the left and the video slot fills the right. */
+.cs-mailfig { container-type: inline-size; display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 640px) { .cs-mailfig { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; } }
+.cs-mailfig__video { aspect-ratio: auto; min-height: 16rem; height: 100%; background: var(--color-bg-surface); box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
+.cs-mails { --hl: color-mix(in srgb, var(--warning-dark) 42%, transparent); list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); align-content: start; }
+[data-theme="dark"] .cs-mails { --hl: var(--color-state-warning-bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cs-mails { --hl: var(--color-state-warning-bg); } }
+.cs-mail { display: grid; gap: var(--space-3); padding: var(--space-5) var(--space-6); border-radius: var(--radius-md); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-sm); }
+.cs-mails > li:first-child .cs-mail { transform: rotate(-1deg); }
+.cs-mail__meta { margin: 0 0 var(--space-1); display: grid; gap: 2px; }
+.cs-mail__meta > div { display: flex; gap: var(--space-1); font-size: var(--type-body-sm); line-height: var(--line-body-sm); }
+.cs-mail__meta dt { font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.cs-mail__meta dd { margin: 0; color: var(--color-text-secondary); }
+.cs-mail__body { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); color: var(--color-text-primary); text-wrap: pretty; }
+.cs-mail__body mark { padding: 1px 3px; margin: 0 -1px; border-radius: 2px; background: var(--hl); color: var(--color-text-primary); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cs-mail__sig { margin: var(--space-1) 0 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-tertiary); }
 .cs-mail__chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.cs-mail__chips .pm-icon { width: 12px; height: 12px; }
-.cs-mail__foot { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border-subtle); }
-.cs-mail__reply { display: inline-flex; align-items: center; gap: var(--space-1); height: 28px; padding: 0 var(--space-3) 0 var(--space-2); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--color-border-button);
-  font-size: var(--type-label); line-height: var(--line-label); font-weight: var(--weight-medium); color: var(--color-text-secondary); }
-.cs-mail__reply .pm-icon { width: 14px; height: 14px; }
+.cs-mail__chip { --c: var(--color-state-success); display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; padding: 2px var(--space-2); border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 50%, transparent); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-mail__chip > span[aria-hidden] { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+.cs-mail__chip--m { --c: var(--color-action-primary); } .cs-mail__chip--d { --c: var(--color-state-error); } .cs-mail__chip--g { --c: var(--color-state-warning); }
 
 /* Icon cards */
 .cs-icards { container-type: inline-size; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }

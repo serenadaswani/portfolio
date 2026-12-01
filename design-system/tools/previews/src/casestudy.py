@@ -122,7 +122,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
     section('problem', 'The problem', 'Every custom chart went through an analyst.',
         lede('A one-line customer email became an eight-step process across two people and three tools.')
         + vis(CS.timeline(), 'A custom request, step by step')
-        + vis(CS.emails(), 'Customers asked analysts to check their own pulls')
+        + vis(CS.emails(video='A customer’s session in the old Data Explorer'), 'Customers asked analysts to check their own pulls')
         + sub('Impact on analysts', 'Analysts spent most of their day fulfilling requests.')
         + stats([('~1 day', 'End to end, per request'), ('85%', 'Of an analyst’s day on requests, exports and cleanup'), ('1 in 3', 'Requests came back for rework')], ' pm-stats--sm')
         + sub('Impact on the business', 'Customers couldn’t see Mensio’s value or potential unless they used it themselves.')
