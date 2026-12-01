@@ -81,10 +81,9 @@ CSS = r"""
 /* A second card slot line on the pocket, like the reference holder */
 .lp-wallet__slot { position: absolute; left: 0; right: 0; top: 7cqw; height: 0; border-top: 1px solid rgb(5 12 35 / 40%); box-shadow: 0 1px 0 rgb(255 255 255 / 12%); }
 .lp-wallet__slot::after { content: ""; position: absolute; left: 2.4cqw; right: 2.4cqw; top: 2cqw; border-top: max(1.5px, .45cqw) dashed #D8B868; opacity: .7; }
-/* Her name, embroidered in gold script */
-.lp-wallet__name { position: absolute; left: 0; right: 0; bottom: 8cqw; text-align: center; font-family: 'Pinyon Script', 'Snell Roundhand', cursive; font-size: 8.5cqw; line-height: 1;
-  background: linear-gradient(180deg, #F3DFA2 0%, #D4AF5E 55%, #A9843C 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 1px 0 rgb(5 12 35 / 55%)); }
+/* Her name, embroidered: gold satin-stitch thread (a diagonal sheen pattern over a gold fill), raised with a shadow below and a
+   highlight above, and a fine stitched edge. SVG, so the thread texture scales with the holder. */
+.lp-wallet__name { position: absolute; left: 50%; bottom: 5cqw; width: 74cqw; height: auto; transform: translateX(-50%); overflow: visible; }
 .lp-wallet__hit { position: absolute; inset: 0; z-index: 5; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4.5cqw; }
 .lp-wallet__hit:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 4px; }
 .lp-wallet__hint { position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--space-6)); margin: 0; text-align: center; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
@@ -97,9 +96,10 @@ CSS = r"""
 .lp-id__info { display: grid; align-content: start; gap: .6cqw; min-width: 0; }
 .lp-id__info b { font-size: 5.6cqw; line-height: 1.25; font-weight: var(--weight-medium); color: var(--color-text-primary); }
 .lp-id__info > span:not(.lp-id__marks) { font-size: 3.8cqw; line-height: 1.3; color: var(--color-text-secondary); }
-.lp-id__marks { display: flex; flex-wrap: wrap; align-items: center; gap: 2.4cqw 3cqw; margin-top: 2.4cqw; padding-top: 2.6cqw; border-top: 1px dashed var(--color-border-default); }
-.lp-id__logo { display: block; height: 6.4cqw; width: auto; color: var(--color-text-primary); }
-.lp-id__beli { display: inline-flex; align-items: center; gap: 1.2cqw; height: 6.4cqw; padding: 0 2.6cqw; border-radius: 999px; background: linear-gradient(90deg, #B58E3F 0%, #6F6A4A 45%, #1E3A42 100%);
+.lp-id__runs { margin-top: 2.4cqw; padding-top: 2.4cqw; border-top: 1px dashed var(--color-border-default); font-family: var(--font-meta); font-size: 3cqw; line-height: 1.2; color: var(--color-text-tertiary); }
+.lp-id__marks { display: flex; flex-wrap: wrap; align-items: center; gap: 2.4cqw 3cqw; margin-top: 1.4cqw; }
+.lp-id__logo { display: block; height: 6cqw; width: auto; color: var(--color-text-primary); }  /* every mark the same height */
+.lp-id__beli { display: inline-flex; align-items: center; gap: 1.2cqw; height: 6cqw; padding: 0 2.6cqw; border-radius: 999px; background: linear-gradient(90deg, #B58E3F 0%, #6F6A4A 45%, #1E3A42 100%);
   color: #FFFFFF; font-size: 3.1cqw; line-height: 1; font-weight: 700; white-space: nowrap; }
 .lp-id__beli .pm-icon { width: 3.8cqw; height: 3.8cqw; }
 /* Out: the card rises from the slot, comes forward, and lies over the holder; In: the reverse. Hover lifts it a little. */
@@ -440,14 +440,24 @@ def _mark(m):
     if kind == 'img':
         return f'<img class="lp-id__logo" src="{m[1]}" alt="{m[2]}" loading="lazy" decoding="async">'
     return f'<span class="lp-id__beli">{_l("croissant")}<span><span class="pm-sr">Beli: </span>{m[1]}</span></span>'
+# Her name, embroidered (gold satin thread): see the CSS note
+EMB_NAME = ('<svg class="lp-wallet__name" viewBox="0 0 320 72" aria-hidden="true" focusable="false"><defs>'
+            '<linearGradient id="emb-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E4A8"/><stop offset=".45" stop-color="#D8B465"/><stop offset="1" stop-color="#9C762F"/></linearGradient>'
+            '<pattern id="emb-satin" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(58)"><rect width="1" height="2.6" fill="#FFF6D6" fill-opacity=".55"/><rect x="1.3" width=".6" height="2.6" fill="#6E5220" fill-opacity=".35"/></pattern>'
+            '<filter id="emb-raise" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation=".7" flood-color="#06123A" flood-opacity=".75"/><feDropShadow dx="0" dy="-.5" stdDeviation=".3" flood-color="#FFF3C8" flood-opacity=".35"/></filter>'
+            '</defs><g font-family="Pinyon Script, Snell Roundhand, cursive" font-size="48" text-anchor="middle">'
+            '<text x="160" y="50" fill="url(#emb-gold)" stroke="url(#emb-gold)" stroke-width="1.6" stroke-linejoin="round" filter="url(#emb-raise)">Serena Daswani</text>'
+            '<text x="160" y="50" fill="url(#emb-satin)">Serena Daswani</text>'
+            '<text x="160" y="50" fill="none" stroke="#5E4416" stroke-opacity=".45" stroke-width=".5" stroke-dasharray="1.4 1">Serena Daswani</text>'
+            '</g></svg>')
 IDCARD = ('<div class="lp-wallet" data-wallet>'
           '<span class="lp-wallet__back" aria-hidden="true"></span>'
           '<figure class="lp-id" aria-label="Serena’s ID card">'
           '<img class="lp-id__photo" src="assets/about/serena.jpg" width="480" height="600" loading="lazy" decoding="async" '
           'alt="Serena smiling in sunglasses and a black jacket, with the Brooklyn Bridge and the Manhattan skyline behind her">'
           '<figcaption class="lp-id__info"><b>Serena Daswani</b><span>Product designer</span>'
-          f'<span class="lp-id__marks">{"".join(_mark(m) for m in L.ID_MARKS)}</span></figcaption></figure>'
-          '<span class="lp-wallet__front" aria-hidden="true"><span class="lp-wallet__slot"></span><span class="lp-wallet__name">Serena Daswani</span></span>'
+          f'<span class="lp-id__runs">Runs on</span><span class="lp-id__marks">{"".join(_mark(m) for m in L.ID_MARKS)}</span></figcaption></figure>'
+          '<span class="lp-wallet__front" aria-hidden="true"><span class="lp-wallet__slot"></span>' + EMB_NAME + '</span>'
           '<button type="button" class="lp-wallet__hit" data-wallet-hit aria-expanded="false" aria-label="Take out Serena’s ID card"></button>'
           '<p class="lp-wallet__hint" aria-hidden="true">Tap the card</p></div>')
 HOW = ''.join(f'<li><span class="lp-how__ic" aria-hidden="true">{_l(ic)}</span><span class="lp-how__t">{t}</span></li>' for ic, t in L.WORK)

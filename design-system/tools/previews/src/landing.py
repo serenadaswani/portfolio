@@ -24,7 +24,7 @@ WORK = [('chart-column', 'Complex data, made simple'), ('layers', 'Design system
 # ('img', path, label) = a logo file in its own colours (Philz's official logo; team logos from Wikipedia / Wikimedia Commons);
 # ('beli', text) = Beli's badge, rebuilt in CSS (croissant icon on a gold-to-teal gradient, after her app's badge).
 ID_MARKS = [('inline', 'apple', 'Apple'), ('img', 'assets/about/logos/philz.png', 'Philz Coffee'),
-            ('img', 'assets/about/logos/giants.svg', 'San Francisco Giants'), ('img', 'assets/about/logos/49ers.svg', 'San Francisco 49ers'),
+            ('img', 'assets/about/logos/giants.png', 'San Francisco Giants'), ('img', 'assets/about/logos/49ers.svg', 'San Francisco 49ers'),
             ('img', 'assets/about/logos/warriors.svg', 'Golden State Warriors'), ('beli', 'Top 5% Worldwide')]
 EDUCATION = ('University of California, Davis', 'B.A. Design, minor in Psychology', '2020 – 2023')
 SOCIAL = [('LinkedIn', 'https://www.linkedin.com/in/serena-daswani'), ('GitHub', 'https://github.com/serenadaswani')]  # Framer removed (Serena, 2026-12-01)
