@@ -114,13 +114,13 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 
     section('assumption', 'Starting assumption', 'We assumed customers were our primary users. We were wrong.',
         lede('New to Mensio, we planned to start with customer pain points. Our first stakeholder conversations changed that.')
-        # Each panel holds its evidence (Serena, 2026-11-30): a customer's session under What we assumed, the emails
-        # customers sent analysts under What we found; both wells 16:10, aligned to the panels' bottoms
+        # Each panel holds its evidence (Serena, 2026-11-30): the emails customers sent analysts in What we assumed,
+        # a customer's session in What we found; both wells 16:10, aligned to the panels' bottoms
         + '<div class="cs-pair cs-pair--ev">'
         + panel('What we assumed', '<p>Customers built their own charts, and their pain points would show us what to fix.</p>'
-                + CS.video_slot('A customer’s session in the old Data Explorer'), ' pm-panel--tonal', 'p-assumed')
+                + CS.email_well('Customers asked analysts to check their own pulls'), ' pm-panel--tonal', 'p-assumed')
         + panel('What we found', '<p>There were no documented customer pain points. Analysts were doing the work, so their workflow was what we needed to study.</p>'
-                + CS.email_well('Customers asked analysts to check their own pulls'), '', 'p-found')
+                + CS.video_slot('A customer’s session in the old Data Explorer'), '', 'p-found')
         + '</div>'),
 
     section('problem', 'The problem', 'Every custom chart went through an analyst.',
