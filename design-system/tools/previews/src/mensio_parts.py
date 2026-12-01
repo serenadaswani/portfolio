@@ -199,23 +199,21 @@ def explore(n0):
 
 # ---------- The solution: seven decisions, each with a crop of the real screen ----------
 SEG = ['Preset or Guided Setup', 'Metrics', 'Date Range', 'Data Grouping', 'Filters', 'Review &amp; Fetch']
-CROP_W, CROP_PAD = 1200, 16  # every crop shows the 1440-wide screen at 1200px, so text is the same size in every card
-def _crop(src, rx, ry, rw=0, rh=0):
-    """The screen at one fixed scale, its region's top-left (in a 2000 x 1422 view) placed CROP_PAD in from the frame's corner."""
-    k = CROP_W / 2000
-    return (src, round(-rx * k + CROP_PAD), round(-ry * k + CROP_PAD))
+CROP_K = 1200 / 2880  # each crop is a 2x region of a 2880-wide export, shown as if the screen were 1200px wide: one scale for every card
+def _crop(name, w2x, h2x):
+    return (f'screens/{name}.webp', w2x, h2x)
 
-BENTO = [  # area, title, text, crop (image, left px, top px), alt, findings behind it (1-based)
+BENTO = [  # area, title, text, crop (image, 2x width, 2x height), alt, findings behind it (1-based)
     ('hero', 'Presets for common questions', 'Six presets answer the requests analysts got most, from season totals to scatterplots.',
-     _crop('screens/new-presets.webp', 505, 588, 990, 660), 'Create New Chart with Preset Templates selected and the list of presets', [1]),
+     _crop('bento-presets', 1411, 946), 'Create New Chart with Preset Templates selected and the list of presets', [1]),
     ('side', 'Smart defaults', 'Picking a metric group pre-selects its most-used metrics, so nobody over-pulls to be safe.',
-     _crop('screens/new-metrics.webp', 605, 168, 1095, 425), 'Guided Setup Metrics step with pre-selected metric pills and TV Sponsorship [Visual] selected', [2]),
+     _crop('bento-defaults', 1574, 622), 'Guided Setup Metrics step with pre-selected metric pills and TV Sponsorship [Visual] selected', [2]),
     ('strip', 'Guardrails in the copy', 'Tooltips explain the trade-off before customers make a choice.',
-     _crop('screens/new-guardrails.webp', 605, 418), 'Tooltip on TV Sponsorship [Visual & Verbal] noting it limits access to certain visual and verbal metrics', [3, 4]),
+     _crop('bento-guardrails', 1574, 564), 'Tooltip on TV Sponsorship [Visual & Verbal] noting it limits access to certain visual and verbal metrics', [3, 4]),
     ('pairw', 'Chart types beyond tables', 'Scatterplots and heatmaps, which analysts had never built for clients.',
-     _crop('screens/new-chart-types.webp', 505, 790, 990, 262), 'Chart Style options including Stacked Bar, Horizontal Bar, Scatterplot and Heatmap', []),
+     _crop('bento-chart-types', 1411, 377), 'Chart Style options including Stacked Bar, Horizontal Bar, Scatterplot and Heatmap', []),
     ('pairn', 'A Seasons date picker', 'Pick a league and a year, and the start and end dates fill in.',
-     _crop('screens/new-date-range.webp', 818, 528, 625, 232), 'League and Season dropdown with the start date filled in', [1])]
+     _crop('bento-seasons', 873, 348), 'League and Season dropdown with the start date filled in', [1])]
 
 def _from(ns):
     """'From Finding n' chips: each opens that finding on the analyst board."""
@@ -229,10 +227,10 @@ def bento():
            + ''.join(f'<li><span class="ms-seg-steps__bar"><i></i></span><span class="ms-seg-steps__lab">{s}</span></li>' for s in SEG) + '</ol>')
     cells = (f'<article class="pm-panel ms-bc ms-bc--wide"><header>{_top("01", [1])}<h4>One path from question to chart</h4>'
              f'<p>Every chart follows the same six steps, in the order analysts asked their follow-ups, ending in one review before the data is fetched.</p></header>{seg}</article>')
-    for k, (area, t, d, (img, cx, cy), alt, ns) in enumerate(BENTO):
+    for k, (area, t, d, (img, cw, ch), alt, ns) in enumerate(BENTO):
         cells += (f'<article class="pm-panel ms-bc ms-bc--{area}"><header>{_top(f"{k + 2:02d}", ns)}<h4>{t}</h4><p>{d}</p></header>'
-                  f'<div class="ms-bc__fr"><img src="{A}{img}" alt="{alt}" loading="lazy" decoding="async" width="1440" height="1024" '
-                  f'style="left:{cx}px;top:{cy}px"></div></article>')
+                  f'<div class="ms-bc__fr"><img src="{A}{img}" alt="{alt}" loading="lazy" decoding="async" width="{cw}" height="{ch}" '
+                  f'style="width:{round(cw * CROP_K)}px"></div></article>')
     return f'<div class="ms-bento-wrap"><div class="ms-bento" data-bento>{cells}</div></div>' + _pause('bento')
 
 # ---------- Select screens: a tour that zooms into each part of the UI ----------
@@ -288,6 +286,51 @@ def walkthrough():
                    f'<div class="pm-media ms-walk__shot{"" if k else " ms-walk__shot--ph"}" style="--pm-ratio:1440 / 1024">{shot}</div></div>')
     return (f'<div class="ms-tour ms-walk" data-walk><div class="ms-tour__tabs" role="tablist" aria-label="Guided Setup, step by step">{tabs}</div>{panels}'
             + _pause('walk') + '</div>')
+
+# ---------- Step by step (Serena, 2026-12-01): a step rail like Guided Setup's own stepper beside the screen.
+# Watch (default): the prototype video, muted and looping; the rail and caption follow it, and a step jumps the video there.
+# Explore: the same steps as stills with coral hotspots; a hotspot opens a short note. Reduced motion starts in Explore. ----------
+SG_STARTS = [0, 14.92, 19.51, 23.84, 28.24, 32.64, 34.74]  # seconds where each step begins in prototype.mp4
+SG_SPOTS = [  # per step: (x %, y % of the still, title, note)
+    [(26.1, 43.3, 'Two ways in', 'Guided Setup for anything; presets for the common questions.'),
+     (26.1, 59.8, 'Chart first', 'Picking the chart type first means later steps only show what fits.')],
+    [(31.0, 13.6, 'Usual metrics, pre-selected', 'Choosing a group fills in its most-used metrics.'),
+     (83.1, 50.5, 'Guardrails in context', 'An info tip explains a trade-off before you choose.')],
+    [(31.9, 39.2, 'Quick ranges', 'Common ranges are one click.'),
+     (36.0, 63.8, 'Seasons', 'Pick a league and season, and the dates fill in.')],
+    [(31.9, 43.1, 'Most common first', 'Frequent groupings sit on top; the rest fold away.'),
+     (65.8, 46.8, 'Definitions inline', 'Info tips explain what each grouping means.')],
+    [(31.0, 24.7, 'Every choice in view', 'Each filter joins the pills at the top.'),
+     (34.1, 81.3, 'Rules in the copy', 'The Teams filter says how to avoid double-counting.')],
+    [(31.0, 13.6, 'One recipe', 'Every choice in one place before the data is fetched.'),
+     (79.2, 44.6, 'Edit any step', 'Jump back to fix one step without starting over.')],
+    [(3.1, 21.6, 'Filters stay live', 'Change brands, teams or dates right on the chart.'),
+     (56.0, 2.9, 'Shortcuts', 'Add to Dashboard, Schedule Report and Duplicate are one click away.')]]
+
+def guided_steps():
+    rail = ''.join(
+        f'<li><button type="button" class="ms-sg__step" data-sg-i="{i}" aria-pressed="{"true" if i == 0 else "false"}">'
+        f'<span class="ms-sg__n"><b>{i + 1}</b>{_l("check")}</span><span class="ms-sg__lab">{lab}</span></button></li>' for i, (k, lab, d) in enumerate(WALK))
+    shots = ''
+    for i, (k, lab, d) in enumerate(WALK):
+        spots = ''.join(
+            f'<button type="button" class="pr-mk pr-mk--btn ms-sg__hs" style="left:{x}%;top:{y}%" data-hs aria-expanded="false" aria-controls="sg-n{i}-{j}" aria-label="{t}">{j + 1}</button>'
+            f'<div class="pm-panel ms-sg__note{" ms-sg__note--l" if x > 55 else ""}" id="sg-n{i}-{j}" role="note" style="left:{x}%;top:{y}%" hidden><b>{t}</b>{n}</div>'
+            for j, (x, y, t, n) in enumerate(SG_SPOTS[i]))
+        shots += (f'<div class="ms-sg__shot" data-sg-shot="{i}"{"" if i == 0 else " hidden"}>'
+                  f'<img src="{A}screens/{k}.webp" alt="{WALK_ALT[k]}" width="1440" height="1024" loading="lazy">{spots}</div>')
+    caps = ''.join(f'<template data-sg-cap>{d}</template>' for k, lab, d in WALK)
+    labs = ''.join(f'<template data-sg-lab>{lab}</template>' for k, lab, d in WALK)
+    return ('<div class="ms-sg" data-sg data-starts="' + ','.join(map(str, SG_STARTS)) + '">' + caps + labs +
+            '<div class="ms-sg__top"><div class="pm-tabs pm-tabs--segmented ms-seg2"><div class="pm-tabs__list" role="group" aria-label="View">'
+            '<button type="button" class="pm-tabs__tab" aria-pressed="true" data-sg-mode="watch">Watch</button>'
+            '<button type="button" class="pm-tabs__tab" aria-pressed="false" data-sg-mode="explore">Explore</button></div></div>'
+            f'<button type="button" class="pm-btn pm-btn--ghost pm-btn--sm" data-sg-play aria-pressed="false">{_l("pause")}<span>Pause</span></button></div>'
+            f'<div class="ms-sg__body"><ol class="ms-sg__rail" aria-label="Guided Setup steps">{rail}</ol><div class="ms-sg__stage">'
+            f'<div class="ms-sg__watch"><video class="ms-sg__video" muted playsinline loop preload="metadata" poster="{A}screens/prototype-poster.webp" '
+            f'aria-label="Prototype: building a chart in Guided Setup, from Create to the finished table"><source src="{A}prototype.mp4" type="video/mp4"></video></div>'
+            f'<div class="ms-sg__explore" hidden>{shots}</div>'
+            f'<p class="ms-sg__cap" aria-live="polite"><b>Step 1 · {WALK[0][1]}.</b> {WALK[0][2]}</p></div></div></div>')
 
 # ---------- Impact: the scatterplot and heatmap presets, drawn from illustrative data ----------
 def _rnd(seed):
@@ -585,7 +628,7 @@ MP_CSS = r"""
 .ms-bc__chip:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
 .ms-bc__fr { position: relative; overflow: hidden; margin-top: auto; height: 11rem; border-radius: var(--radius-md) var(--radius-md) 0 0; background: var(--color-bg-elevated);
   box-shadow: 0 0 0 1px var(--color-border-subtle); }  /* a lighter edge: one subtle hairline, no shadow */
-.ms-bc__fr img { position: absolute; width: 1200px; max-width: none; height: auto; }
+.ms-bc__fr img { position: absolute; left: 0; top: 0; max-width: none; height: auto; }
 @container ms-bento (min-width: 640px) {
   .ms-bento { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .ms-bc--wide, .ms-bc--strip { grid-column: 1 / -1; }
@@ -640,6 +683,46 @@ MP_CSS = r"""
 .ms-walk__shot { border-radius: var(--radius-md); box-shadow: 0 0 0 1px var(--color-border-subtle), var(--shadow-sm); background: var(--color-bg-elevated); }
 .ms-walk__shot--ph { background: var(--color-bg-surface); }
 .ms-walk.is-playing .ms-tour__tab[aria-selected="true"] .ms-tour__trk i { animation: ms-seg var(--walk-dur, 4500ms) linear forwards; }
+
+/* Step by step: a step rail like Guided Setup's stepper (numbered circles on a line; done = cobalt check) beside the screen */
+.ms-sg { container: ms-sg / inline-size; display: grid; gap: var(--space-4); }
+.ms-sg template { display: none; }
+.ms-sg__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.ms-sg__top .pm-btn .pm-icon { width: 14px; height: 14px; } .ms-sg__top .pm-btn[hidden] { display: none; }
+.ms-sg__body { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+@container ms-sg (min-width: 640px) { .ms-sg__body { grid-template-columns: 11rem minmax(0, 1fr); gap: var(--space-6); align-items: start; } }
+.ms-sg__rail { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; }
+.ms-sg__rail::-webkit-scrollbar { display: none; }
+@container ms-sg (min-width: 640px) { .ms-sg__rail { position: relative; flex-direction: column; gap: var(--space-4); overflow: visible; padding-top: var(--space-1); }
+  .ms-sg__rail::before { content: ""; position: absolute; left: 13px; top: 18px; bottom: 18px; width: 2px; background: var(--color-border-default); } }
+.ms-sg__step { all: unset; box-sizing: border-box; position: relative; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2) var(--space-1) 0; border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap; color: var(--color-text-secondary); }
+.ms-sg__step:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+.ms-sg__n { flex: none; position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-default), 0 0 0 3px var(--color-bg-sunken);
+  font-family: var(--font-meta); font-size: var(--type-label); font-variant-numeric: tabular-nums; }
+.ms-sg__n b, .ms-sg__n .pm-icon { grid-area: 1 / 1; font-weight: var(--weight-regular); } .ms-sg__n .pm-icon { width: 14px; height: 14px; opacity: 0; }
+.ms-sg__lab { font-size: var(--type-body-sm); line-height: var(--line-body-sm); }
+.ms-sg__step.is-done .ms-sg__n { background: var(--color-action-primary); color: var(--color-text-on-accent); box-shadow: 0 0 0 3px var(--color-bg-sunken); }
+.ms-sg__step.is-done .ms-sg__n b { opacity: 0; } .ms-sg__step.is-done .ms-sg__n .pm-icon { opacity: 1; }
+.ms-sg__step[aria-pressed="true"] { color: var(--color-text-primary); }
+.ms-sg__step[aria-pressed="true"] .ms-sg__n { background: var(--color-action-primary); color: var(--color-text-on-accent); box-shadow: 0 0 0 3px var(--color-bg-sunken), 0 0 0 5px color-mix(in srgb, var(--color-action-primary) 30%, transparent); }
+.ms-sg__step[aria-pressed="true"] .ms-sg__lab { font-weight: var(--weight-medium); }
+@media (hover: hover) { .ms-sg__step:hover { color: var(--color-text-primary); } }
+@media (prefers-reduced-motion: no-preference) { .ms-sg__n, .ms-sg__n b, .ms-sg__n .pm-icon { transition: background-color .3s ease, box-shadow .3s ease, opacity .2s ease; } }
+.ms-sg__stage { min-width: 0; display: grid; gap: var(--space-3); }
+.ms-sg__video, .ms-sg__shot { position: relative; display: block; width: 100%; aspect-ratio: 1440 / 1024; border-radius: var(--radius-md); background: var(--color-bg-elevated); box-shadow: 0 0 0 1px var(--color-border-subtle), var(--shadow-sm); }
+.ms-sg__shot[hidden], .ms-sg__explore[hidden], .ms-sg__watch[hidden] { display: none; }
+.ms-sg__shot img { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.ms-sg__hs { z-index: 2; cursor: pointer; }
+.ms-sg__hs[aria-expanded="true"] { transform: translate(-50%, -50%) scale(1.2); box-shadow: 0 0 0 2px var(--paper), 0 2px 6px rgb(11 18 32 / 30%); }
+@media (prefers-reduced-motion: no-preference) { .ms-sg__hs:not([aria-expanded="true"]) { animation: ms-hs 2.4s ease-in-out infinite; } }
+@keyframes ms-hs { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-annotation) 45%, transparent), 0 1px 3px rgb(11 18 32 / 28%); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-annotation) 0%, transparent), 0 1px 3px rgb(11 18 32 / 28%); } }
+.ms-sg__note { position: absolute; z-index: 3; width: 15rem; margin: var(--space-4) 0 0 var(--space-4); padding: var(--space-3) var(--space-4); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-md);
+  font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
+.ms-sg__note b { display: block; font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-sg__note--l { transform: translateX(calc(-100% - 2 * var(--space-4))); }
+.ms-sg__note[hidden] { display: none; }
+.ms-sg__cap { margin: 0; min-height: calc(2 * var(--line-body-sm) * var(--type-body-sm)); font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
+.ms-sg__cap b { font-weight: var(--weight-medium); color: var(--color-text-primary); }
 
 /* Charts: the system's cobalt (heatmap ramp) and inks, on a white panel */
 .ms-chart { position: relative; padding: var(--space-5); display: grid; gap: var(--space-1); align-content: start; }
@@ -852,6 +935,45 @@ MP_JS = r"""
       t.addEventListener('keydown', function (e) { var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); go(i + d, true); });
     });
     msLoop('walk', w, function () { if (!playing) { playing = true; w.classList.add('is-playing'); go(i); } }, function () { playing = false; w.classList.remove('is-playing'); clearTimeout(timer); });
+  });
+
+  // Step by step: Watch follows the video (rail + caption); Explore shows stills with hotspots; a step jumps either view
+  document.querySelectorAll('[data-sg]').forEach(function (sg) {
+    var starts = sg.dataset.starts.split(',').map(Number), steps = [].slice.call(sg.querySelectorAll('[data-sg-i]')), shots = [].slice.call(sg.querySelectorAll('[data-sg-shot]'));
+    var caps = [].map.call(sg.querySelectorAll('template[data-sg-cap]'), function (t) { return t.innerHTML; }), labs = [].map.call(sg.querySelectorAll('template[data-sg-lab]'), function (t) { return t.innerHTML; });
+    var cap = sg.querySelector('.ms-sg__cap'), video = sg.querySelector('video'), watch = sg.querySelector('.ms-sg__watch'), explore = sg.querySelector('.ms-sg__explore');
+    var modes = [].slice.call(sg.querySelectorAll('[data-sg-mode]')), playBtn = sg.querySelector('[data-sg-play]'), mode = 'watch', cur = -1, userPaused = false, seen = false;
+    var PAUSE = __PAUSE__, PLAY = __PLAY__;
+    function show(i) {
+      if (i === cur) return; cur = i;
+      steps.forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === i)); b.classList.toggle('is-done', j < i); });
+      shots.forEach(function (s, j) { s.hidden = j !== i; }); closeNotes();
+      cap.innerHTML = '<b>Step ' + (i + 1) + ' · ' + labs[i] + '.</b> ' + caps[i];
+    }
+    function stepAt(t) { var i = 0; starts.forEach(function (s, j) { if (t >= s) i = j; }); return i; }
+    function syncBtn() { var p = userPaused || video.paused; playBtn.setAttribute('aria-pressed', String(userPaused)); playBtn.innerHTML = (userPaused ? PLAY : PAUSE) + '<span>' + (userPaused ? 'Play' : 'Pause') + '</span>'; }
+    function run() { if (mode === 'watch' && seen && !userPaused && !sg.closest('[hidden]')) { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); } else video.pause(); syncBtn(); }
+    video.addEventListener('timeupdate', function () { if (mode === 'watch') show(stepAt(video.currentTime)); });
+    steps.forEach(function (b, i) { b.addEventListener('click', function () {
+      cur = -1; show(i);
+      if (mode === 'watch') { try { video.currentTime = starts[i] + 0.05; } catch (e) {} run(); }
+    }); });
+    function setMode(m) {
+      mode = m; modes.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.sgMode === m)); });
+      watch.hidden = m !== 'watch'; explore.hidden = m !== 'explore'; playBtn.hidden = m !== 'watch';
+      if (m === 'watch') { try { video.currentTime = starts[Math.max(cur, 0)] + 0.05; } catch (e) {} } run();
+    }
+    modes.forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.sgMode); }); });
+    playBtn.addEventListener('click', function () { userPaused = !userPaused; run(); });
+    // hotspots: one note open at a time; Esc or a click elsewhere closes it
+    function closeNotes(except) { sg.querySelectorAll('[data-hs]').forEach(function (h) { if (h === except) return; h.setAttribute('aria-expanded', 'false'); document.getElementById(h.getAttribute('aria-controls')).hidden = true; }); }
+    sg.querySelectorAll('[data-hs]').forEach(function (h) { h.addEventListener('click', function (e) { e.stopPropagation();
+      var open = h.getAttribute('aria-expanded') !== 'true'; closeNotes(h); h.setAttribute('aria-expanded', String(open)); document.getElementById(h.getAttribute('aria-controls')).hidden = !open; }); });
+    document.addEventListener('click', function (e) { if (!sg.contains(e.target)) closeNotes(); });
+    sg.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNotes(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; run(); }, { threshold: .35 }).observe(sg);
+    document.querySelectorAll('[data-views] > [role="tablist"] > [role="tab"]').forEach(function (t) { t.addEventListener('click', function () { setTimeout(run, 0); }); });
+    show(0); if (reduce) setMode('explore'); else syncBtn();
   });
 
   // Charts: hover a point or cell for its value; hover or focus a legend item to pick out one brand

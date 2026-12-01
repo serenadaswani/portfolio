@@ -176,7 +176,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
     section('solution', 'The solution', 'Six design decisions shaped Guided Setup.',
         vis(MP.bento())
         + sub('Step by step', 'Building a chart, from first click to the finished table.')
-        + vis(MP.walkthrough(), 'Guided Setup, step by step')),
+        + vis(MP.guided_steps(), 'Guided Setup, step by step: watch the prototype, or explore each screen')),
 
     section('engineering', 'Design × engineering', 'We designed within the backend’s rules.',
         lede('We worked within the backend’s rules for valid chart combinations, asked for a Seasons API, and surfaced features nobody knew existed, like multiple date ranges. With no PM, we ran the roadmap and triaged QA by priority across 14 weeks.')
