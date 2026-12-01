@@ -10,10 +10,15 @@ from lib import I, _l
 A = 'assets/'  # Mensio media, relative to mensio/index.html
 
 # ---------- Clip: a short muted loop in a 16:10 ImageContainer, letterboxed on the sunken surface, with a pause control ----------
-def clip(src, poster, label, w, h, caption):
+def clip(src, poster, label, w, h, caption, caps=()):
+    """caps: (start second, text) pairs, shown one at a time over the clip's bottom edge, here and in the Lightbox.
+    They repeat what the aria-label already says, so screen readers skip them."""
+    import json, html as H
+    data = f' data-caps="{H.escape(json.dumps(caps))}"' if caps else ''
     return (f'<div class="pm-media pm-media--16x10 cs-clip" data-lb-item data-lb-caption="{caption}">'
-            f'<video class="cs-clip__video" muted loop playsinline preload="metadata" width="{w}" height="{h}" poster="{poster}" aria-label="{label}" data-autoplay>'
+            f'<video class="cs-clip__video" muted loop playsinline preload="metadata" width="{w}" height="{h}" poster="{poster}" aria-label="{label}" data-autoplay{data}>'
             f'<source src="{src}" type="video/mp4"></video>'
+            + ('<p class="cs-clip__cap" aria-hidden="true"></p>' if caps else '') +
             f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm cs-clip__toggle" aria-label="Pause video" data-video-toggle>{I["pause"]}</button>'
             f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm pm-frame__expand cs-expand" data-lb-open aria-label="View larger: {caption}">{I["expand"]}</button></div>')
 
@@ -194,8 +199,17 @@ PARTS_CSS = r"""
 .cs-note { margin: 0; }
 
 /* Clip: the recording keeps its own aspect ratio inside the 16:10 well, so nothing at its edges is cropped */
-.cs-clip { background: var(--color-bg-sunken); }
-.cs-clip__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.cs-clip { background: var(--color-bg-sunken); container-type: inline-size; }
+.pm-media.cs-clip > .cs-clip__video { object-fit: contain; }
+/* Captions: one line at a time on the clip's bottom edge, clear of the Pause button; inverse, like the system's Tooltip */
+.cs-clip__cap { position: absolute; z-index: 1; left: 50%; bottom: var(--space-3); transform: translateX(-50%); width: max-content;
+  max-width: calc(100% - 2 * var(--space-10)); margin: 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-bg-inverse) 90%, transparent); color: var(--color-text-inverse);
+  font-size: var(--type-label); line-height: var(--line-label); text-align: center; text-wrap: balance; pointer-events: none; }
+.cs-clip__cap:empty { display: none; }
+@container (min-width: 480px) { .cs-clip__cap { font-size: var(--type-body-sm); line-height: var(--line-body-sm); } }
+.pr-lb__slot .cs-cliplb { position: relative; display: block; width: fit-content; max-width: 100%; margin: 0 auto; }
+.pr-lb__slot .cs-cliplb .cs-clip__cap { bottom: var(--space-16); padding: var(--space-2) var(--space-4); font-size: var(--type-body-md); line-height: var(--line-body-md); }
 .cs-clip__toggle { position: absolute; left: var(--space-2); bottom: var(--space-2); }
 .pr-lb__slot video { display: block; max-width: 100%; max-height: min(calc(100svh - 190px), 1100px); border-radius: var(--radius-sm); background: var(--color-bg-sunken); }
 
@@ -392,6 +406,17 @@ PARTS_JS = r"""
       if (e.isIntersecting) { if (!held) play(); } else if (!v.paused) v.pause(); }); }, { threshold: 0.4 }).observe(v);
     else if (!held) play();
   });
+
+  // Clip captions: the line for the current time, from the video's data-caps (also used by the Lightbox copy)
+  window.csCaps = function (v, el) {
+    var caps = JSON.parse(v.dataset.caps || '[]'), cur = -1;
+    function upd() { var t = v.currentTime, i = -1; caps.forEach(function (c, k) { if (t >= c[0]) i = k; });
+      if (i !== cur) { cur = i; el.textContent = i < 0 ? '' : caps[i][1]; } }
+    v.addEventListener('timeupdate', upd); v.addEventListener('seeked', upd); v.addEventListener('loadeddata', upd);
+    if ('requestVideoFrameCallback' in v) { var tick = function () { upd(); v.requestVideoFrameCallback(tick); }; v.requestVideoFrameCallback(tick); }
+    upd();
+  };
+  document.querySelectorAll('video[data-caps]').forEach(function (v) { var el = v.parentNode.querySelector('.cs-clip__cap'); if (el) window.csCaps(v, el); });
 
   // Scale-to-fit wells ([data-fit] = design width): content is laid out at that width, then scaled and centred to fit its box
   document.querySelectorAll('[data-fit]').forEach(function (f) {
