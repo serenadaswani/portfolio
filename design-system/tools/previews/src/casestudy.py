@@ -109,7 +109,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
         + '<h3 class="cs-h3">…but customers couldn’t get the data out on their own.</h3>'
         + lede('Data Explorer showed every option at once, so customers asked Mensio’s analysts to pull data for them.',
                'Another product designer and I co-led the redesign: Guided Setup, a step-by-step wizard with presets, shipped in 14 weeks.')
-        + vis(CS.before_after(f'{A}screens/old-addmetric.webp', 'Before: the Add Metric dialog listing every metric at once',
+        + vis(CS.before_after(f'{A}screens/old-builder-add-metric.webp', 'Before: the Add Metric dialog listing every metric at once',
                               f'{A}screens/metrics-expanded.webp', 'After: Guided Setup on the Metrics step, with a metric group chosen and its usual metrics pre-selected',
                               'Every metric in one dialog, with no order and no guidance.', 'Five steps in a fixed order, with the usual metrics pre-selected.', w=1440, h=821))),
 
@@ -139,12 +139,18 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 
     # Draft callouts on the only old screen we have (Serena will name 3–5 issues and send exports)
     section('oldbuilder', 'The old builder', 'The old builder showed every option and explained none.',
-        vis(MP.annotated(f'{A}screens/old-addmetric.webp', 1440, 821, 'The old Add Metric dialog: nine categories of metrics as checkboxes, a selection count, and Done and Cancel buttons.',
+        vis(MP.annotated(f'{A}screens/old-builder-add-metric.webp', 1440, 821, 'The old Add Metric dialog: nine categories of metrics as checkboxes, a selection count, and Done and Cancel buttons.',
                            [('No guidance', 'It says how many to pick, not which ones.', 6.6, 13.6),
                             ('Too many options', 'Every metric in one long list.', 28.6, 17.9),
                             ('Expert-only labels', 'Names assume you know the data model.', 67.4, 30.9)],
                            'The old Add Metric dialog, annotated', 'ob-ann'),
-              'The old Add Metric dialog, annotated')),
+              'The old Add Metric dialog, annotated')
+        + '<div class="cs-pair">'
+        + vis(MP.shot(f'{A}screens/old-builder-blank.webp', 1440, 821, 'The old chart builder on a new chart: an empty canvas with one Add button and three requirements to meet.'),
+              'It started from a blank canvas and one Add button.')
+        + vis(MP.shot(f'{A}screens/old-builder-chips.webp', 1440, 821, 'The old chart builder after adding a metric, date range, filter and grouping: one row of chips, all requirements checked, Fetch enabled, and the Add menu open with advanced options.'),
+              'Choices piled up as chips; Fetch unlocked once the counts were met.')
+        + '</div>'),
 
     section('interviews', 'Analyst interviews', 'We studied the analyst workflow to rebuild it for customers.',
         lede('We used Mensio daily and interviewed the two analysts who handled customer requests.')
@@ -190,9 +196,13 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
                       'Back-and-forth emails per request'])
         + '<figure class="cs-quote"><blockquote><p>“If clients could pull all of the relevant data they need themselves, that would free up a ton of time each week.”</p></blockquote>'
           '<figcaption>Analyst B, on what self-serve would change for the team</figcaption></figure>'
-        + points([('New chart types', 'Clients now use scatterplots and heatmaps the team never built for them before.'),
-                ('No more stitching', 'Multiple date ranges replace stitching several charts together in Excel.'),
-                ('Filters understood', 'Customers know where the exclusion filters are, and why they matter.')])
+        + '<div class="cs-pair">'
+        + vis(MP.shot(f'{A}screens/impact-scatterplot.webp', 1440, 1024, 'A scatterplot of average equivalency against media value by network, built from a preset.'),
+              'New chart types: a scatterplot preset analysts had never built for clients.')
+        + vis(MP.shot(f'{A}screens/impact-exclusion-filters.webp', 1440, 1024, 'The Filters step with exclusion filters for sub-verticals checked and a line explaining why to exclude them.'),
+              'Filters understood: exclusion filters now say what they remove, and why.')
+        + '</div>'
+        + lede('Multiple date ranges also replace stitching several charts together in Excel.')
         # first-person lessons (DRAFT for Serena to edit)
         + '<h3 class="cs-h3">What I learned</h3>'
         + '<div class="cs-trio">'
@@ -542,7 +552,7 @@ def tldr_story():
         f'<p class="pm-card__summary" id="tl-ann-{i}">{d}</p></div></div></li>'
         for i, (f, alt, t, d, x, y) in enumerate(MS_SHOTS))
     screens = f'<div class="pr-sfig ms-tlsfig" data-ann-fig><ol class="pr-tlsc">{rows}</ol></div>'
-    compare = before_after(f'{A}screens/old-addmetric.webp', 'The old Add Metric dialog: every metric in every category, all at once, as checkboxes.',
+    compare = before_after(f'{A}screens/old-builder-add-metric.webp', 'The old Add Metric dialog: every metric in every category, all at once, as checkboxes.',
                            f'{A}screens/metrics-expanded.webp', MS_SHOTS[1][1],
                            'Before: every metric, all at once.', 'After: one question at a time.', w=1440, h=821)
     html = ('<div class="pr-tls ms-tls">'

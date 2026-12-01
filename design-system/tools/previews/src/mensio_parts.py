@@ -86,6 +86,11 @@ def measure(items):
     return ('<section class="pm-panel ms-measure" aria-labelledby="ms-measure-h"><h4 id="ms-measure-h">How we’ll measure it</h4><ul>'
             + ''.join(f'<li>{_l("check")}<span>{t}</span></li>' for t in items) + '</ul></section>')
 
+def shot(src, w, h, alt):
+    """A screen in a frame, with ImageFrame's expand button (shared Lightbox; caption from the figure)."""
+    return (f'<div class="ms-pinwrap ms-shotwrap" data-lb-item data-lb-caption="{alt}"><img class="ms-shot" src="{src}" width="{w}" height="{h}" loading="lazy" alt="{alt}">'
+            f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm pm-frame__expand cs-expand" data-lb-open aria-label="View larger">{I["expand"]}</button></div>')
+
 # ---------- Customer groups: usage vs. self-trust ----------
 GROUPS = [('Super users', '5–10 people, about 5%', 'Live in Data Explorer, but still make mistakes they don’t know about.', 70, 12, False),
           ('Power users', 'Tweak dashboards', 'Tweak custom dashboards, but wouldn’t build a chart from scratch.', 57, 30, False),
@@ -242,13 +247,15 @@ WALK = [  # screen (None = export to come), tab label, what the customer decides
     ('flowtype', 'Choose a path', 'Preset Templates for recurring questions, or Guided Setup for everything else.'),
     ('metrics-expanded', 'Metrics', 'Pick a metric group; its usual metrics come pre-selected.'),
     ('seasons', 'Date range', 'Type dates, pick a preset range, or choose a league and season.'),
-    (None, 'Data grouping', 'Choose how the data is broken out, such as by brand, network or episode.'),
-    (None, 'Filters', 'Narrow the data, with each filter explaining what it includes and leaves out.'),
+    ('walk-data-grouping', 'Data grouping', 'Choose how the data is broken out; the most common groupings come first.'),
+    ('walk-filters', 'Filters', 'Narrow the data, with each filter explaining what it includes and leaves out.'),
     ('review', 'Review', 'Check every choice in one place, and edit any step, before fetching the data.'),
     ('viewchart', 'Your chart', 'A live chart with its own filters, not a one-off Excel file.')]
 WALK_ALT = {'flowtype': 'Create New Chart: Guided Setup or Preset Templates, then a chart style', 'metrics-expanded': 'Guided Setup’s Metrics step',
             'seasons': 'Guided Setup’s Date Range step with presets and a league and season picker', 'review': 'Guided Setup’s Review step',
-            'viewchart': 'The finished table with its own filters'}
+            'viewchart': 'The finished table with its own filters',
+            'walk-data-grouping': 'Guided Setup’s Data Grouping step: frequently selected groupings as checkboxes, other options below',
+            'walk-filters': 'Guided Setup’s Filters step: frequently selected filters, each with a line explaining what it does'}
 
 def walkthrough():
     tabs = ''.join(
