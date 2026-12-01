@@ -511,10 +511,16 @@ def tldr_story():
             + '</ol></div>')
     research_after = MP.callout('Design goal', 'Have the product ask the questions an analyst would.')
     # Roadmap: just wish -> what we built (the evidence lives in the Detailed view)
-    road = ('<div class="ms-chat"><p class="ms-chat__k"><span>Stakeholders wanted</span><span>We built</span></p><ol class="ms-chat__ol">'
-            + ''.join(f'<li><p class="ms-chat__w">{w}</p>{link}{step(b_)}</li>' for w, b_ in [
-                ('A left-to-right flow', 'Guided Setup'), ('Only what’s relevant', 'Options per step'), ('Pre-set views', 'Six presets')])
-            + '</ol></div>')
+    # Roadmap: the stakeholders' wishes as a wishlist card; each wish points to what we built (evidence lives in Detailed).
+    # One grid: the card is drawn behind column 1, so every wish lines up with its arrow and result.
+    WISH = [('A left-to-right flow', 'Guided Setup'), ('Only what’s relevant', 'Options per step'), ('Pre-set views', 'Six presets')]
+    road = ('<div class="ms-wish"><span class="ms-wish__card" aria-hidden="true"></span>'
+            f'<p class="ms-wish__h">{_l("star")}Stakeholder wishlist</p><p class="ms-wish__bh">We built</p>'
+            + ''.join(f'<p class="ms-wish__i{" ms-wish__i--last" if i == len(WISH) - 1 else ""}" style="--r:{i + 2};--rn:{2 * i + 2}"><span class="ms-wish__box" aria-hidden="true"></span>{w}</p>'
+                      f'<span class="ms-chat__line ms-wish__l" style="--r:{i + 2}" aria-hidden="true">{_l("arrow-right")}</span>'
+                      f'<p class="ms-chat__s ms-wish__s" style="--r:{i + 2};--rn:{2 * i + 3}">{_l("corner-down-right", "pm-icon ms-chat__sic")}{b_}</p>'
+                      for i, (w, b_) in enumerate(WISH))
+            + '</div>')
     rows = ''.join(
         f'<li><div class="pr-tlsc__img ms-pinwrap"><img class="ms-shot" src="{A}screens/{f}.webp" width="1440" height="1024" loading="lazy" alt="{alt}">'
         f'<button type="button" class="pr-mk pr-mk--btn" data-ann="{i}" style="left:{x}%;top:{y}%" aria-label="Annotation {i + 1}: {t}" aria-describedby="tl-ann-{i}">{i + 1}</button></div>'
@@ -529,7 +535,7 @@ def tldr_story():
     html = ('<div class="pr-tls ms-tls">'
             + blk('problem', 'The problem', 'Every custom chart went through an analyst.',
                   'Customers emailed a one-line request, and it became eight steps across two people and three tools. Now the customer does it alone, in six.',
-                  problem, '#problem', 'See the request, before and after', wide=True)
+                  problem, '#problem', 'See the request, before and after')
             + blk('research', 'Research', 'The process lived in analysts’ heads.',
                   'We expected customer pain points and found analysts doing the work. They asked every customer the same follow-ups, and none of it was written down.',
                   asks, '#interviews', 'See the research', after=research_after)
@@ -588,6 +594,30 @@ MS_TL_CSS = """
   background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-sm);
   font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-action-selected-text); }
 .ms-chat__sic { display: none; flex: none; width: 14px; height: 14px; color: var(--color-text-tertiary); }
+/* Roadmap wishlist: a paper-white card listing the wishes (empty checkboxes), drawn behind grid column 1 */
+.ms-wish { display: grid; grid-template-columns: auto minmax(var(--space-6), 1fr) 9rem; column-gap: var(--space-2); row-gap: var(--space-2); align-items: center; }
+.ms-wish__card { grid-column: 1; grid-row: 1 / span 4; align-self: stretch; border-radius: var(--radius-md); background: var(--color-bg-elevated);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-sm); }
+.ms-wish__h { grid-column: 1; grid-row: 1; margin: 0; padding: var(--space-4) var(--space-5) var(--space-1); display: flex; align-items: center; gap: var(--space-2);
+  font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-border-subtle); margin-inline: 0; padding-bottom: var(--space-3); }
+.ms-wish__h .pm-icon { width: 16px; height: 16px; color: var(--color-action-selected-text); }
+.ms-wish__bh { grid-column: 3; grid-row: 1; align-self: end; margin: 0 0 var(--space-3); font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.ms-wish__i { grid-column: 1; grid-row: var(--r); margin: 0; padding: var(--space-2) var(--space-5); display: flex; align-items: center; gap: var(--space-3);
+  font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-primary); }
+.ms-wish__box { flex: none; width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--color-border-strong); }
+.ms-wish__i--last { padding-bottom: var(--space-4); }
+.ms-wish__l { grid-column: 2; grid-row: var(--r); }
+.ms-wish__s { grid-column: 3; grid-row: var(--r); }
+@container pr-tlv (max-width: 439px) {
+  .ms-wish { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .ms-wish > * { grid-column: 1; }
+  .ms-wish__card { grid-row: 1 / span 7; }
+  .ms-wish__bh, .ms-wish__l { display: none; }
+  .ms-wish__i, .ms-wish__i--last { grid-row: var(--rn); padding-bottom: 0; }
+  .ms-wish__s { grid-row: var(--rn); margin: var(--space-1) var(--space-5) var(--space-3) calc(var(--space-5) + 14px + var(--space-3)); background: none; box-shadow: none; padding: 0; }
+  .ms-wish .ms-chat__sic { display: block; }
+}
 /* Narrow stage: each row stacks, and the step hangs under its item with a corner arrow */
 @container pr-tlv (max-width: 439px) {
   .ms-chat__k span:last-child, .ms-chat__line { display: none; }

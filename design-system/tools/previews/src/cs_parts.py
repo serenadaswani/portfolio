@@ -60,7 +60,7 @@ def _after(hidden=True):
 def timeline(stacked=False, uid=''):
     """Fig. 2. Default: a Before | After toggle. stacked=True (TL;DR): Before above After, each with its own label and
     facts, no toggle; After plays through each time it scrolls into view. uid keeps SVG ids unique per copy."""
-    VW, LT, LH = 680, 0, 120
+    VW, LT, LH = 680, 0, (100 if stacked else 120)
     xs = [134 + i * 68 for i in range(8)]
     yc = [LT + LH * k + LH / 2 for k in range(3)]
     pts = [(xs[i], yc[s[0]]) for i, s in enumerate(STEPS8)]
@@ -243,6 +243,11 @@ PARTS_CSS = r"""
 .cs-tl__part { display: grid; gap: var(--space-4); }
 .cs-tl__part + .cs-tl__part { padding-top: var(--space-8); border-top: 1px solid var(--color-border-subtle); }
 .cs-tl__k { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+/* Stacked is the TL;DR summary: just the drawing (labels on it), no step panel; the phone list drops its descriptions */
+.cs-tl--stacked .cs-tla .cs-tl__sum, .cs-tl--stacked .cs-tl__detail, .cs-tl--stacked .cs-tl__list .cs-tl__d, .cs-tl--stacked .cs-tl__narrow .cs-tl__sum { display: none; }
+.cs-tl--stacked .cs-tl__bar { margin-top: var(--space-1); }
+.cs-tl--stacked .cs-tl__part + .cs-tl__part { padding-top: var(--space-6); }
+.cs-tl--stacked { gap: var(--space-6); }
 .cs-tl template { display: none; }
 .cs-tl__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); }
 /* Toggle and facts share a row only when both fit; each fact stays on one line */
