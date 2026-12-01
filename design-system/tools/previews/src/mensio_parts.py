@@ -325,7 +325,8 @@ def guided_steps():
             '<div class="ms-sg__top"><div class="pm-tabs pm-tabs--segmented ms-seg2"><div class="pm-tabs__list" role="group" aria-label="View">'
             '<button type="button" class="pm-tabs__tab" aria-pressed="true" data-sg-mode="watch">Watch</button>'
             '<button type="button" class="pm-tabs__tab" aria-pressed="false" data-sg-mode="explore">Explore</button></div></div>'
-            f'<button type="button" class="pm-btn pm-btn--ghost pm-btn--sm" data-sg-play aria-pressed="false">{_l("pause")}<span>Pause</span></button></div>'
+            f'<div class="ms-sg__acts"><button type="button" class="pm-btn pm-btn--ghost pm-btn--sm" data-sg-play aria-pressed="false">{_l("pause")}<span>Pause</span></button>'
+            f'<button type="button" class="pm-btn pm-btn--ghost pm-btn--icon pm-btn--sm" data-sg-full aria-label="View full screen" title="View full screen">{_l("maximize-2")}</button></div></div>'
             f'<div class="ms-sg__body"><ol class="ms-sg__rail" aria-label="Guided Setup steps">{rail}</ol><div class="ms-sg__stage">'
             f'<div class="ms-sg__watch"><video class="ms-sg__video" muted playsinline loop preload="metadata" poster="{A}screens/prototype-poster.webp" '
             f'aria-label="Prototype: building a chart in Guided Setup, from Create to the finished table"><source src="{A}prototype.mp4" type="video/mp4"></video></div>'
@@ -689,6 +690,14 @@ MP_CSS = r"""
 .ms-sg template { display: none; }
 .ms-sg__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .ms-sg__top .pm-btn .pm-icon { width: 14px; height: 14px; } .ms-sg__top .pm-btn[hidden] { display: none; }
+.ms-sg__acts { display: flex; align-items: center; gap: var(--space-1); }
+/* Expanded: the whole figure (rail, screen, caption) fills the window on the canvas colour, the screen as large as fits */
+html.ms-noscroll { overflow: hidden; }
+.ms-sg.is-expanded { position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: var(--space-6) var(--space-8); background: var(--color-bg-canvas); align-content: start; overflow: auto; }
+@container ms-sg (min-width: 640px) { .ms-sg.is-expanded .ms-sg__body { grid-template-columns: 13rem minmax(0, 1fr); } }
+.ms-sg.is-expanded .ms-sg__stage { max-width: calc((100svh - 11rem) * 1.406); }
+.ms-sg.is-expanded .ms-sg__cap { font-size: var(--type-body-md); line-height: var(--line-body-md); }
+.ms-sg.is-expanded .ms-sg__n { box-shadow: inset 0 0 0 1px var(--color-border-default), 0 0 0 3px var(--color-bg-canvas); }
 .ms-sg__body { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
 @container ms-sg (min-width: 640px) { .ms-sg__body { grid-template-columns: 11rem minmax(0, 1fr); gap: var(--space-6); align-items: start; } }
 .ms-sg__rail { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; }
@@ -965,6 +974,17 @@ MP_JS = r"""
     }
     modes.forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.sgMode); }); });
     playBtn.addEventListener('click', function () { userPaused = !userPaused; run(); });
+    // Expand: the whole figure fills the window (an in-page overlay, so it works in every browser and embedded view);
+    // Esc or the button closes it, focus stays on the button, the page behind doesn't scroll
+    var fullBtn = sg.querySelector('[data-sg-full]'), MAX = __MAX__, MIN = __MIN__;
+    function expand(on) {
+      sg.classList.toggle('is-expanded', on); document.documentElement.classList.toggle('ms-noscroll', on);
+      fullBtn.innerHTML = on ? MIN : MAX; fullBtn.setAttribute('aria-label', on ? 'Exit full screen' : 'View full screen'); fullBtn.title = fullBtn.getAttribute('aria-label');
+      sg.setAttribute('aria-modal', on ? 'true' : 'false'); if (on) sg.setAttribute('role', 'dialog'); else sg.removeAttribute('role');
+      if (on) { seen = true; } run(); fullBtn.focus();
+    }
+    fullBtn.addEventListener('click', function () { expand(!sg.classList.contains('is-expanded')); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sg.classList.contains('is-expanded')) expand(false); });
     // hotspots: one note open at a time; Esc or a click elsewhere closes it
     function closeNotes(except) { sg.querySelectorAll('[data-hs]').forEach(function (h) { if (h === except) return; h.setAttribute('aria-expanded', 'false'); document.getElementById(h.getAttribute('aria-controls')).hidden = true; }); }
     sg.querySelectorAll('[data-hs]').forEach(function (h) { h.addEventListener('click', function (e) { e.stopPropagation();
@@ -995,4 +1015,4 @@ MP_JS = r"""
     });
   });
 """
-MP_JS = MP_JS.replace('__PLAY__', repr(I['play'])).replace('__PAUSE__', repr(I['pause']))
+MP_JS = MP_JS.replace('__PLAY__', repr(I['play'])).replace('__PAUSE__', repr(I['pause'])).replace('__MAX__', repr(_l('maximize-2'))).replace('__MIN__', repr(_l('minimize-2')))
