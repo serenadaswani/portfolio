@@ -115,7 +115,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 
     section('assumption', 'Starting assumption', 'We assumed customers were our primary users. We were wrong.',
         # customer groups came first (Serena): the first analytics-team conversations sorted customers into groups
-        lede('The analytics team first sorted customers into four groups by how they use Mensio.')
+        lede('Our stakeholder interviews with the analytics team came first. What we heard led us to sort customers into four buckets by how they use Mensio.')
         + vis(MP.customer_map(), 'How often they use Mensio vs. how much they trust themselves')
         + lede('We planned to start with customer pain points. Those conversations changed that.')
         # Each panel holds its evidence (Serena, 2026-11-30): the emails customers sent analysts in What we assumed,
@@ -158,7 +158,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 
     section('roadmap', 'Wishlist to roadmap', 'We merged stakeholder requests and research findings into one roadmap.',
         lede('Stakeholders brought a wishlist. We kept what the interviews backed up.')
-        + vis(MP.wizard(), 'The stakeholders’ left-to-right vision')
+        + vis(MP.wizard(), 'The stakeholders’ left-to-right vision: one decision at a time')
         + CS.roadmap([('Streamlined left-to-right flow', 'Build a chart in sequence, not all at once', 'Same questions, every request', 'Analysts asked the same follow-ups, in the same order', 'Guided Setup', 'Five sequential steps, from metrics to review'),
                       ('Show only what’s relevant', 'Guide customers through filter choices', 'Hidden nuances in data', 'Filters confused customers; 1 in 3 requests needed rework', 'Progressive options', 'Each step shows only what fits, with tooltips and guardrails'),
                       ('Offer pre-set views', 'Answers to the questions customers ask most', 'Repeated requests', 'Most were a metric plus a brand or program', 'Six presets', 'Based on the most common use cases')])

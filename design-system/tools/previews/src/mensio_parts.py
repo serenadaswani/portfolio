@@ -111,22 +111,11 @@ def customer_map():
 WIZ = ['Chart type', 'Metrics', 'Data groupings', 'Date range', 'Filters', 'Schedule', 'Review']  # Serena, 2026-11-30
 def _sk(w, cls=''): return f'<i class="ms-sk{cls}" style="width:{w}%"></i>'
 def wizard():
-    steps = ''.join(f'<li><span class="ms-wiz__dot"><b>{i + 1}</b>{_l("check")}</span><span class="ms-wiz__lab">{s}</span></li>' for i, s in enumerate(WIZ))
-    panes = ['<div class="ms-wiz__g3">' + '<div class="ms-wiz__tile"></div>' * 6 + '</div>',                                    # chart type
-             f'<div class="ms-wiz__g2"><div class="ms-wiz__card">{_sk(52)}</div><div class="ms-wiz__card">{_sk(64)}</div></div>',      # metrics
-             '<div class="ms-wiz__rows">' + ''.join(f'<div class="ms-wiz__row"><span class="ms-wiz__cb"></span>{_sk(w)}</div>' for w in (44, 58, 36)) + '</div>',  # groupings
-             '<div class="ms-wiz__g2">' + ''.join(f'<div class="ms-wiz__dd">{_sk(w)}{_l("calendar")}</div>' for w in (46, 52)) + '</div>',  # date range
-             '<div class="ms-wiz__rows">' + ''.join(f'<div class="ms-wiz__dd">{_sk(w)}{_l("chevron-down")}</div>' for w in (40, 54)) + '</div>',  # filters
-             '<div class="ms-wiz__rows">' + f'<div class="ms-wiz__dd">{_sk(38)}{_l("chevron-down")}</div>' + f'<div class="ms-wiz__row"><span class="ms-wiz__cb"></span>{_sk(50)}</div></div>',  # schedule
-             '<div class="ms-wiz__rows">' + ''.join(f'<div class="ms-wiz__sum">{_sk(22)}{_sk(w)}</div>' for w in (48, 36, 54)) + '</div>']  # review
-    body = ''.join(f'<div class="ms-wiz__pane"><div class="ms-wiz__ph"><p class="ms-wiz__pk">Step {i + 1} of {len(WIZ)}</p><p class="ms-wiz__pt">{WIZ[i]}</p></div>{p}</div>' for i, p in enumerate(panes))
-    return ('<div class="ms-wiz" data-wiz>'
-            '<div class="ms-wiz__win" role="img" aria-label="Animation of the seven-step wizard stakeholders asked for: Chart type, Metrics, Data groupings, Date range, Filters, Schedule and Review, then Submit.">'
-            f'<div class="ms-wiz__bar">{_sk(30)}{_l("x")}</div>'
-            f'<ol class="ms-wiz__steps" aria-hidden="true">{steps}<span class="ms-wiz__track"><span class="ms-wiz__fill"></span></span></ol>'
-            f'<div class="ms-wiz__body" aria-hidden="true">{body}<div class="ms-wiz__done"><span>{_l("check")}</span>Chart ready</div></div>'
-            '<div class="ms-wiz__foot" aria-hidden="true"><span class="ms-wiz__btn">Back</span><span class="ms-wiz__btn ms-wiz__btn--primary"><span class="ms-wiz__l1">Next</span><span class="ms-wiz__l2">Submit</span></span></div>'
-            '</div>' + _pause('wiz') + '</div>')
+    """The stakeholders' left-to-right vision as a process, not a UI (Serena, 2026-11-30: don't give away the wizard):
+    seven chevron segments that fill one after another, left to right, then loop. Below a 560px stage they stack as a list."""
+    segs = ''.join(f'<li class="ms-lr__seg"><span class="ms-lr__n"><b>{i + 1}</b>{_l("check")}</span><span class="ms-lr__lab">{t}</span></li>' for i, t in enumerate(WIZ))
+    return ('<div class="ms-lr" data-wiz><ol class="ms-lr__steps" aria-label="The flow stakeholders asked for, left to right: ' + ', '.join(WIZ) + '">'
+            + segs + '</ol>' + _pause('wiz') + '</div>')
 
 # ---------- Navigating the mess: each key turn as one wireframe that animates from what we explored to what shipped ----------
 # One visual language for all three (Serena, 2026-11-30): the same dialog, option cards, vertical stepper and skeleton bars,
@@ -164,11 +153,12 @@ def _scene_six():
     page header as Schedule Report; Review renumbers from 6 to 5."""
     labels = ['Metrics', 'Date range', 'Data grouping', 'Filters']
     steps = ''.join(_vs(i + 1, l, ' is-done') for i, l in enumerate(labels))
-    steps += f'<div class="ms-a-out ms-a-out--step">{_vs(5, "Schedule", " ms-wf__vs--hi")}</div>'
-    steps += _vs(0, 'Review', ' is-on', num='<span class="ms-a-fade">6</span><span class="ms-a-in">5</span>')
+    steps += f'<div class="ms-a-out ms-a-out--step">{_vs(5, "Schedule", " is-on ms-wf__vs--hi")}</div>'
+    steps += ('<div class="ms-wf__vs ms-wf__vs--rv"><span class="ms-wf__vsbg ms-a-in"></span>'
+              '<span class="ms-wf__nd"><span class="ms-wf__ndbg ms-a-in"></span><span class="ms-a-fade">6</span><span class="ms-a-in ms-wf__ndw">5</span></span><span>Review</span></div>')
     page = f'<div class="ms-wf__page"><div class="ms-wf__pbar"><b>mensio</b></div><div class="ms-wf__pbody">{_bars(30)}<div class="ms-wf__chartph"></div></div><span class="ms-wf__dim ms-wf__dim--on"></span></div>'
     dlg = (f'<div class="ms-wf__win ms-wf__win--six">{_head("Create New Chart", "Guided Setup · Table")}'
-           f'<div class="ms-wf__split"><div class="ms-wf__vstep">{steps}</div><div class="ms-wf__pane"><p class="ms-wf__t">Review</p>{_bars(80, 64, 88, 50, 72)}</div></div></div>')
+           f'<div class="ms-wf__split"><div class="ms-wf__vstep">{steps}</div><div class="ms-wf__pane"><p class="ms-wf__t ms-wf__swap"><span class="ms-a-fade">Schedule</span><span class="ms-a-in">Review</span></p>{_bars(80, 64, 88, 50, 72)}</div></div></div>')
     fly = f'<span class="ms-wf__flybox"><span class="ms-wf__fly ms-a-fly" data-fly>{_l("calendar")}<span>Schedule Report</span></span></span>'
     return page + dlg + fly
 
@@ -210,14 +200,15 @@ def _from(ns):
     if not ns: return ''
     return ('<p class="ms-bc__from"><span class="pm-meta-text">From</span>'
             + ''.join(f'<a class="pm-badge ms-bc__chip" href="#interviews" data-goto-ins="{n - 1}">Finding {n}</a>' for n in ns) + '</p>')
+def _top(num, ns): return f'<div class="ms-bc__top"><span class="pm-meta-text">{num}</span>{_from(ns)}</div>'
 
 def bento():
     seg = ('<ol class="ms-seg-steps" aria-label="Six steps: ' + ', '.join(s.replace('&amp;', '&') for s in SEG) + '">'
            + ''.join(f'<li><span class="ms-seg-steps__bar"><i></i></span><span class="ms-seg-steps__lab">{s}</span></li>' for s in SEG) + '</ol>')
-    cells = (f'<article class="pm-panel ms-bc ms-bc--wide"><header><span class="pm-meta-text">01</span><h4>One path from question to chart</h4>'
-             f'<p>Every chart follows the same six steps, in the order analysts asked their follow-ups, ending in one review before the data is fetched.</p>{_from([1])}</header>{seg}</article>')
+    cells = (f'<article class="pm-panel ms-bc ms-bc--wide"><header>{_top("01", [1])}<h4>One path from question to chart</h4>'
+             f'<p>Every chart follows the same six steps, in the order analysts asked their follow-ups, ending in one review before the data is fetched.</p></header>{seg}</article>')
     for k, (area, t, d, img, alt, ar, iw, (tx, ty), ns) in enumerate(BENTO):
-        cells += (f'<article class="pm-panel ms-bc ms-bc--{area}"><header><span class="pm-meta-text">{k + 2:02d}</span><h4>{t}</h4><p>{d}</p>{_from(ns)}</header>'
+        cells += (f'<article class="pm-panel ms-bc ms-bc--{area}"><header>{_top(f"{k + 2:02d}", ns)}<h4>{t}</h4><p>{d}</p></header>'
                   f'<div class="ms-bc__fr" style="aspect-ratio:{ar}"><img src="{A}{img}" alt="{alt}" loading="lazy" decoding="async" '
                   f'style="width:{iw}%;transform:translate({tx}%,{ty}%)"></div></article>')
     return f'<div class="ms-bento-wrap"><div class="ms-bento" data-bento>{cells}</div></div>' + _pause('bento')
@@ -405,57 +396,27 @@ MP_CSS = r"""
 }
 @container ms-map (max-width: 479px) { .ms-map__plot { aspect-ratio: 1 / 1; } }
 
-/* Wizard animation: the window is a mockup built from tokens; the stepper fills in cobalt as it advances */
-.ms-wiz { container: ms-wiz / inline-size; }
-.ms-wiz__win { max-width: 640px; margin: 0 auto; display: grid; border-radius: var(--radius-md); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-sm); overflow: hidden; }
-.ms-wiz__bar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-subtle); color: var(--color-text-tertiary); }
-.ms-wiz__bar .pm-icon { width: 14px; height: 14px; }
-.ms-wiz__steps { position: relative; list-style: none; margin: 0; padding: var(--space-5) var(--space-4) var(--space-4); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.ms-wiz__steps li { position: relative; z-index: 1; display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
-.ms-wiz__dot { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-default), 0 0 0 4px var(--color-bg-elevated);
-  font-family: var(--font-meta); font-size: var(--type-label); font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
-.ms-wiz__dot b, .ms-wiz__dot .pm-icon { grid-area: 1 / 1; font-weight: var(--weight-regular); } .ms-wiz__dot .pm-icon { width: 12px; height: 12px; opacity: 0; }
-.ms-wiz__lab { font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
-.ms-wiz__steps li.is-current .ms-wiz__dot { background: var(--color-action-primary); color: var(--color-text-on-accent); box-shadow: 0 0 0 4px var(--color-bg-elevated); }
-.ms-wiz__steps li.is-current .ms-wiz__lab { color: var(--color-text-primary); }
-.ms-wiz__steps li.is-done .ms-wiz__dot { background: var(--color-action-primary); color: var(--color-text-on-accent); box-shadow: 0 0 0 4px var(--color-bg-elevated); }
-.ms-wiz__steps li.is-done .ms-wiz__dot b { opacity: 0; } .ms-wiz__steps li.is-done .ms-wiz__dot .pm-icon { opacity: 1; }
-.ms-wiz__track { position: absolute; z-index: 0; left: calc(var(--space-4) + (100% - 2 * var(--space-4)) / 14); right: calc(var(--space-4) + (100% - 2 * var(--space-4)) / 14); top: calc(var(--space-5) + 11px); height: 2px; background: var(--color-border-default); }
-.ms-wiz__fill { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--color-action-primary); }
-.ms-wiz__body { position: relative; height: 13.5rem; overflow: hidden; margin: 0; border-top: 1px solid var(--color-border-subtle); }  /* fixed height: content never runs under the footer */
-.ms-wiz__ph { display: grid; gap: 2px; margin-bottom: var(--space-4); }
-.ms-wiz__pk { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
-.ms-wiz__pt { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.ms-wiz__pane { position: absolute; inset: 0; padding: var(--space-4); opacity: 0; transform: translateX(12px); }
-.ms-wiz__pane.is-on { opacity: 1; transform: none; } .ms-wiz__pane.is-past { transform: translateX(-12px); }
-.ms-wiz__g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-.ms-wiz__g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
-.ms-wiz__card, .ms-wiz__dd, .ms-wiz__row { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-3); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--color-border-default); }
-.ms-wiz__card { min-height: 4rem; align-items: flex-start; } .ms-wiz__card:first-child { box-shadow: inset 0 0 0 2px var(--color-action-primary); background: var(--color-action-selected-bg); }
-.ms-wiz__tile { aspect-ratio: 3 / 1; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--color-border-default); } .ms-wiz__tile:first-child { box-shadow: inset 0 0 0 2px var(--color-action-primary); background: var(--color-action-selected-bg); }
-.ms-wiz__rows { display: grid; gap: var(--space-2); }
-.ms-wiz__sum { display: grid; grid-template-columns: 30% 1fr; gap: var(--space-3); align-items: center; padding: var(--space-3); border-bottom: 1px solid var(--color-border-subtle); }
-.ms-wiz__lab { text-wrap: balance; }
-.ms-wiz__row { padding-block: var(--space-2); } .ms-wiz__cb { flex: none; width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--color-border-control); }
-.ms-wiz__dd { justify-content: space-between; padding-block: var(--space-3); color: var(--color-text-tertiary); } .ms-wiz__dd .pm-icon { width: 14px; height: 14px; flex: none; }
-.ms-wiz__done { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); opacity: 0;
-  font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.ms-wiz__done span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--color-state-success-bg); color: var(--color-state-success); }
-.ms-wiz__done .pm-icon { width: 16px; height: 16px; }
-.ms-wiz.is-done .ms-wiz__pane { opacity: 0; } .ms-wiz.is-done .ms-wiz__done { opacity: 1; }
-.ms-wiz__foot { position: relative; z-index: 1; display: flex; justify-content: space-between; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border-subtle); background: var(--color-bg-elevated); }
-.ms-wiz__btn { display: inline-grid; align-items: center; justify-items: center; width: 5.5rem; height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-sm); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-button);
-  font-size: var(--type-label); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.ms-wiz__btn--primary { background: var(--color-action-primary); box-shadow: none; color: var(--color-text-on-accent); }
-.ms-wiz__btn--primary.is-press { background: var(--color-action-pressed); }
-.ms-wiz__l1, .ms-wiz__l2 { grid-area: 1 / 1; } .ms-wiz__l2 { opacity: 0; }
-.ms-wiz[data-last] .ms-wiz__l1 { opacity: 0; } .ms-wiz[data-last] .ms-wiz__l2 { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) {
-  .ms-wiz__pane { transition: opacity .35s ease, transform .35s cubic-bezier(.22,1,.36,1); } .ms-wiz__done { transition: opacity .3s ease; }
-  .ms-wiz__fill { transition: width .5s cubic-bezier(.22,1,.36,1); } .ms-wiz__dot, .ms-wiz__dot b, .ms-wiz__dot .pm-icon { transition: background-color .3s ease, opacity .2s ease; } }
-@container ms-wiz (max-width: 479px) { .ms-wiz__lab { display: none; } .ms-wiz__steps li.is-current .ms-wiz__lab { display: block; position: absolute; top: calc(100% + var(--space-1)); left: 50%; transform: translateX(-50%); white-space: nowrap; }
-  .ms-wiz__steps { padding-bottom: var(--space-8); } .ms-wiz__g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ms-wiz__g3 .ms-wiz__tile:nth-child(n+5) { display: none; } }
-@container ms-wiz (max-width: 559px) { .ms-wiz__lab { display: none; } .ms-wiz__steps li.is-current .ms-wiz__lab { display: block; position: absolute; top: calc(100% + var(--space-1)); left: 50%; transform: translateX(-50%); white-space: nowrap; } .ms-wiz__steps { padding-bottom: var(--space-8); } }
+/* Left-to-right flow: chevron segments (pending: elevated · current: cobalt · done: selection tint with a check) */
+.ms-lr { container: ms-lr / inline-size; }
+.ms-lr__steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.ms-lr__seg { display: flex; align-items: center; gap: var(--space-3); min-height: 3rem; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--color-bg-elevated); color: var(--color-text-secondary); box-shadow: var(--shadow-xs); }
+.ms-lr__n { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--color-border-default); font-family: var(--font-meta); font-size: var(--type-label); font-variant-numeric: tabular-nums; }
+.ms-lr__n b, .ms-lr__n .pm-icon { grid-area: 1 / 1; font-weight: var(--weight-regular); } .ms-lr__n .pm-icon { width: 12px; height: 12px; opacity: 0; }
+.ms-lr__lab { font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); text-wrap: balance; }
+.ms-lr__seg.is-current { background: var(--color-action-primary); color: var(--color-text-on-accent); }
+.ms-lr__seg.is-current .ms-lr__n { box-shadow: inset 0 0 0 1.5px currentColor; }
+.ms-lr__seg.is-done { background: var(--color-action-selected-bg); color: var(--color-action-selected-text); }
+.ms-lr__seg.is-done .ms-lr__n { background: var(--color-action-primary); color: var(--color-text-on-accent); box-shadow: none; }
+.ms-lr__seg.is-done .ms-lr__n b { opacity: 0; } .ms-lr__seg.is-done .ms-lr__n .pm-icon { opacity: 1; }
+@container ms-lr (min-width: 560px) {
+  .ms-lr__steps { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+  .ms-lr__seg { --tip: 12px; flex-direction: column; justify-content: center; gap: var(--space-2); min-height: 6.5rem; padding: var(--space-3) calc(var(--tip) + var(--space-2)); border-radius: 0; text-align: center; box-shadow: none;
+    clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%, var(--tip) 50%); margin-right: calc(var(--tip) * -1 + 3px); }
+  .ms-lr__seg:first-child { clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%); border-radius: var(--radius-sm) 0 0 var(--radius-sm); padding-left: var(--space-3); }
+  .ms-lr__seg:last-child { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--tip) 50%); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding-right: var(--space-3); margin-right: 0; }
+  .ms-lr__lab { font-size: var(--type-label); line-height: var(--line-label); }
+}
+@media (prefers-reduced-motion: no-preference) { .ms-lr__seg, .ms-lr__n, .ms-lr__n b, .ms-lr__n .pm-icon { transition: background-color .35s ease, color .35s ease, opacity .25s ease; } }
 
 /* Navigating the mess: animated wireframes (explored → final), the key turn beside each from 768px */
 .ms-exs { display: grid; gap: var(--space-8); }
@@ -512,6 +473,11 @@ MP_CSS = r"""
 .ms-wf__dim--on { opacity: 1; }
 .ms-wf__chartph { height: 12em; margin-top: 1em; border-radius: .5em; box-shadow: inset 0 0 0 .1em var(--color-border-subtle); }
 /* The chip that travels from the stepper into the header (--fx/--fy: its start, relative to where it lands) */
+.ms-wf__vs--rv { position: relative; } .ms-wf__vs--rv > :not(.ms-wf__vsbg) { position: relative; }
+.ms-wf__vsbg { position: absolute; inset: 0; border-radius: .4em; background: var(--color-action-selected-bg); }
+.ms-wf__vs--rv .ms-wf__nd { position: relative; } .ms-wf__ndbg { position: absolute; inset: 0; border-radius: 50%; background: var(--color-action-primary); }
+.ms-wf__ndw { position: relative; color: var(--color-text-on-accent); }
+.ms-wf__swap { display: grid; } .ms-wf__swap > span { grid-area: 1 / 1; }
 .ms-wf__flybox { position: absolute; z-index: 3; top: 0; right: 1.2em; height: 2.7em; display: flex; align-items: center; pointer-events: none; }  /* the nav bar's height: the chip lands centred in it */
 .ms-wf__fly { --fx: 0px; --fy: 0px; display: inline-flex; align-items: center; gap: .35em; padding: .3em .55em; border-radius: .4em; background: var(--color-bg-elevated);
   box-shadow: inset 0 0 0 .15em var(--color-annotation), var(--shadow-sm); font-size: .8em; line-height: 1.3; font-weight: var(--weight-medium); color: var(--color-text-primary); white-space: nowrap; opacity: 0; }
@@ -553,7 +519,8 @@ MP_CSS = r"""
 .ms-bc h4 { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
 .ms-bc header p { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
 .ms-bc--wide { padding-bottom: var(--space-5); }
-.ms-bc__from { margin: var(--space-2) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.ms-bc__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 24px; }
+.ms-bc__from { margin: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-1) var(--space-2); }
 .ms-bc__chip { text-decoration: none; cursor: pointer; }
 @media (hover: hover) { .ms-bc__chip:hover { box-shadow: inset 0 0 0 1px var(--color-border-strong); color: var(--color-text-primary); } }
 .ms-bc__chip:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
@@ -692,29 +659,19 @@ MP_JS = r"""
       d.addEventListener('focus', function () { on(d); }); d.addEventListener('blur', function () { on(null); }); });
   });
 
-  // Wizard animation: steps itself through six steps, shows "Chart ready", then loops
+  // Left-to-right flow: the segments fill one after another, hold complete, then start again
   document.querySelectorAll('[data-wiz]').forEach(function (wz) {
-    var steps = [].slice.call(wz.querySelectorAll('.ms-wiz__steps li')), panes = [].slice.call(wz.querySelectorAll('.ms-wiz__pane'));
-    var fill = wz.querySelector('.ms-wiz__fill'), next = wz.querySelector('.ms-wiz__btn--primary'), N = steps.length, i = 0, timers = [], running = false;
-    function later(fn, t) { timers.push(setTimeout(fn, t)); }
-    function render() {
-      steps.forEach(function (s, k) { s.classList.toggle('is-done', k < i); s.classList.toggle('is-current', k === i); });
-      panes.forEach(function (p, k) { p.classList.toggle('is-on', k === i); p.classList.toggle('is-past', k < i); });
-      fill.style.setProperty('--p', i / (N - 1)); wz.toggleAttribute('data-last', i === N - 1);
-    }
-    function cycle() {
+    var segs = [].slice.call(wz.querySelectorAll('.ms-lr__seg')), N = segs.length, i = 0, t = null, running = false;
+    function render() { segs.forEach(function (s, k) { s.classList.toggle('is-done', k < i); s.classList.toggle('is-current', k === i); }); }
+    function tick() {
       if (!running) return;
-      later(function () {
-        next.classList.add('is-press'); later(function () { next.classList.remove('is-press'); }, 160);
-        later(function () {
-          if (i < N - 1) { i++; render(); cycle(); return; }
-          steps.forEach(function (s) { s.classList.add('is-done'); s.classList.remove('is-current'); }); wz.classList.add('is-done');
-          later(function () { wz.classList.remove('is-done'); i = 0; render(); cycle(); }, 1600);
-        }, 200);
-      }, 1900);
+      render();
+      t = setTimeout(function () {
+        if (i < N) { i++; tick(); } else { t = setTimeout(function () { i = 0; tick(); }, 1400); }
+      }, i < N ? 1000 : 0);
     }
-    i = reduce ? 2 : 0; render();
-    msLoop('wiz', wz, function () { if (!running) { running = true; cycle(); } }, function () { running = false; timers.forEach(clearTimeout); timers = []; next.classList.remove('is-press'); });
+    i = reduce ? N : 0; render();
+    msLoop('wiz', wz, function () { if (!running) { running = true; tick(); } }, function () { running = false; clearTimeout(t); });
   });
 
   // Navigating the mess: the three animated wireframes play only while in view and not paused (their own CSS loop)

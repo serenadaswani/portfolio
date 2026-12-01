@@ -51,7 +51,7 @@ def _after():
     steps = ''.join(f'<li><span class="cs-tl__num cs-tla__n">{i + 1}</span><span class="cs-tla__t">{t}</span></li>' for i, t in enumerate(AFTER6))
     return (f'<div class="cs-tla" data-tl-after hidden><div class="cs-tla__band"><p class="cs-tla__lane">Customer</p>'
             f'<div class="cs-tla__wrap"><span class="cs-tla__track" aria-hidden="true"><i></i></span><ol class="cs-tla__steps" aria-label="The request now, six steps">{steps}</ol></div></div>'
-            '<p class="cs-tl__sum">One person, one tool: the customer builds the chart in Mensio, with no analyst in the loop.</p></div>')
+            '<p class="cs-tl__sum"><strong>One person, one tool:</strong> the customer builds the chart in Mensio, with no analyst in the loop.</p></div>')
 def timeline():
     VW, LT, LH = 680, 0, 120
     xs = [134 + i * 68 for i in range(8)]
@@ -288,6 +288,7 @@ PARTS_CSS = r"""
 .cs-tl__d { margin: var(--space-1) 0 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
 .cs-tl__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
 .cs-tl__list .cs-tl__t { font-size: var(--type-body-md); line-height: var(--line-body-md); }
+.cs-tl__sum strong { font-weight: var(--weight-medium); color: var(--color-text-primary); }
 .cs-tl__sum { margin: 0; padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-bg-surface); font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
 .cs-tl__narrow { display: grid; gap: var(--space-5); }
 @container cs-tl (min-width: 560px) { .cs-tl__wide { display: block; } .cs-tl__narrow { display: none; } }
@@ -361,7 +362,7 @@ PARTS_CSS = r"""
 }
 
 /* Design QA board; --compact is a quiet summary: smaller type and padding, one ticket per column */
-.cs-qa--compact { gap: var(--space-3); max-width: 600px; }
+.cs-qa--compact { gap: var(--space-3); }
 .cs-qa--compact .cs-qa__head h4 { font-size: var(--type-body-sm); line-height: var(--line-body-sm); }
 .cs-qa--compact .cs-qa__col { padding: var(--space-2); gap: var(--space-2); }
 .cs-qa--compact .cs-qa__col h5 { font-size: var(--type-label); line-height: var(--line-label); }
