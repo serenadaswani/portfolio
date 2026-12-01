@@ -2000,48 +2000,54 @@ html.ms-noscroll { overflow: hidden; }
 .lp-shot { overflow: hidden; }
 .lp-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; border-radius: inherit; }
 
-/* ===== Mensio hero (mensio_hero.py): floating frames on Mensio's blue; literal hex = project art (the landing card's) ===== */
+/* ===== Mensio hero (mensio_hero.py): the OmniSynkAI / QA platform laptop on Mensio's blue; literal hex = project art ===== */
 .mh-wrap { position: relative; container-type: inline-size; }
-.mh-wrap .mh { container-type: inline-size; overflow: hidden; border-radius: var(--radius-lg);
-  background: radial-gradient(70% 90% at 80% 110%, rgb(255 255 255 / 30%) 0%, rgb(255 255 255 / 0%) 60%), linear-gradient(160deg, #175CFF 0%, #175CFF 40%, #206CFD 62%, #3693F9 100%); }
-@container (max-width: 767px) { .mh-wrap .mh { --pm-ratio: 1 / 1; } }
-/* The need: a white card, upper left */
-.mh-q { position: absolute; z-index: 3; left: 5cqw; top: 9cqw; width: 30cqw; padding: 1.6cqw 1.9cqw 1.9cqw; border-radius: 1.1cqw; background: var(--white);
-  box-shadow: 0 .3cqw .8cqw rgb(0 0 0 / 10%), 0 1.6cqw 4cqw rgb(4 30 110 / 28%); }
-.mh-q__who { margin: 0 0 .7cqw; display: flex; align-items: center; gap: .6cqw; font-size: 1.15cqw; line-height: 1.3; color: #5B6472; }
-.mh-q__t { margin: 0; font-size: 2.05cqw; line-height: 1.35; font-weight: var(--weight-medium); letter-spacing: -.01em; color: #0F1726; }
+.mh-wrap .mh { --u: 1.18cqw; container-type: inline-size; overflow: hidden; border-radius: var(--radius-lg);
+  background: radial-gradient(70% 90% at 50% 110%, rgb(255 255 255 / 26%) 0%, rgb(255 255 255 / 0%) 60%), linear-gradient(160deg, #175CFF 0%, #175CFF 40%, #206CFD 62%, #3693F9 100%); }
+/* Laptop, front view (the same device as omnisynkai_hero.py / apple_hero.py, in --u units) */
+.md { position: absolute; left: 50%; top: 50%; width: calc(58 * var(--u)); height: calc(35.85 * var(--u)); transform: translate(-50%, -50%); }
+.md-lid { position: absolute; left: calc(3 * var(--u)); top: 0; width: calc(52 * var(--u)); height: calc(34.65 * var(--u)); border-radius: calc(1.8 * var(--u)) calc(1.8 * var(--u)) calc(.3 * var(--u)) calc(.3 * var(--u)); background: #0B0D12;
+  box-shadow: 0 0 0 calc(.28 * var(--u)) var(--silver, #C5CDD8), 0 0 0 calc(.36 * var(--u)) var(--steel, #A4B0C0), 0 calc(2.4 * var(--u)) calc(6 * var(--u)) rgb(0 0 0 / 32%); }
+.md-cam-dot { position: absolute; left: 50%; top: calc(.42 * var(--u)); width: calc(.34 * var(--u)); aspect-ratio: 1; border-radius: 50%; transform: translateX(-50%); background: #23272F; }
+.md-screen { position: absolute; left: calc(.9 * var(--u)); top: calc(1.1 * var(--u)); width: calc(50.2 * var(--u)); aspect-ratio: 1000 / 646.41; overflow: hidden; border-radius: calc(.2 * var(--u)); background: #F8F9FC; container-type: size; }
+.md-base { position: absolute; left: 0; top: calc(34.65 * var(--u)); width: 100%; height: calc(1.2 * var(--u)); border-radius: calc(.15 * var(--u)) calc(.15 * var(--u)) calc(1.6 * var(--u)) calc(1.6 * var(--u)) / calc(.15 * var(--u)) calc(.15 * var(--u)) calc(1 * var(--u)) calc(1 * var(--u));
+  background: linear-gradient(var(--mist, #E2E7EE), var(--silver, #C5CDD8) 65%, var(--steel, #A4B0C0)); box-shadow: 0 calc(1.2 * var(--u)) calc(2.6 * var(--u)) rgb(0 0 0 / 28%); }
+.md-base::before { content: ""; position: absolute; left: 50%; top: 0; width: calc(9 * var(--u)); height: calc(.5 * var(--u)); transform: translateX(-50%); border-radius: 0 0 calc(.6 * var(--u)) calc(.6 * var(--u)); background: #A9AEB7; }
+/* Case-study hero: the laptop runs off the bottom edge with its base dropped, as on the OmniSynkAI and QA platform pages */
+.mh:not(.mh--card) .md { top: 2.4cqw; transform: translateX(-50%); }
+.mh:not(.mh--card) .md-base { display: none; }
+@container (max-width: 767px) { .mh-wrap .mh { --pm-ratio: 4 / 3; --u: 1.5cqw; } .mh:not(.mh--card) .md { top: 6cqw; }
+  .mh:not(.mh--card) .mh-q { left: calc(-1 * var(--u)); top: calc(27 * var(--u)); width: calc(25 * var(--u)); } }
+/* Inside the screen (cqw = the screen's width): a camera over the Data Explorer page, the dim, the modal and the chart page */
+.md-cam { position: absolute; inset: 0; transform-origin: 0 0; }
+.md-bg { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
+.md-dim { position: absolute; inset: 0; background: rgb(15 23 42 / 46%); opacity: 0; }
+.mh-modal { position: absolute; left: 19cqw; top: 3cqw; width: 62cqw; aspect-ratio: 1200 / 1138; opacity: 0; border-radius: .9cqw; box-shadow: 0 1cqw 3cqw rgb(0 0 0 / 30%); }
+.mh-g { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: inherit; opacity: 0; }
+.mh-mask { position: absolute; z-index: 1; background: #FFFFFF; }
+.mh-press { position: absolute; z-index: 2; border-radius: .5cqw; background: rgb(8 20 60 / 22%); opacity: 0; pointer-events: none; }
+.mh-glow { position: absolute; z-index: 2; border-radius: 999px; opacity: 0; pointer-events: none; }
+.mh-glow--m { box-shadow: 0 0 0 .16cqw rgb(31 91 255 / 12%); } .mh-glow--d { box-shadow: 0 0 0 .16cqw rgb(229 72 77 / 12%); } .mh-glow--g { box-shadow: 0 0 0 .16cqw rgb(230 140 20 / 14%); } .mh-glow--f { box-shadow: 0 0 0 .16cqw rgb(31 157 85 / 13%); }
+/* The chart page: the page's own header (cropped from the export) and background, with the finished trend line card */
+.md-page { position: absolute; inset: 0; background: #F8F9FC; opacity: 1; }
+.md-page__head { position: absolute; left: 0; top: 0; width: 100%; height: 4.1cqw; overflow: hidden; box-shadow: 0 1px 0 #E6E8EE; }
+.md-page__head img { display: block; width: 100%; height: auto; }
+.md-page__card { position: absolute; left: 2cqw; top: 8cqw; width: 96cqw; height: auto; display: block; }
+/* The request, overlaid on the lid's lower-left edge */
+.mh-q { position: absolute; z-index: 3; left: calc(-10 * var(--u)); top: calc(22 * var(--u)); width: calc(20 * var(--u)); padding: calc(1.1 * var(--u)) calc(1.3 * var(--u)) calc(1.3 * var(--u));
+  border-radius: calc(.9 * var(--u)); background: var(--white); box-shadow: 0 calc(.2 * var(--u)) calc(.6 * var(--u)) rgb(0 0 0 / 12%), 0 calc(1.4 * var(--u)) calc(3.4 * var(--u)) rgb(4 30 110 / 32%); }
+.mh-q__who { margin: 0 0 calc(.45 * var(--u)); font-size: calc(.78 * var(--u)); line-height: 1.3; color: #5B6472; }
+.mh-q__t { margin: 0; font-size: calc(1.32 * var(--u)); line-height: 1.35; font-weight: var(--weight-medium); letter-spacing: -.01em; color: #0F1726; }
 .mh-c { font-style: normal; position: relative; }
 /* Caret: solid while typing, blinking once the line is done, then gone */
 .mh-c.is-caret::after { content: ""; position: absolute; right: -.08em; top: .12em; bottom: .08em; width: .09em; border-radius: 1px; background: #1F5BFF; }
 .mh-q.is-done .mh-c.is-caret::after { animation: mh-blink 1s steps(1) infinite; }
 @keyframes mh-blink { 50% { opacity: 0; } }
-.mh-ph { --hl: 0; border-radius: .3cqw; padding: 0 .15em; margin: 0 -.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
-  background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(var(--line), var(--line)); background-repeat: no-repeat;
-  background-position: 0 0, 0 100%; background-size: calc(var(--hl) * 100%) 100%, calc(var(--hl) * 100%) .24cqw; }
 /* Each phrase is marked in its chip's colours from the product: metric cobalt, date range red, filter green */
+.mh-ph { --hl: 0; border-radius: .2em; padding: 0 .12em; margin: 0 -.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(var(--line), var(--line)); background-repeat: no-repeat;
+  background-position: 0 0, 0 100%; background-size: calc(var(--hl) * 100%) 100%, calc(var(--hl) * 100%) .12em; }
 .mh-ph--m { --tint: #DDE7FF; --line: #1F5BFF; } .mh-ph--d { --tint: #FCE2E2; --line: #E5484D; } .mh-ph--f { --tint: #DAF1E2; --line: #1F9D55; }
-/* Frames: white product screens, lifted off the blue */
-.mh-f { position: absolute; opacity: 0; border-radius: .9cqw; box-shadow: 0 .3cqw .8cqw rgb(0 0 0 / 10%), 0 2cqw 5cqw rgb(4 30 110 / 32%); }
-.mh-f img, .mh-g { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: inherit; }
-.mh-path { z-index: 1; left: 50cqw; top: 6cqw; width: 34cqw; aspect-ratio: 900 / 787; }
-.mh-modal { z-index: 1; left: 41cqw; top: 4cqw; width: 52cqw; aspect-ratio: 1200 / 1138; }
-.mh-g { opacity: 0; }
-.mh-chart { z-index: 2; left: 38cqw; top: 9.5cqw; width: 57cqw; aspect-ratio: 1400 / 583; opacity: 1; }
-.mh-press { position: absolute; z-index: 2; border-radius: .5cqw; background: rgb(8 20 60 / 22%); opacity: 0; pointer-events: none; }
-.mh-mask { position: absolute; z-index: 1; background: #FFFFFF; }
-/* As a chip appears, a soft ring in its colour settles around it */
-.mh-glow { position: absolute; z-index: 2; border-radius: 999px; opacity: 0; pointer-events: none; }
-.mh-glow--m { box-shadow: 0 0 0 .16cqw rgb(31 91 255 / 12%); } .mh-glow--d { box-shadow: 0 0 0 .16cqw rgb(229 72 77 / 12%); } .mh-glow--g { box-shadow: 0 0 0 .16cqw rgb(230 140 20 / 14%); } .mh-glow--f { box-shadow: 0 0 0 .16cqw rgb(31 157 85 / 13%); }
-/* Phones and narrow columns: a square stage, the need on top, the frames below it */
-@container (max-width: 767px) {
-  .mh:not(.mh--card) .mh-q { left: 5cqw; top: 5cqw; width: 90cqw; padding: 3.4cqw 4cqw 4cqw; border-radius: 2.4cqw; }
-  .mh:not(.mh--card) .mh-q__who { font-size: 3cqw; margin-bottom: 1.4cqw; gap: 1.4cqw; }
-  .mh:not(.mh--card) .mh-q__t { font-size: 4.6cqw; }
-  .mh:not(.mh--card) .mh-path { left: 8cqw; top: 33cqw; width: 84cqw; }
-  .mh:not(.mh--card) .mh-modal { left: 4cqw; top: 32cqw; width: 92cqw; }
-  .mh:not(.mh--card) .mh-chart { left: 4cqw; top: 40cqw; width: 92cqw; }
-  .mh:not(.mh--card) .mh-f { border-radius: 1.8cqw; }
-}
 .mh-toggle { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 5; }
 
 </style>
@@ -2056,7 +2062,7 @@ html.ms-noscroll { overflow: hidden; }
     </span>
   </div>
 
-  <div class="cs-hero-well mh-wrap"><div class="pm-media pm-media--21x9 mh" data-mh role="img" aria-label="Mensio Guided Setup, animated. A brand partner writes: I need Brand A’s media value for the last 30 days. Each phrase is highlighted and appears in Guided Setup as a selection, one step at a time: media value as the metric, the last 30 days as the date range, and Brand A as the brand filter. After Review and Save & Fetch, the finished line chart of Brand A’s media value over the last 30 days appears beside the request."><div class="mh-q"><p class="mh-q__who">Brand partner</p><p class="mh-q__t"><span class="mh-w"><i class="mh-c">I</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">n</i><i class="mh-c">e</i><i class="mh-c">e</i><i class="mh-c">d</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--f" data-ph="f"><i class="mh-c">B</i><i class="mh-c">r</i><i class="mh-c">a</i><i class="mh-c">n</i><i class="mh-c">d</i><i class="mh-c"> </i><i class="mh-c">A</i><i class="mh-c">’</i><i class="mh-c">s</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--m" data-ph="m"><i class="mh-c">m</i><i class="mh-c">e</i><i class="mh-c">d</i><i class="mh-c">i</i><i class="mh-c">a</i><i class="mh-c"> </i><i class="mh-c">v</i><i class="mh-c">a</i><i class="mh-c">l</i><i class="mh-c">u</i><i class="mh-c">e</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">f</i><i class="mh-c">o</i><i class="mh-c">r</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--d" data-ph="d"><i class="mh-c">t</i><i class="mh-c">h</i><i class="mh-c">e</i><i class="mh-c"> </i><i class="mh-c">l</i><i class="mh-c">a</i><i class="mh-c">s</i><i class="mh-c">t</i><i class="mh-c"> </i><i class="mh-c">3</i><i class="mh-c">0</i><i class="mh-c"> </i><i class="mh-c">d</i><i class="mh-c">a</i><i class="mh-c">y</i><i class="mh-c">s</i><i class="mh-c">.</i></span></p></div><div class="mh-f mh-path" data-f="choose-path"><img src="assets/screens/hero-choose-path.webp" alt="" width="900" height="787" decoding="async"></div><div class="mh-f mh-modal" data-modal><img class="mh-g" data-f="metrics" src="assets/screens/hero-metrics.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="date-range" src="assets/screens/hero-date-range.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="data-grouping" src="assets/screens/hero-data-grouping.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="filters" src="assets/screens/hero-filters.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="review" src="assets/screens/hero-review.webp" alt="" width="1200" height="1138" decoding="async"><span class="mh-mask" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-mask="m"></span><span class="mh-mask" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-mask="d"></span><span class="mh-mask" style="left:68.06%;top:10.78%;width:9.93%;height:3.08%" data-mask="g"></span><span class="mh-mask" style="left:78.38%;top:10.78%;width:15.77%;height:3.08%" data-mask="f"></span><span class="mh-glow mh-glow--m" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-glow="m"></span><span class="mh-glow mh-glow--d" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-glow="d"></span><span class="mh-glow mh-glow--g" style="left:68.06%;top:10.78%;width:9.93%;height:3.08%" data-glow="g"></span><span class="mh-glow mh-glow--f" style="left:78.38%;top:10.78%;width:15.77%;height:3.08%" data-glow="f"></span><span class="mh-press" style="left:87.93%;top:94.92%;width:10.47%;height:3.29%" data-press></span></div><div class="mh-f mh-chart" data-f="chart"><img src="assets/screens/hero-chart.webp" alt="" width="1400" height="583" decoding="async"></div></div><button type="button" class="pm-btn pm-btn--secondary pm-btn--icon pm-btn--sm mh-toggle" aria-pressed="false" aria-label="Pause animation" data-mh-toggle hidden><span class="mh-ic" data-ic="pause"><svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></span><span class="mh-ic" data-ic="play" hidden><svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg></span></button></div>
+  <div class="cs-hero-well mh-wrap"><div class="pm-media pm-media--21x9 mh" data-mh role="img" aria-label="Mensio Guided Setup on a laptop, animated. A brand partner’s request reads: I need Brand A’s media value for the last 30 days. Guided Setup opens over the Data Explorer page and the view moves in. One step at a time, each phrase is highlighted and appears as a selection: media value as the metric, the last 30 days as the date range, Brands as the data grouping, and Brand A as the brand filter. On Review, Save & Fetch is pressed, and the page shows the finished trend line of Brand A’s media value over the last 30 days."><div class="md"><div class="md-lid"><span class="md-cam-dot"></span><div class="md-screen"><div class="md-cam" data-cam><img class="md-bg" src="assets/screens/new-chart.webp" alt="" width="1440" height="1024" decoding="async"><span class="md-dim" data-dim></span><div class="mh-modal" data-modal><img class="mh-g" data-f="metrics" src="assets/screens/hero-metrics.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="date-range" src="assets/screens/hero-date-range.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="data-grouping" src="assets/screens/hero-data-grouping.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="filters" src="assets/screens/hero-filters.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="review" src="assets/screens/hero-review.webp" alt="" width="1200" height="1138" decoding="async"><span class="mh-mask" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-mask="m"></span><span class="mh-mask" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-mask="d"></span><span class="mh-mask" style="left:68.06%;top:10.78%;width:9.93%;height:3.08%" data-mask="g"></span><span class="mh-mask" style="left:78.38%;top:10.78%;width:15.77%;height:3.08%" data-mask="f"></span><span class="mh-glow mh-glow--m" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-glow="m"></span><span class="mh-glow mh-glow--d" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-glow="d"></span><span class="mh-glow mh-glow--g" style="left:68.06%;top:10.78%;width:9.93%;height:3.08%" data-glow="g"></span><span class="mh-glow mh-glow--f" style="left:78.38%;top:10.78%;width:15.77%;height:3.08%" data-glow="f"></span><span class="mh-press" style="left:87.93%;top:94.92%;width:10.47%;height:3.29%" data-press></span></div><div class="md-page" data-page><div class="md-page__head"><img src="assets/screens/new-chart.webp" alt="" width="1440" height="1024" decoding="async"></div><img class="md-page__card" src="assets/screens/hero-chart.webp" alt="" width="1400" height="583" decoding="async"></div></div></div></div><span class="md-base"></span><div class="mh-q"><p class="mh-q__who">Brand partner</p><p class="mh-q__t"><span class="mh-w"><i class="mh-c">I</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">n</i><i class="mh-c">e</i><i class="mh-c">e</i><i class="mh-c">d</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--f" data-ph="f"><i class="mh-c">B</i><i class="mh-c">r</i><i class="mh-c">a</i><i class="mh-c">n</i><i class="mh-c">d</i><i class="mh-c"> </i><i class="mh-c">A</i><i class="mh-c">’</i><i class="mh-c">s</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--m" data-ph="m"><i class="mh-c">m</i><i class="mh-c">e</i><i class="mh-c">d</i><i class="mh-c">i</i><i class="mh-c">a</i><i class="mh-c"> </i><i class="mh-c">v</i><i class="mh-c">a</i><i class="mh-c">l</i><i class="mh-c">u</i><i class="mh-c">e</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">f</i><i class="mh-c">o</i><i class="mh-c">r</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--d" data-ph="d"><i class="mh-c">t</i><i class="mh-c">h</i><i class="mh-c">e</i><i class="mh-c"> </i><i class="mh-c">l</i><i class="mh-c">a</i><i class="mh-c">s</i><i class="mh-c">t</i><i class="mh-c"> </i><i class="mh-c">3</i><i class="mh-c">0</i><i class="mh-c"> </i><i class="mh-c">d</i><i class="mh-c">a</i><i class="mh-c">y</i><i class="mh-c">s</i><i class="mh-c">.</i></span></p></div></div></div><button type="button" class="pm-btn pm-btn--secondary pm-btn--icon pm-btn--sm mh-toggle" aria-pressed="false" aria-label="Pause animation" data-mh-toggle hidden><span class="mh-ic" data-ic="pause"><svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></span><span class="mh-ic" data-ic="play" hidden><svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg></span></button></div>
 
 
   <header class="cs-head">
@@ -2511,41 +2517,38 @@ html.ms-noscroll { overflow: hidden; }
   });
 
 
-  // Mensio animation rig: one 15.5s clock; render(t) sets every element, so pausing holds the exact frame
+  // Mensio animation rig: one 13.6s clock; render(t) sets every element, so pausing holds the exact frame
   window.mhRig = function (hero) {
-    var T = 15500, FINAL = 14100;
-    var chars = [].slice.call(hero.querySelectorAll('.mh-c')), card = hero.querySelector('.mh-q'), line = hero.querySelector('.mh-q__t'), caret = null, modal = hero.querySelector('[data-modal]');
-    var press = hero.querySelector('[data-press]'), path = hero.querySelector('[data-f="choose-path"]'), chart = hero.querySelector('[data-f="chart"]');
+    var T = 13600, FINAL = 12000;
+    var chars = [].slice.call(hero.querySelectorAll('.mh-c')), card = hero.querySelector('.mh-q'), line = hero.querySelector('.mh-q__t'), caret = null;
+    var cam = hero.querySelector('[data-cam]'), dim = hero.querySelector('[data-dim]'), modal = hero.querySelector('[data-modal]'), page = hero.querySelector('[data-page]'), press = hero.querySelector('[data-press]');
     var g = {}; [].forEach.call(hero.querySelectorAll('.mh-g'), function (e) { g[e.dataset.f] = e; });
     var ph = {}, glow = {}, mask = {};
     ['m', 'd', 'g', 'f'].forEach(function (k) { ph[k] = hero.querySelector('[data-ph="' + k + '"]'); glow[k] = hero.querySelector('[data-glow="' + k + '"]'); mask[k] = hero.querySelector('[data-mask="' + k + '"]'); });
-    // When each phrase flies (ms) and when its frame shows
-    // Each phrase is marked (a 380ms sweep) once its step is in view; its chip fades in 380ms later
-    var HL = { m: 3250, d: 5150, g: 7050, f: 8550 }, CHIPIN = 380;
-    var STEPS = ['metrics', 'date-range', 'data-grouping', 'filters', 'review'];
-    var WIN = { 'metrics': [2900, 5000], 'date-range': [4800, 6900], 'data-grouping': [6700, 8300], 'filters': [8200, 10300], 'review': [10100, 12000] };
+    // Each phrase is marked (a 380ms sweep) once its step is in view; its chip fades in 380ms later. Grouping has no phrase.
+    var HL = { m: 2750, d: 4150, g: 5550, f: 6950 }, CHIPIN = 380;
+    var STEPS = ['metrics', 'date-range', 'data-grouping', 'filters', 'review'], IN = { 'metrics': 1900, 'date-range': 3900, 'data-grouping': 5300, 'filters': 6700, 'review': 8150 };
+    // Camera (screen units: cqw of the screen, 64.641 tall): zoom 1 -> 1.55 on the modal's top (chips and step), pan to its footer, back to 1
+    var SH = 64.641, S1 = 1.55, MT = 3, MB = 3 + 62 * 1138 / 1200;
     function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     function ease(v) { return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; }
-    function win(t, a, b, f) { f = f || 300; return Math.min(cl((t - a) / f), cl((b - t) / f)); }
     function render(t) {
       // Typing: a character every 30ms from 0.3s, each fading in over 45ms; the caret sits on the last settled one, blinks, then goes
-      var CH = 30, T0 = 300, n = chars.length, done = T0 + n * CH, out = t >= 15200, endF = 1 - cl((t - 14800) / 400);
+      var CH = 30, T0 = 300, n = chars.length, done = T0 + n * CH, out = t >= 13300, endF = 1 - cl((t - 12900) / 400);
       chars.forEach(function (c, i) { c.style.opacity = out ? 0 : cl((t - T0 - i * CH) / 45); });
-      var ci = Math.max(0, Math.min(n - 1, Math.floor((t - T0) / CH) - 1)), cn = t >= T0 && t < 2800 && !out ? chars[ci] : null;
+      var ci = Math.max(0, Math.min(n - 1, Math.floor((t - T0) / CH) - 1)), cn = t >= T0 && t < 2600 && !out ? chars[ci] : null;
       if (cn !== caret) { if (caret) caret.classList.remove('is-caret'); if (cn) cn.classList.add('is-caret'); caret = cn; }
       card.classList.toggle('is-done', t >= done); line.style.opacity = endF;
       ['m', 'd', 'f'].forEach(function (k) { ph[k].style.setProperty('--hl', ease(cl((t - HL[k]) / 380)).toFixed(3)); });
-      var pin = ease(cl((t - 1700) / 450));
-      path.style.opacity = t < 3300 ? pin : 0; path.style.transform = 'translateY(' + (1 - pin) * 2 + 'cqw)';
-      var min = ease(cl((t - 2900) / 400)), mout = ease(cl((t - 11650) / 350)), mo = t < 2900 || t >= 12000 ? 0 : min * (1 - mout);
-      modal.style.opacity = mo;
-      // On Review the modal scrolls up until its footer clears the stage edge, then Save & Fetch is pressed (the footer stops above the Pause button)
-      var over = modal.offsetTop + modal.offsetHeight - hero.clientHeight, pan = over > 0 ? (over + Math.max(.03 * hero.clientWidth, 58)) * ease(cl((t - 10550) / 550)) : 0;
-      modal.style.transform = 'translateY(' + (1 - min) * 1.5 + 'cqw) translateY(' + (-pan).toFixed(1) + 'px) scale(' + (1 - .05 * mout) + ')';
-      press.style.opacity = t < 11220 ? 0 : Math.min(cl((t - 11220) / 90), 1 - cl((t - 11380) / 160));
-      STEPS.forEach(function (n, i) {
-        var a = WIN[n][0], next = STEPS[i + 1], gone = next ? WIN[next][0] + 260 : Infinity;
-        g[n].style.opacity = i === 0 ? (t < gone ? 1 : 0) : (t < a || t >= gone ? 0 : ease(cl((t - a) / 260)));
+      // Guided Setup opens over the dimmed page; it closes (with the dim) as the chart page appears
+      var min = ease(cl((t - 1900) / 420)), mout = ease(cl((t - 9850) / 400)), mo = t < 1900 || t >= 10250 ? 0 : min * (1 - mout);
+      modal.style.opacity = mo; modal.style.transform = 'translateY(' + ((1 - min) * 1.2).toFixed(2) + 'cqw) scale(' + (1 - .03 * mout).toFixed(4) + ')';
+      dim.style.opacity = (min * (1 - mout)).toFixed(3);
+      page.style.opacity = (ease(cl((t - 9950) / 450)) * (1 - cl((t - 12900) / 400))).toFixed(3);
+      // Steps: the next fades in on top while the current stays fully opaque underneath
+      STEPS.forEach(function (s, i) {
+        var a = IN[s], next = STEPS[i + 1], gone = next ? IN[next] + 260 : Infinity;
+        g[s].style.opacity = i === 0 ? (t < gone ? 1 : 0) : (t < a || t >= gone ? 0 : ease(cl((t - a) / 260)));
       });
       ['m', 'd', 'g', 'f'].forEach(function (k) {
         var c = HL[k] + CHIPIN, v = ease(cl((t - c) / 350));
@@ -2553,7 +2556,13 @@ html.ms-noscroll { overflow: hidden; }
         var gl = t < c ? 0 : .8 * Math.min(cl((t - c) / 250), 1 - cl((t - c - 250) / 600));
         glow[k].style.opacity = gl; glow[k].style.transform = 'scale(' + (1.03 - .03 * v) + ')';
       });
-      var co = win(t, 11650, 15200, 400); chart.style.opacity = co; chart.style.transform = 'translateY(' + (1 - cl((t - 11650) / 500)) * 2 + 'cqw) scale(' + (.97 + .03 * cl((t - 11650) / 500)) + ')';
+      press.style.opacity = t < 9350 ? 0 : Math.min(cl((t - 9350) / 90), 1 - cl((t - 9510) / 160));
+      // Camera: in on the modal's top, down to its footer on Review, back out as the chart page appears
+      var zin = ease(cl((t - 2250) / 600)), zout = ease(cl((t - 9850) / 550)), S = 1 + (S1 - 1) * zin * (1 - zout);
+      var pan = ease(cl((t - 8650) / 600));
+      var yTop = -(MT - 1) * S, yBot = SH - (MB + 1) * S, ty = yTop + (yBot - yTop) * pan;
+      ty = Math.max(SH * (1 - S), Math.min(0, ty)); var tx = 50 * (1 - S);
+      cam.style.transform = 'translate(' + tx.toFixed(3) + 'cqw,' + ty.toFixed(3) + 'cqw) scale(' + S.toFixed(4) + ')';
     }
     hero.mhRender = render;  // lets a frame be checked by hand
     return { render: render, T: T, FINAL: FINAL };

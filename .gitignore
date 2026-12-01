@@ -14,3 +14,6 @@ design-system/tools/previews/src/casestudy_qa.py
 
 # Raw Mensio recordings show a real analyst name: only the masked mensio/assets/analyst-session.mp4 is published
 mensio/assets/Mensio - Existing UI Error State Recordings/
+
+# Duplicate export zips (sources stay as PNG)
+mensio/Figma/**/*.zip
