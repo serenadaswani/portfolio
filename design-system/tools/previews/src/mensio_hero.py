@@ -9,13 +9,13 @@ Frames are Serena's exports (mensio/Figma/Hero/*.png, 2x) converted to WebP in m
 The guided frames share one size (2054 x 1948 at 2x), so steps change in place. A white mask hides each chip until
 it fades in. Reduced motion or no JS: the final frame (need + chart). Plays only in view; Pause/Play (WCAG 2.2.2).
 """
-from lib import _l
 
 A = 'assets/screens/'
 OW, OH = 2054, 1948                      # guided modal export size (2x)
 def _pc(x0, y0, x1, y1):                 # export px -> % of the frame
     return (round(x0 / OW * 100, 2), round(y0 / OH * 100, 2), round((x1 - x0) / OW * 100, 2), round((y1 - y0) / OH * 100, 2))
 CHIP = {'m': _pc(478, 210, 958, 270), 'd': _pc(966, 210, 1390, 270), 'f': _pc(1398, 210, 1722, 270)}
+FETCH = _pc(1806, 1849, 2021, 1913)
 GUIDED = [('metrics', 'm'), ('date-range', 'd'), ('filters', 'f'), ('review', '')]
 
 # The need, word by word; phrases carry the chip they become (m metric, d date range, f filter)
@@ -41,9 +41,9 @@ def html(I):
     glows = ''.join(_rect(f'mh-glow mh-glow--{k}', CHIP[k], f' data-glow="{k}"') for _, k in GUIDED if k)
     return ('  <div class="cs-hero-well mh-wrap">'
             f'<div class="pm-media pm-media--21x9 mh" data-mh role="img" aria-label="{LABEL}">'
-            f'<div class="mh-q"><p class="mh-q__who">{_l("user")}Brand partner</p><p class="mh-q__t">{words}</p></div>'
+            f'<div class="mh-q"><p class="mh-q__who">Brand partner</p><p class="mh-q__t">{words}</p></div>'
             f'<div class="mh-f mh-path" data-f="choose-path"><img src="{A}hero-choose-path.webp" alt="" width="900" height="787" decoding="async"></div>'
-            f'<div class="mh-f mh-modal" data-modal>{guided}{masks}{glows}</div>'
+            f'<div class="mh-f mh-modal" data-modal>{guided}{masks}{glows}{_rect("mh-press", FETCH, " data-press")}</div>'
             f'<div class="mh-f mh-chart" data-f="chart"><img src="{A}hero-chart.webp" alt="" width="1400" height="583" decoding="async"></div>'
             '</div>'
             '<button type="button" class="pm-btn pm-btn--secondary pm-btn--icon pm-btn--sm mh-toggle" aria-pressed="false" aria-label="Pause animation" data-mh-toggle hidden>'
@@ -60,7 +60,6 @@ CSS = r"""
 .mh-q { position: absolute; z-index: 3; left: 5cqw; top: 9cqw; width: 30cqw; padding: 1.6cqw 1.9cqw 1.9cqw; border-radius: 1.1cqw; background: var(--white);
   box-shadow: 0 .3cqw .8cqw rgb(0 0 0 / 10%), 0 1.6cqw 4cqw rgb(4 30 110 / 28%); }
 .mh-q__who { margin: 0 0 .7cqw; display: flex; align-items: center; gap: .6cqw; font-size: 1.15cqw; line-height: 1.3; color: #5B6472; }
-.mh-q__who .pm-icon { width: 1.3cqw; height: 1.3cqw; }
 .mh-q__t { margin: 0; font-size: 2.05cqw; line-height: 1.35; font-weight: var(--weight-medium); letter-spacing: -.01em; color: #0F1726; }
 .mh-c { font-style: normal; position: relative; }
 /* Caret: solid while typing, blinking once the line is done, then gone */
@@ -79,6 +78,7 @@ CSS = r"""
 .mh-modal { z-index: 1; left: 41cqw; top: 4cqw; width: 52cqw; aspect-ratio: 1200 / 1138; }
 .mh-g { opacity: 0; }
 .mh-chart { z-index: 2; left: 38cqw; top: 9.5cqw; width: 57cqw; aspect-ratio: 1400 / 583; opacity: 1; }
+.mh-press { position: absolute; z-index: 2; border-radius: .5cqw; background: rgb(8 20 60 / 22%); opacity: 0; pointer-events: none; }
 .mh-mask { position: absolute; z-index: 1; background: #FFFFFF; }
 /* As a chip appears, a soft ring in its colour settles around it */
 .mh-glow { position: absolute; z-index: 2; border-radius: 999px; opacity: 0; pointer-events: none; }
@@ -86,7 +86,7 @@ CSS = r"""
 /* Phones and narrow columns: a square stage, the need on top, the frames below it */
 @container (max-width: 767px) {
   .mh-q { left: 5cqw; top: 5cqw; width: 90cqw; padding: 3.4cqw 4cqw 4cqw; border-radius: 2.4cqw; }
-  .mh-q__who { font-size: 3cqw; margin-bottom: 1.4cqw; gap: 1.4cqw; } .mh-q__who .pm-icon { width: 3.2cqw; height: 3.2cqw; }
+  .mh-q__who { font-size: 3cqw; margin-bottom: 1.4cqw; gap: 1.4cqw; }
   .mh-q__t { font-size: 4.6cqw; }
   .mh-path { left: 8cqw; top: 33cqw; width: 84cqw; }
   .mh-modal { left: 4cqw; top: 32cqw; width: 92cqw; }
@@ -103,7 +103,7 @@ JS = r"""
     var btn = document.querySelector('[data-mh-toggle]'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var T = 14000, FINAL = 12600;
     var chars = [].slice.call(hero.querySelectorAll('.mh-c')), card = hero.querySelector('.mh-q'), line = hero.querySelector('.mh-q__t'), caret = null, modal = hero.querySelector('[data-modal]');
-    var path = hero.querySelector('[data-f="choose-path"]'), chart = hero.querySelector('[data-f="chart"]');
+    var press = hero.querySelector('[data-press]'), path = hero.querySelector('[data-f="choose-path"]'), chart = hero.querySelector('[data-f="chart"]');
     var g = {}; [].forEach.call(hero.querySelectorAll('.mh-g'), function (e) { g[e.dataset.f] = e; });
     var ph = {}, glow = {}, mask = {};
     ['m', 'd', 'f'].forEach(function (k) { ph[k] = hero.querySelector('[data-ph="' + k + '"]'); glow[k] = hero.querySelector('[data-glow="' + k + '"]'); mask[k] = hero.querySelector('[data-mask="' + k + '"]'); });
@@ -111,7 +111,7 @@ JS = r"""
     // Each phrase is marked (a 380ms sweep) once its step is in view; its chip fades in 380ms later
     var HL = { m: 3250, d: 5150, f: 7050 }, CHIPIN = 380;
     var STEPS = ['metrics', 'date-range', 'filters', 'review'];
-    var WIN = { 'metrics': [2900, 5000], 'date-range': [4800, 6900], 'filters': [6700, 8800], 'review': [8600, 10300] };
+    var WIN = { 'metrics': [2900, 5000], 'date-range': [4800, 6900], 'filters': [6700, 8800], 'review': [8600, 10500] };
     function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     function ease(v) { return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; }
     function win(t, a, b, f) { f = f || 300; return Math.min(cl((t - a) / f), cl((b - t) / f)); }
@@ -125,9 +125,12 @@ JS = r"""
       ['m', 'd', 'f'].forEach(function (k) { ph[k].style.setProperty('--hl', ease(cl((t - HL[k]) / 380)).toFixed(3)); });
       var pin = ease(cl((t - 1700) / 450));
       path.style.opacity = t < 3300 ? pin : 0; path.style.transform = 'translateY(' + (1 - pin) * 2 + 'cqw)';
-      var min = ease(cl((t - 2900) / 400)), mout = ease(cl((t - 10000) / 350)), mo = t < 2900 || t >= 10350 ? 0 : min * (1 - mout);
+      var min = ease(cl((t - 2900) / 400)), mout = ease(cl((t - 10150) / 350)), mo = t < 2900 || t >= 10500 ? 0 : min * (1 - mout);
       modal.style.opacity = mo;
-      modal.style.transform = 'translateY(' + (1 - min) * 1.5 + 'cqw) scale(' + (1 - .05 * mout) + ')';
+      // On Review the modal scrolls up until its footer clears the stage edge, then Save & Fetch is pressed (the footer stops above the Pause button)
+      var over = modal.offsetTop + modal.offsetHeight - hero.clientHeight, pan = over > 0 ? (over + Math.max(.03 * hero.clientWidth, 58)) * ease(cl((t - 9050) / 550)) : 0;
+      modal.style.transform = 'translateY(' + (1 - min) * 1.5 + 'cqw) translateY(' + (-pan).toFixed(1) + 'px) scale(' + (1 - .05 * mout) + ')';
+      press.style.opacity = t < 9720 ? 0 : Math.min(cl((t - 9720) / 90), 1 - cl((t - 9880) / 160));
       STEPS.forEach(function (n, i) {
         var a = WIN[n][0], next = STEPS[i + 1], gone = next ? WIN[next][0] + 260 : Infinity;
         g[n].style.opacity = i === 0 ? (t < gone ? 1 : 0) : (t < a || t >= gone ? 0 : ease(cl((t - a) / 260)));
@@ -138,7 +141,7 @@ JS = r"""
         var gl = t < c ? 0 : .8 * Math.min(cl((t - c) / 250), 1 - cl((t - c - 250) / 600));
         glow[k].style.opacity = gl; glow[k].style.transform = 'scale(' + (1.03 - .03 * v) + ')';
       });
-      var co = win(t, 10000, 13700, 400); chart.style.opacity = co; chart.style.transform = 'translateY(' + (1 - cl((t - 10000) / 500)) * 2 + 'cqw) scale(' + (.97 + .03 * cl((t - 10000) / 500)) + ')';
+      var co = win(t, 10150, 13700, 400); chart.style.opacity = co; chart.style.transform = 'translateY(' + (1 - cl((t - 10150) / 500)) * 2 + 'cqw) scale(' + (.97 + .03 * cl((t - 10150) / 500)) + ')';
     }
     hero.mhRender = render;  // lets a frame be checked by hand
     if (still) { render(FINAL); return; }
