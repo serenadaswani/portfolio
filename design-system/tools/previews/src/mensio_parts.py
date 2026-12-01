@@ -141,17 +141,18 @@ def _vs(i, label, cls='', num=''):
     return f'<div class="ms-wf__vs{cls}"><span class="ms-wf__nd">{num or i}</span><span>{label}</span></div>'
 
 def _scene_paths():
-    chip = '<span class="ms-wf__chip ms-a-in">Frequently selected options</span>'
-    return (f'<div class="ms-wf__win ms-wf__win--c">{_head("Create New Chart", "Chart setup")}<p class="ms-wf__t ms-wf__q">How would you like to create this chart?</p>'
-            f'<div class="ms-wf__g2">{_opt("Guided Setup", "Step-by-step guidance", True, extra=chip)}{_opt("Preset Templates", "Start from a common question")}</div>'
+    return (f'<div class="ms-wf__win ms-wf__win--top">{_head("Create New Chart", "Chart setup")}<p class="ms-wf__t ms-wf__q">How would you like to create this chart?</p>'
+            f'<div class="ms-wf__g2">{_opt("Guided Setup", "Step-by-step guidance", True)}{_opt("Preset Templates", "Start from a common question")}</div>'
             f'<div class="ms-a-out ms-a-out--box">{_opt("Custom Build", "Pick any metrics, groupings and filters", cls=" ms-wf__box--hi")}</div></div>')
 
 FIVE = ['Metrics', 'Date range', 'Data grouping', 'Filters', 'Review']
+def _pbar(extra=''): return f'<div class="ms-wf__pbar"><b>mensio</b>{extra}{_bars(8, 8)}</div>'
 def _scene_modal():
+    """Explored: a full-page wizard. Final: the page clears to its header, dims, and the wizard opens as a modal."""
     hs = ''.join(f'<span class="ms-wf__hs"><span class="ms-wf__nd{" is-on" if i == 0 else ""}">{i + 1}</span>{l}</span>' for i, l in enumerate(FIVE))
     cards = ''.join(f'<div class="ms-wf__box ms-wf__box--col">{_bars(60, 85)}</div>' for _ in range(4))
-    page = (f'<div class="ms-wf__page"><div class="ms-wf__pbar"><b>mensio</b>{_bars(8, 8)}</div>'
-            f'<div class="ms-wf__pbody"><p class="ms-wf__h">New chart</p><div class="ms-wf__hstep">{hs}</div><div class="ms-wf__g2">{cards}</div></div>'
+    page = (f'<div class="ms-wf__page">{_pbar()}'
+            f'<div class="ms-wf__pbody ms-a-fade"><p class="ms-wf__h">New chart</p><div class="ms-wf__hstep">{hs}</div><div class="ms-wf__g2">{cards}</div></div>'
             '<span class="ms-wf__dim ms-a-in"></span></div>')
     steps = ''.join(_vs(i + 1, l, ' is-on' if i == 0 else '') for i, l in enumerate(FIVE))
     modal = (f'<div class="ms-wf__win ms-wf__win--modal ms-a-pop">{_head("Create New Chart", "Guided Setup · Table")}'
@@ -159,21 +160,24 @@ def _scene_modal():
     return page + modal
 
 def _scene_six():
+    """A modal over the page (header and all, dimmed). The Schedule step lifts out of the stepper and travels up into the
+    page header as Schedule Report; Review renumbers from 6 to 5."""
     labels = ['Metrics', 'Date range', 'Data grouping', 'Filters']
     steps = ''.join(_vs(i + 1, l, ' is-done') for i, l in enumerate(labels))
     steps += f'<div class="ms-a-out ms-a-out--step">{_vs(5, "Schedule", " ms-wf__vs--hi")}</div>'
-    steps += _vs(0, 'Review', ' is-on', num='<span class="ms-a-out ms-a-out--num">6</span><span class="ms-a-in ms-a-in--num">5</span>')
-    bar = f'<div class="ms-wf__cbar">{_bars(14)}<span class="ms-wf__chip ms-wf__chip--hi ms-a-in">{_l("calendar")}Schedule Report</span>{_bars(9)}</div>'
-    dlg = (f'<div class="ms-wf__win ms-wf__win--low">{_head("Create New Chart", "Guided Setup · Table")}'
+    steps += _vs(0, 'Review', ' is-on', num='<span class="ms-a-fade">6</span><span class="ms-a-in">5</span>')
+    page = f'<div class="ms-wf__page">{_pbar()}<div class="ms-wf__pbody">{_bars(30)}<div class="ms-wf__chartph"></div></div><span class="ms-wf__dim ms-wf__dim--on"></span></div>'
+    dlg = (f'<div class="ms-wf__win ms-wf__win--six">{_head("Create New Chart", "Guided Setup · Table")}'
            f'<div class="ms-wf__split"><div class="ms-wf__vstep">{steps}</div><div class="ms-wf__pane"><p class="ms-wf__t">Review</p>{_bars(80, 64, 88, 50, 72)}</div></div></div>')
-    return bar + dlg
+    fly = f'<span class="ms-wf__fly ms-a-fly">{_l("calendar")}Schedule Report</span>'
+    return page + dlg + fly
 
 TURNS = [('paths', 'Three separate flows', 'Three paths became two', 'Presets, Guided and Custom confused the analytics team. We folded Custom into Guided Setup as “Frequently Selected Options.”', _scene_paths,
-          'Create New Chart with three options, Guided Setup, Preset Templates and Custom Build; Custom Build fades away and Guided Setup gains Frequently selected options.'),
+          'Create New Chart with three options, Guided Setup, Preset Templates and Custom Build; Custom Build fades away, leaving two.'),
          ('modal', 'Full-page wizard', 'A full-page wizard became a modal', 'Backend constraints required a modal, so we redesigned the micro-interactions to avoid modal-on-modal.', _scene_modal,
-          'A full-page chart wizard dims and the same five steps open in a modal over it.'),
+          'A full-page chart wizard clears to its header, the page dims, and the same five steps open in a modal.'),
          ('six', 'Six-step flow', 'Six steps became five', 'We moved scheduling to the nav bar to keep the modal focused on building a chart.', _scene_six,
-          'A six-step wizard; the Schedule step leaves the stepper, reappears as Schedule Report in the chart bar, and Review becomes step 5.')]
+          'A six-step wizard in a modal; the Schedule step lifts out and moves up into the page header as Schedule Report, and Review becomes step 5.')]
 
 def explore(n0):
     """Three rows: an animated, reconstructed wireframe (explored → final) and the key turn beside it. n0 = first figure number."""
@@ -461,7 +465,7 @@ MP_CSS = r"""
 .ms-ex__txt .pm-meta-text { margin-bottom: var(--space-2); font-size: var(--type-label); }
 .ms-ex__stage { display: grid; gap: var(--space-4); }
 .ms-ex__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.ms-ex__state { display: inline-grid; } .ms-ex__state > span { grid-area: 1 / 1; display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-2); border-radius: var(--radius-sm); font-size: var(--type-label); line-height: var(--line-label); font-weight: var(--weight-medium); }
+.ms-ex__state { display: inline-grid; justify-items: start; } .ms-ex__state > span { grid-area: 1 / 1; width: max-content; display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-2); border-radius: var(--radius-sm); font-size: var(--type-label); line-height: var(--line-label); font-weight: var(--weight-medium); }
 .ms-ex__s1 { background: var(--color-bg-elevated); color: var(--color-text-secondary); box-shadow: inset 0 0 0 1px var(--color-border-default); }
 .ms-ex__s2 { background: var(--color-action-selected-bg); color: var(--color-action-selected-text); opacity: 0; }
 .ms-ex__wf { container-type: inline-size; }
@@ -471,7 +475,7 @@ MP_CSS = r"""
 .ms-wf__t { margin: 0; font-size: 1em; line-height: 1.3; font-weight: var(--weight-medium); }
 .ms-wf__s { margin: .2em 0 0; font-size: .85em; line-height: 1.3; color: var(--color-text-tertiary); }
 .ms-wf__sub { margin-bottom: 1.1em; } .ms-wf__q { margin-bottom: .7em; }
-.ms-wf__g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7em; align-items: start; }
+.ms-wf__g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7em; align-items: stretch; }
 .ms-wf__box { display: flex; gap: .7em; padding: .9em 1em; border-radius: .5em; background: var(--color-bg-elevated); box-shadow: inset 0 0 0 .1em var(--color-border-default); min-width: 0; }
 .ms-wf__box--col { flex-direction: column; gap: .5em; }
 .ms-wf__box--hi, .ms-wf__vs--hi { box-shadow: inset 0 0 0 .2em var(--color-annotation); }  /* the part that changes */
@@ -500,28 +504,40 @@ MP_CSS = r"""
 .ms-wf__pbody { padding: 1.2em; }
 .ms-wf__hstep { display: flex; gap: .4em; margin: .9em 0 1.1em; }
 .ms-wf__hs { display: flex; align-items: center; gap: .4em; padding: .3em .6em .3em .3em; border-radius: .4em; box-shadow: inset 0 0 0 .1em var(--color-border-subtle); font-size: .8em; color: var(--color-text-secondary); white-space: nowrap; }
-.ms-wf__win--modal { width: 80%; }
+.ms-wf__win--modal { width: 80%; top: 54%; }
+.ms-wf__win--top { top: 2.2em; transform: translateX(-50%); }
+.ms-wf__win--six { top: 5.4em; transform: translateX(-50%); }
+.ms-wf__page .ms-wf__pbar { position: relative; z-index: 0; }
+.ms-wf__dim--on { opacity: 1; }
+.ms-wf__chartph { height: 12em; margin-top: 1em; border-radius: .5em; box-shadow: inset 0 0 0 .1em var(--color-border-subtle); }
+/* The chip that travels from the stepper into the header (--fx/--fy: its start, relative to where it lands) */
+.ms-wf__fly { position: absolute; z-index: 3; left: 20.5em; top: 1.95em; --fx: -14.8em; --fy: 19.2em; display: inline-flex; align-items: center; gap: .4em; padding: .25em .6em; border-radius: .4em;
+  background: var(--color-bg-elevated); box-shadow: inset 0 0 0 .2em var(--color-annotation), var(--shadow-sm); font-size: .8em; font-weight: var(--weight-medium); color: var(--color-text-primary); white-space: nowrap; opacity: 0; }
+.ms-wf__fly .pm-icon { width: 1.1em; height: 1.1em; }
 .ms-wf__cbar { position: absolute; top: 1.4em; left: 8%; right: 8%; display: flex; align-items: center; gap: .8em; padding: .6em 1em; border-radius: .6em; background: var(--color-bg-elevated); box-shadow: 0 0 0 .1em var(--color-border-subtle), var(--shadow-xs); }
 .ms-wf__cbar > .ms-wf__bar:first-child { margin-right: auto; } .ms-wf__cbar .ms-wf__bar + .ms-wf__bar { margin-top: 0; }
 .ms-wf__win--low { top: auto; bottom: 1.4em; transform: translateX(-50%); }
-/* The loop: explored holds (0–30%), changes (30–45%), final holds (45–85%), resets (85–100%) */
-@keyframes ms-ex-out { 0%, 30% { opacity: 1; max-height: var(--mh); } 45%, 85% { opacity: 0; max-height: 0; padding-top: 0; margin-top: 0; } 100% { opacity: 1; max-height: var(--mh); } }
-@keyframes ms-ex-in { 0%, 32% { opacity: 0; transform: translateY(.3em); } 47%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: translateY(.3em); } }
-@keyframes ms-ex-pop { 0%, 32% { opacity: 0; transform: translate(-50%, -50%) scale(1.12); } 47%, 85% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 95%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.12); } }
-@keyframes ms-ex-s1 { 0%, 34% { opacity: 1; } 40%, 88% { opacity: 0; } 94%, 100% { opacity: 1; } }
-@keyframes ms-ex-s2 { 0%, 34% { opacity: 0; } 40%, 88% { opacity: 1; } 94%, 100% { opacity: 0; } }
-.ms-a-out--box { --mh: 6em; } .ms-a-out--step { --mh: 2.4em; } .ms-a-out--num { --mh: 2em; }
+/* The loop (6s): explored holds 0–20%, changes 20–38%, final holds 38–84%, reverts 84–96% */
+@keyframes ms-ex-out { 0%, 20% { opacity: 1; max-height: var(--mh); } 34%, 84% { opacity: 0; max-height: 0; padding-top: 0; margin-top: 0; } 96%, 100% { opacity: 1; max-height: var(--mh); } }
+@keyframes ms-ex-in { 0%, 22% { opacity: 0; transform: translateY(.3em); } 36%, 84% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translateY(.3em); } }
+@keyframes ms-ex-fade { 0%, 20% { opacity: 1; } 32%, 86% { opacity: 0; } 96%, 100% { opacity: 1; } }
+@keyframes ms-ex-pop { 0%, 24% { opacity: 0; transform: translate(-50%, -50%) scale(1.06); } 38%, 84% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 94%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.06); } }
+@keyframes ms-ex-fly { 0%, 18% { opacity: 0; transform: translate(var(--fx), var(--fy)); } 22% { opacity: 1; transform: translate(var(--fx), var(--fy)); } 38%, 84% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; transform: none; } }
+@keyframes ms-ex-s1 { 0%, 21% { opacity: 1; } 27%, 86% { opacity: 0; } 92%, 100% { opacity: 1; } }
+@keyframes ms-ex-s2 { 0%, 21% { opacity: 0; } 27%, 86% { opacity: 1; } 92%, 100% { opacity: 0; } }
+.ms-a-out--box { --mh: 6em; } .ms-a-out--step { --mh: 2.4em; }
 .ms-a-in, .ms-a-pop { opacity: 0; } .ms-wf__win--modal.ms-a-pop { transform: translate(-50%, -50%); }
-.ms-a-in--num { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .ms-exs .ms-a-out { animation: ms-ex-out 8s cubic-bezier(.45,0,.25,1) infinite; }
-  .ms-exs .ms-a-in { animation: ms-ex-in 8s cubic-bezier(.45,0,.25,1) infinite; }
-  .ms-exs .ms-a-pop { animation: ms-ex-pop 8s cubic-bezier(.45,0,.25,1) infinite; }
-  .ms-exs .ms-ex__s1 { animation: ms-ex-s1 8s ease infinite; } .ms-exs .ms-ex__s2 { animation: ms-ex-s2 8s ease infinite; }
+  .ms-exs .ms-a-out { animation: ms-ex-out 6s cubic-bezier(.65,0,.35,1) infinite; }
+  .ms-exs .ms-a-in { animation: ms-ex-in 6s cubic-bezier(.65,0,.35,1) infinite; }
+  .ms-exs .ms-a-fade { animation: ms-ex-fade 6s cubic-bezier(.65,0,.35,1) infinite; }
+  .ms-exs .ms-a-pop { animation: ms-ex-pop 6s cubic-bezier(.22,1,.36,1) infinite; }
+  .ms-exs .ms-a-fly { animation: ms-ex-fly 6s cubic-bezier(.65,0,.35,1) infinite; }
+  .ms-exs .ms-ex__s1 { animation: ms-ex-s1 6s ease infinite; } .ms-exs .ms-ex__s2 { animation: ms-ex-s2 6s ease infinite; }
   .ms-exs:not(.is-playing) *, .ms-exs:not(.is-playing) { animation-play-state: paused !important; }
 }
 @media (prefers-reduced-motion: reduce) {  /* the final state, still */
-  .ms-a-out { display: none; } .ms-a-in, .ms-a-pop { opacity: 1; } .ms-ex__s1 { opacity: 0; } .ms-ex__s2 { opacity: 1; }
+  .ms-a-out, .ms-a-fade { display: none; } .ms-a-in, .ms-a-pop, .ms-a-fly { opacity: 1; } .ms-ex__s1 { opacity: 0; } .ms-ex__s2 { opacity: 1; }
 }
 
 /* Bento: five columns from a 640px stage (01 and 05 full width, 02 tall beside 03 and 04, 06 and 07 share a row); one column below */

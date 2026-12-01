@@ -140,9 +140,9 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
     section('oldbuilder', 'The old builder', 'The old builder showed every option and explained none.',
         lede('Adding metrics to a chart meant one dialog with every metric in it, and a count as the only guide.')
         + vis(MP.annotated(f'{A}screens/old-addmetric.webp', 1440, 821, 'The old Add Metric dialog: nine categories of metrics as checkboxes, a selection count, and Done and Cancel buttons.',
-                           [('A count, not guidance', 'The only help is a tally: “This chart requires 1–10 Metric(s), you have selected 0.”', 6.6, 13.6),
-                            ('Every metric at once', 'Nine categories and 40+ metrics in one dialog, with nothing to say which ones go together.', 28.6, 17.9),
-                            ('Labels assume expertise', 'Tags like [Visual], [Ent] and GRP/TRP only make sense if you already know the data model.', 67.4, 30.9)],
+                           [('Counts, not guidance', 'It tells customers how many metrics to pick, not which ones answer their question.', 6.6, 13.6),
+                            ('Every option at once', 'All metrics appear together, so customers scan the full list to find what fits.', 28.6, 17.9),
+                            ('Built for experts', 'Names and labels only make sense to someone who already knows the data model.', 67.4, 30.9)],
                            'The old Add Metric dialog, annotated', 'ob-ann'),
               'The old Add Metric dialog, annotated')),
 
