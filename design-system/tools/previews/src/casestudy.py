@@ -140,9 +140,9 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
     # Draft callouts on the only old screen we have (Serena will name 3–5 issues and send exports)
     section('oldbuilder', 'The old builder', 'The old builder showed every option and explained none.',
         vis(MP.annotated(f'{A}screens/old-addmetric.webp', 1440, 821, 'The old Add Metric dialog: nine categories of metrics as checkboxes, a selection count, and Done and Cancel buttons.',
-                           [('Counts, not guidance', 'It tells customers how many metrics to pick, not which ones answer their question.', 6.6, 13.6),
-                            ('Every option at once', 'All metrics appear together, so customers scan the full list to find what fits.', 28.6, 17.9),
-                            ('Built for experts', 'Names and labels only make sense to someone who already knows the data model.', 67.4, 30.9)],
+                           [('No guidance', 'It says how many to pick, not which ones.', 6.6, 13.6),
+                            ('Too many options', 'Every metric in one long list.', 28.6, 17.9),
+                            ('Expert-only labels', 'Names assume you know the data model.', 67.4, 30.9)],
                            'The old Add Metric dialog, annotated', 'ob-ann'),
               'The old Add Metric dialog, annotated')),
 
@@ -177,7 +177,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
         CS.icon_cards([('layers', 'Backend rules', 'We designed within the rules for valid chart combinations, and asked for a Seasons API.'),
                        ('sparkles', 'Hidden features', 'We found capabilities nobody knew existed, like multiple date ranges, and surfaced them.'),
                        ('clipboard-list', 'Our own PMs', 'With no PM, we ran the roadmap and triaged QA by priority across 14 weeks.')])
-        + CS.qa_board(QA_COLS)),
+        + CS.qa_board(QA_COLS, compact=True)),
 
     section('reflection', 'Impact &amp; reflection', 'Customers now build their own charts.',
         stats([('−40%', 'Custom requests to analysts'), ('3×', 'Charts built by customers'), ('~60%', 'Less analyst time per custom request')], ' pm-stats--sm')

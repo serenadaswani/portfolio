@@ -172,15 +172,18 @@ def roadmap(rows):
 # ---------- Design QA board ----------
 PRI = {'P0': 'pm-badge--error', 'P1': 'pm-badge--warning', 'P2': 'pm-badge--info', 'P3': 'pm-badge--meta', 'P4': 'pm-badge--meta'}
 LEG = [('P0', 'Blocks launch'), ('P1', 'Must fix'), ('P2', 'Should fix'), ('P3', 'Polish'), ('P4', 'Nice to have')]
-def qa_board(cols):
-    out = ('<div class="cs-qa"><div class="cs-qa__head"><h4>Design QA</h4><span class="pm-badge pm-badge--meta">Illustrative</span></div>'
+def qa_board(cols, compact=False):
+    """compact: a small summary (count + the top ticket per column), so QA supports the story without leading it."""
+    if compact: cols = [(n, items[:1], len(items)) for n, items in cols]
+    else: cols = [(n, items, len(items)) for n, items in cols]
+    out = (f'<div class="cs-qa{" cs-qa--compact" if compact else ""}"><div class="cs-qa__head"><h4>Design QA</h4><span class="pm-badge pm-badge--meta">Illustrative</span></div>'
            '<div class="cs-qa__cols">')
-    for name, items in cols:
+    for name, items, total in cols:
         done = name == 'Done'
-        out += (f'<section class="cs-qa__col" aria-label="{name}, {len(items)} items"><h5>{name}<span class="pm-meta-text">{len(items)}</span></h5><ul>'
+        out += (f'<section class="cs-qa__col" aria-label="{name}, {total} items"><h5>{name}<span class="pm-meta-text">{total}</span></h5><ul>'
                 + ''.join(f'<li class="pm-panel pm-panel--sm cs-qa__tk{" is-done" if done else ""}"><span class="pm-badge pm-badge--sm {PRI[p]}">{p}</span>'
                           f'<p>{"<s>" if done else ""}{t}{"</s>" if done else ""}</p><small class="pm-meta-text">{area}</small></li>' for p, t, area in items)
-                + '</ul></section>')
+                + '</ul>' + (f'<p class="pm-meta-text cs-qa__more">+{total - len(items)} more</p>' if total > len(items) else '') + '</section>')
     out += '</div><ul class="cs-qa__key" aria-label="Priority key">' + ''.join(
         f'<li><span class="pm-badge pm-badge--sm {PRI[k]}">{k}</span>{v}</li>' for k, v in LEG) + '</ul></div>'
     return out
@@ -357,7 +360,15 @@ PARTS_CSS = r"""
   .cs-rm__list > .cs-rm__row { padding-bottom: 0; border-bottom: 0; }
 }
 
-/* Design QA board */
+/* Design QA board; --compact is a quiet summary: smaller type and padding, one ticket per column */
+.cs-qa--compact { gap: var(--space-3); max-width: 600px; }
+.cs-qa--compact .cs-qa__head h4 { font-size: var(--type-body-sm); line-height: var(--line-body-sm); }
+.cs-qa--compact .cs-qa__col { padding: var(--space-2); gap: var(--space-2); }
+.cs-qa--compact .cs-qa__col h5 { font-size: var(--type-label); line-height: var(--line-label); }
+.cs-qa--compact .cs-qa__tk { padding: var(--space-2); gap: var(--space-1); }
+.cs-qa--compact .cs-qa__tk p { font-size: var(--type-label); line-height: var(--line-label); }
+.cs-qa--compact .cs-qa__key { font-size: var(--type-label); line-height: var(--line-label); gap: var(--space-1) var(--space-3); }
+.cs-qa__more { margin: 0; padding: 0 var(--space-1); }
 .cs-qa { container: cs-qa / inline-size; display: grid; gap: var(--space-4); }
 .cs-qa__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .cs-qa__head h4 { margin: 0; font-size: var(--type-body-lg); line-height: var(--line-body-lg); font-weight: var(--weight-medium); }

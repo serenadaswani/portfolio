@@ -153,7 +153,7 @@ def _scene_modal():
     cards = ''.join(f'<div class="ms-wf__box ms-wf__box--col">{_bars(60, 85)}</div>' for _ in range(4))
     page = (f'<div class="ms-wf__page">{_pbar()}'
             f'<div class="ms-wf__pbody ms-a-fade"><p class="ms-wf__h">New chart</p><div class="ms-wf__hstep">{hs}</div><div class="ms-wf__g2">{cards}</div></div>'
-            '<span class="ms-wf__dim ms-a-in"></span></div>')
+            '<span class="ms-wf__dim ms-a-dim"></span></div>')
     steps = ''.join(_vs(i + 1, l, ' is-on' if i == 0 else '') for i, l in enumerate(FIVE))
     modal = (f'<div class="ms-wf__win ms-wf__win--modal ms-a-pop">{_head("Create New Chart", "Guided Setup · Table")}'
              f'<div class="ms-wf__split"><div class="ms-wf__vstep">{steps}</div><div class="ms-wf__pane">{_bars(55, 90, 75, 82, 40)}</div></div></div>')
@@ -166,10 +166,10 @@ def _scene_six():
     steps = ''.join(_vs(i + 1, l, ' is-done') for i, l in enumerate(labels))
     steps += f'<div class="ms-a-out ms-a-out--step">{_vs(5, "Schedule", " ms-wf__vs--hi")}</div>'
     steps += _vs(0, 'Review', ' is-on', num='<span class="ms-a-fade">6</span><span class="ms-a-in">5</span>')
-    page = f'<div class="ms-wf__page">{_pbar()}<div class="ms-wf__pbody">{_bars(30)}<div class="ms-wf__chartph"></div></div><span class="ms-wf__dim ms-wf__dim--on"></span></div>'
+    page = f'<div class="ms-wf__page"><div class="ms-wf__pbar"><b>mensio</b></div><div class="ms-wf__pbody">{_bars(30)}<div class="ms-wf__chartph"></div></div><span class="ms-wf__dim ms-wf__dim--on"></span></div>'
     dlg = (f'<div class="ms-wf__win ms-wf__win--six">{_head("Create New Chart", "Guided Setup · Table")}'
            f'<div class="ms-wf__split"><div class="ms-wf__vstep">{steps}</div><div class="ms-wf__pane"><p class="ms-wf__t">Review</p>{_bars(80, 64, 88, 50, 72)}</div></div></div>')
-    fly = f'<span class="ms-wf__fly ms-a-fly">{_l("calendar")}Schedule Report</span>'
+    fly = f'<span class="ms-wf__flybox"><span class="ms-wf__fly ms-a-fly" data-fly>{_l("calendar")}<span>Schedule Report</span></span></span>'
     return page + dlg + fly
 
 TURNS = [('paths', 'Three separate flows', 'Three paths became two', 'Presets, Guided and Custom confused the analytics team. We folded Custom into Guided Setup as “Frequently Selected Options.”', _scene_paths,
@@ -486,6 +486,7 @@ MP_CSS = r"""
 .ms-wf__chip .pm-icon { width: 1.1em; height: 1.1em; }
 .ms-wf__chip--hi { margin: 0; background: var(--color-bg-elevated); color: var(--color-text-primary); box-shadow: inset 0 0 0 .2em var(--color-annotation); }
 .ms-a-out--box { overflow: hidden; max-height: 6em; padding-top: .7em; }
+.ms-wf__vstep > .ms-a-out--step { margin-top: .45em; }
 .ms-wf__nd { display: inline-grid; place-items: center; flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; box-shadow: inset 0 0 0 .1em var(--color-border-default); font-size: .8em; color: var(--color-text-tertiary); }
 .ms-wf__nd > span { grid-area: 1 / 1; }
 .is-on > .ms-wf__nd, .ms-wf__nd.is-on, .is-done > .ms-wf__nd { background: var(--color-action-primary); box-shadow: none; color: var(--color-text-on-accent); }
@@ -497,9 +498,9 @@ MP_CSS = r"""
 .ms-a-out--step { overflow: hidden; max-height: 2.4em; }
 .ms-wf__pane { flex: 1; min-width: 0; padding-left: 1em; border-left: .1em solid var(--color-border-subtle); }
 .ms-wf__pane .ms-wf__t { margin-bottom: .8em; }
-.ms-wf__page { position: absolute; inset: 1.4em; overflow: hidden; border-radius: .8em; background: var(--color-bg-elevated); box-shadow: 0 0 0 .1em var(--color-border-subtle), var(--shadow-sm); }
+.ms-wf__page { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--color-bg-elevated); }
 .ms-wf__dim { position: absolute; inset: 0; background: color-mix(in srgb, var(--color-bg-inverse) 45%, transparent); }
-.ms-wf__pbar { display: flex; align-items: center; gap: .8em; padding: .7em 1.2em; border-bottom: .1em solid var(--color-border-subtle); }
+.ms-wf__pbar { display: flex; align-items: center; gap: .8em; height: 2.7em; padding: 0 1.2em; box-sizing: border-box; border-bottom: .1em solid var(--color-border-subtle); }
 .ms-wf__pbar b { margin-right: auto; font-size: 1em; font-weight: var(--weight-medium); color: var(--color-text-secondary); } .ms-wf__pbar .ms-wf__bar { margin: 0; }
 .ms-wf__pbody { padding: 1.2em; }
 .ms-wf__hstep { display: flex; gap: .4em; margin: .9em 0 1.1em; }
@@ -511,33 +512,37 @@ MP_CSS = r"""
 .ms-wf__dim--on { opacity: 1; }
 .ms-wf__chartph { height: 12em; margin-top: 1em; border-radius: .5em; box-shadow: inset 0 0 0 .1em var(--color-border-subtle); }
 /* The chip that travels from the stepper into the header (--fx/--fy: its start, relative to where it lands) */
-.ms-wf__fly { position: absolute; z-index: 3; left: 20.5em; top: 1.95em; --fx: -14.8em; --fy: 21.3em; display: inline-flex; align-items: center; gap: .4em; padding: .25em .6em; border-radius: .4em;
-  background: var(--color-bg-elevated); box-shadow: inset 0 0 0 .2em var(--color-annotation), var(--shadow-sm); font-size: .8em; font-weight: var(--weight-medium); color: var(--color-text-primary); white-space: nowrap; opacity: 0; }
+.ms-wf__flybox { position: absolute; z-index: 3; top: 0; right: 1.2em; height: 2.7em; display: flex; align-items: center; pointer-events: none; }  /* the nav bar's height: the chip lands centred in it */
+.ms-wf__fly { --fx: 0px; --fy: 0px; display: inline-flex; align-items: center; gap: .35em; padding: .3em .55em; border-radius: .4em; background: var(--color-bg-elevated);
+  box-shadow: inset 0 0 0 .15em var(--color-annotation), var(--shadow-sm); font-size: .8em; line-height: 1.3; font-weight: var(--weight-medium); color: var(--color-text-primary); white-space: nowrap; opacity: 0; }
 .ms-wf__fly .pm-icon { width: 1.1em; height: 1.1em; }
 .ms-wf__cbar { position: absolute; top: 1.4em; left: 8%; right: 8%; display: flex; align-items: center; gap: .8em; padding: .6em 1em; border-radius: .6em; background: var(--color-bg-elevated); box-shadow: 0 0 0 .1em var(--color-border-subtle), var(--shadow-xs); }
 .ms-wf__cbar > .ms-wf__bar:first-child { margin-right: auto; } .ms-wf__cbar .ms-wf__bar + .ms-wf__bar { margin-top: 0; }
 .ms-wf__win--low { top: auto; bottom: 1.4em; transform: translateX(-50%); }
 /* The loop (6s): explored holds 0–20%, changes 20–38%, final holds 38–84%, reverts 84–96% */
-@keyframes ms-ex-out { 0%, 20% { opacity: 1; max-height: var(--mh); } 34%, 84% { opacity: 0; max-height: 0; padding-top: 0; margin-top: 0; } 96%, 100% { opacity: 1; max-height: var(--mh); } }
-@keyframes ms-ex-in { 0%, 22% { opacity: 0; transform: translateY(.3em); } 36%, 84% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translateY(.3em); } }
-@keyframes ms-ex-fade { 0%, 20% { opacity: 1; } 32%, 86% { opacity: 0; } 96%, 100% { opacity: 1; } }
-@keyframes ms-ex-pop { 0%, 24% { opacity: 0; transform: translate(-50%, -50%) scale(1.06); } 38%, 84% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 94%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.06); } }
-@keyframes ms-ex-fly { 0%, 18% { opacity: 0; transform: translate(var(--fx), var(--fy)); } 22% { opacity: 1; transform: translate(var(--fx), var(--fy)); } 38%, 84% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; transform: none; } }
+@keyframes ms-ex-out { 0%, 20% { opacity: 1; max-height: var(--mh); padding-top: var(--pt, 0); margin-top: var(--mt, 0); } 27% { opacity: 0; max-height: var(--mh); padding-top: var(--pt, 0); margin-top: var(--mt, 0); }
+  38%, 84% { opacity: 0; max-height: 0; padding-top: 0; margin-top: 0; } 91% { opacity: 0; max-height: var(--mh); padding-top: var(--pt, 0); margin-top: var(--mt, 0); } 97%, 100% { opacity: 1; max-height: var(--mh); padding-top: var(--pt, 0); margin-top: var(--mt, 0); } }
+@keyframes ms-ex-in { 0%, 24% { opacity: 0; transform: translateY(.25em); } 36%, 84% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translateY(.25em); } }
+@keyframes ms-ex-fade { 0%, 20% { opacity: 1; } 30%, 86% { opacity: 0; } 96%, 100% { opacity: 1; } }
+@keyframes ms-ex-dim { 0%, 20% { opacity: 0; } 30%, 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes ms-ex-pop { 0%, 22% { opacity: 0; transform: translate(-50%, -48%) scale(.97); } 34%, 84% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 92%, 100% { opacity: 0; transform: translate(-50%, -48%) scale(.97); } }
+@keyframes ms-ex-fly { 0%, 19% { opacity: 0; transform: translate(var(--fx), var(--fy)); } 24% { opacity: 1; transform: translate(var(--fx), var(--fy)); } 40%, 84% { opacity: 1; transform: translate(0, 0); } 92%, 100% { opacity: 0; transform: translate(0, 0); } }
 @keyframes ms-ex-s1 { 0%, 21% { opacity: 1; } 27%, 86% { opacity: 0; } 92%, 100% { opacity: 1; } }
 @keyframes ms-ex-s2 { 0%, 21% { opacity: 0; } 27%, 86% { opacity: 1; } 92%, 100% { opacity: 0; } }
-.ms-a-out--box { --mh: 6em; } .ms-a-out--step { --mh: 2.4em; }
-.ms-a-in, .ms-a-pop { opacity: 0; } .ms-wf__win--modal.ms-a-pop { transform: translate(-50%, -50%); }
+.ms-a-out--box { --mh: 6em; --pt: .7em; } .ms-a-out--step { --mh: 2.4em; --mt: .45em; }
+.ms-a-in, .ms-a-pop, .ms-a-dim { opacity: 0; } .ms-wf__win--modal.ms-a-pop { transform: translate(-50%, -50%); }
 @media (prefers-reduced-motion: no-preference) {
   .ms-exs .ms-a-out { animation: ms-ex-out 6s cubic-bezier(.65,0,.35,1) infinite; }
   .ms-exs .ms-a-in { animation: ms-ex-in 6s cubic-bezier(.65,0,.35,1) infinite; }
   .ms-exs .ms-a-fade { animation: ms-ex-fade 6s cubic-bezier(.65,0,.35,1) infinite; }
+  .ms-exs .ms-a-dim { animation: ms-ex-dim 6s cubic-bezier(.65,0,.35,1) infinite; }
   .ms-exs .ms-a-pop { animation: ms-ex-pop 6s cubic-bezier(.22,1,.36,1) infinite; }
-  .ms-exs .ms-a-fly { animation: ms-ex-fly 6s cubic-bezier(.65,0,.35,1) infinite; }
+  .ms-exs .ms-a-fly { animation: ms-ex-fly 6s cubic-bezier(.45,0,.2,1) infinite; }
   .ms-exs .ms-ex__s1 { animation: ms-ex-s1 6s ease infinite; } .ms-exs .ms-ex__s2 { animation: ms-ex-s2 6s ease infinite; }
   .ms-exs:not(.is-playing) *, .ms-exs:not(.is-playing) { animation-play-state: paused !important; }
 }
 @media (prefers-reduced-motion: reduce) {  /* the final state, still */
-  .ms-a-out, .ms-a-fade { display: none; } .ms-a-in, .ms-a-pop, .ms-a-fly { opacity: 1; } .ms-ex__s1 { opacity: 0; } .ms-ex__s2 { opacity: 1; }
+  .ms-a-out, .ms-a-fade { display: none; } .ms-a-in, .ms-a-pop, .ms-a-fly, .ms-a-dim { opacity: 1; } .ms-ex__s1 { opacity: 0; } .ms-ex__s2 { opacity: 1; }
 }
 
 /* Bento: five columns from a 640px stage (01 and 05 full width, 02 tall beside 03 and 04, 06 and 07 share a row); one column below */
@@ -715,6 +720,17 @@ MP_JS = r"""
   // Navigating the mess: the three animated wireframes play only while in view and not paused (their own CSS loop)
   document.querySelectorAll('[data-exs]').forEach(function (exs) {
     msLoop('exs', exs, function () { exs.classList.add('is-playing'); }, function () { exs.classList.remove('is-playing'); });
+    exs.querySelectorAll('[data-fly]').forEach(function (fly) {
+      var wf = fly.closest('.ms-wf'), step = wf.querySelector('.ms-wf__vs--hi');
+      function place() {
+        var w = wf.getBoundingClientRect(), s = step.getBoundingClientRect(), box = fly.parentNode;
+        if (!w.width) return;
+        var landX = box.offsetLeft, landY = box.offsetTop + (box.offsetHeight - fly.offsetHeight) / 2;  // layout boxes, unaffected by the animation
+        fly.style.setProperty('--fx', (s.left - w.left - landX) + 'px');
+        fly.style.setProperty('--fy', (s.top - w.top + (s.height - fly.offsetHeight) / 2 - landY) + 'px');
+      }
+      if ('ResizeObserver' in window) new ResizeObserver(place).observe(wf); place();
+    });
   });
 
   // 'From Finding n' chips: open that finding on the analyst board (grouped view) and scroll to it
