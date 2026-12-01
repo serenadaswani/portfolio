@@ -64,7 +64,7 @@ def panel(title, body, cls='', pid=''):
             f'<div class="pm-panel__body">{body}</div></section>')
 
 SECTIONS = [  # id, TOC label (the older Mensio page's structure and labels, 2026-11-30)
-    ('overview', 'Overview'), ('groups', 'Customer groups'), ('assumption', 'Starting assumption'), ('problem', 'The problem'), ('interviews', 'Analyst interviews'),
+    ('overview', 'Overview'), ('groups', 'Customer groups'), ('assumption', 'Starting assumption'), ('problem', 'The problem'), ('oldbuilder', 'The old builder'), ('interviews', 'Analyst interviews'),
     ('insight', 'The insight'), ('roadmap', 'Wishlist to roadmap'), ('exploration', 'Navigating the mess'),
     ('solution', 'The solution'), ('engineering', 'Design × engineering'), ('reflection', 'Impact &amp; reflection')]
 
@@ -138,16 +138,25 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
                          ('calendar-x', 'Weak renewals', 'Buyers rarely used the product after the demo, so they couldn’t speak to its value at renewal.'),
                          ('lock', 'Capped value', 'Mensio’s full value was only reachable through the analytics team.')])),
 
+    # Draft callouts on the only old screen we have (Serena will name 3–5 issues and send exports)
+    section('oldbuilder', 'The old builder', 'The old builder showed every option and explained none.',
+        lede('Adding metrics to a chart meant one dialog with every metric in it, and a count as the only guide.')
+        + vis(MP.annotated(f'{A}screens/old-addmetric.webp', 1440, 821, 'The old Add Metric dialog: nine categories of metrics as checkboxes, a selection count, and Done and Cancel buttons.',
+                           [('A count, not guidance', 'The only help is a tally: “This chart requires 1–10 Metric(s), you have selected 0.”', 6.6, 13.6),
+                            ('Every metric at once', 'Nine categories and 40+ metrics in one dialog, with nothing to say which ones go together.', 28.6, 17.9),
+                            ('Labels assume expertise', 'Tags like [Visual], [Ent] and GRP/TRP only make sense if you already know the data model.', 67.4, 30.9)],
+                           'The old Add Metric dialog, annotated', 'ob-ann'),
+              'The old Add Metric dialog, annotated')),
+
     section('interviews', 'Analyst interviews', 'We studied the analyst workflow to rebuild it for customers.',
         lede('Since analysts were doing the work, we studied their workflow to understand what customers actually received. We used Mensio daily and interviewed the media analysts who handled customer requests.')
         + vis(MP.stickies(), 'What analysts told us')
-        # the quote sits with the notes and the insight it led to (Serena, 2026-11-30)
-        + MP.quote_insight('“There is no checklist, so you are trying to remember off the top of your head…”', 'Analyst A',
-                           'The analysts’ follow-up questions became the structure of the wizard.')),
+        # the checklist quote lives in finding 3 on the board; the insight stands alone (Serena, 2026-11-30)
+        + MP.callout('Insight', 'The analysts’ follow-up questions became the structure of the wizard.')),
 
     section('insight', 'The insight', 'The process lived in analysts’ heads.',
         lede('Accurate pulls depend on knowing which filters and exclusions go together. Adding teams, for example, requires home, neutral and non-game filters to avoid double-counting. None of it was documented.')
-        + panel('Design goal', '<p class="cs-goal">Have the product ask the questions an analyst would.</p>', ' pm-panel--tonal', 'p-goal')),
+        + MP.callout('Design goal', 'Have the product ask the questions an analyst would.')),
 
     section('roadmap', 'Wishlist to roadmap', 'We merged stakeholder requests and research findings into one roadmap.',
         lede('Stakeholders brought a wishlist, led by a left-to-right flow. We validated each item against the interviews and prioritized what to build.')
@@ -174,8 +183,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
         + CS.qa_board(QA_COLS)),
 
     section('reflection', 'Impact &amp; reflection', 'Customers now build their own charts.',
-        stats([('1 day → ~10 min', 'From question to chart (projected)'), ('2 → 1', 'People: the customer, with no analyst in the loop'), ('3 → 1', 'Tools: just Mensio, instead of Mensio, email and Excel')], ' pm-stats--sm')
-        + stats([('−40%', 'Custom requests to analysts'), ('3×', 'Charts built by customers'), ('~60%', 'Less analyst time per custom request')], ' pm-stats--sm')
+        stats([('−40%', 'Custom requests to analysts'), ('3×', 'Charts built by customers'), ('~60%', 'Less analyst time per custom request')], ' pm-stats--sm')
         + '<p class="pm-meta-text cs-proj">Projected impact, not yet measured.</p>'
         + points([('New chart types', 'Clients now use scatterplots and heatmaps the team never built for them before.'),
                 ('No more stitching', 'Multiple date ranges replace stitching several charts together in Excel.'),
@@ -507,8 +515,7 @@ def tldr_story():
                              ('1 in 3', 'requests came back for rework')], ' pm-stats--sm ms-tls__stats')
     asks = ('<p class="ms-tla__head"><span>What analysts asked</span><span>Guided Setup step</span></p><ol class="ms-tla">'
             + ''.join(f'<li><p class="ms-tla__q">“{q}”</p>{I["arrow"]}<p class="ms-tla__s">{s}</p></li>' for q, s in MS_ASKS) + '</ol>')
-    research_after = ('<div class="pm-panel pm-panel--accent ms-tl-goal"><p class="pr-tl__k">Design goal</p>'
-                      '<p class="ms-tl-goal__t">Have the product ask the questions an analyst would.</p></div>')
+    research_after = MP.callout('Design goal', 'Have the product ask the questions an analyst would.')
     road = ('<ol class="ms-tlm">' + ''.join(
         f'<li><div><p class="ms-tlm__k">Stakeholders wanted</p><h4>{w}</h4></div><div><p class="ms-tlm__k">Interviews showed</p><p>{e}</p></div>'
         f'<div class="ms-tlm__b"><p class="ms-tlm__k">We built</p><h4>{b}</h4></div></li>' for w, e, b in [

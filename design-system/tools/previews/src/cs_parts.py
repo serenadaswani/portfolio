@@ -48,8 +48,9 @@ CHECK = _l('check', 'pm-icon cs-tl__ck')
 AFTER6 = ['Preset or Guided Setup', 'Metrics', 'Date range', 'Groupings', 'Filters', 'Review &amp; Fetch']  # the customer-run flow (Serena: her collaborator's after steps)
 def _after():
     """The same request after the redesign: one person, one tool, six steps in a single Customer lane."""
-    steps = ''.join(f'<li><span class="cs-tl__num">{i + 1}</span><span class="cs-tla__t">{t}</span></li>' for i, t in enumerate(AFTER6))
-    return (f'<div class="cs-tla" data-tl-after hidden><p class="cs-tla__lane">Customer</p><ol class="cs-tla__steps" aria-label="The request now, six steps">{steps}</ol>'
+    steps = ''.join(f'<li><span class="cs-tl__num cs-tla__n">{i + 1}</span><span class="cs-tla__t">{t}</span></li>' for i, t in enumerate(AFTER6))
+    return (f'<div class="cs-tla" data-tl-after hidden><div class="cs-tla__band"><p class="cs-tla__lane">Customer</p>'
+            f'<div class="cs-tla__wrap"><span class="cs-tla__track" aria-hidden="true"><i></i></span><ol class="cs-tla__steps" aria-label="The request now, six steps">{steps}</ol></div></div>'
             '<p class="cs-tl__sum">One person, one tool: the customer builds the chart in Mensio, with no analyst in the loop.</p></div>')
 def timeline():
     VW, LT, LH = 680, 0, 120
@@ -224,16 +225,24 @@ PARTS_CSS = r"""
 .cs-tl { container: cs-tl / inline-size; display: grid; gap: var(--space-5); }
 .cs-tl template { display: none; }
 .cs-tl__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); }
+@container cs-tl (min-width: 560px) { .cs-tl__head { flex-wrap: nowrap; } .cs-tl__head .cs-tl__facts { flex-wrap: nowrap; } .cs-tl__head .cs-tl__facts > div { padding: 0 var(--space-3); } .cs-tl__head .cs-tl__facts dd { font-size: var(--type-body-lg); line-height: var(--line-body-lg); } }
 .cs-tl__seg .pm-tabs__tab[aria-pressed="true"] { background: var(--color-bg-elevated); box-shadow: var(--shadow-xs); color: var(--color-text-primary); }
 .cs-tl__facts[hidden], [data-tl-before][hidden], .cs-tla[hidden] { display: none !important; }
-/* After: one Customer lane, six steps joined by a cobalt line; three across below a 560px container */
+/* After: the same band as Before, with Customer on the left; six steps play through once each time it's shown
+   (a cobalt line grows step to step; reduced motion shows them all) */
 .cs-tla { display: grid; gap: var(--space-4); }
-.cs-tla__lane { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
-.cs-tla__steps { position: relative; list-style: none; margin: 0; padding: var(--space-5) var(--space-4); border-radius: var(--radius-md); background: var(--color-bg-surface); display: grid; gap: var(--space-4) var(--space-2); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cs-tla__band { display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: center; padding: var(--space-6) var(--space-4) var(--space-6) var(--space-4); border-radius: 8px; background: var(--color-bg-surface); }
+.cs-tla__lane { margin: 0; font-size: 13px; line-height: 1.3; color: var(--color-text-tertiary); }
+.cs-tla__wrap { position: relative; }
+.cs-tla__steps { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4) var(--space-2); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cs-tla__track { display: none; }
 @container cs-tl (min-width: 560px) { .cs-tla__steps { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .cs-tla__steps::before { content: ""; position: absolute; left: calc(var(--space-4) + (100% - 2 * var(--space-4)) / 12); right: calc(var(--space-4) + (100% - 2 * var(--space-4)) / 12); top: calc(var(--space-5) + 13px); height: 2px; background: var(--color-action-primary); } }
+  .cs-tla__track { display: block; position: absolute; left: calc(100% / 12); right: calc(100% / 12); top: 13px; height: 2px; background: var(--color-border-default); }
+  .cs-tla__track i { display: block; height: 100%; width: calc(var(--p, 1) * 100%); background: var(--color-action-primary); } }
 .cs-tla__steps li { position: relative; display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
-.cs-tla__steps .cs-tl__num { background: var(--color-action-primary); color: var(--color-text-on-accent); box-shadow: 0 0 0 4px var(--color-bg-surface); }
+.cs-tla__n { background: var(--color-bg-elevated); color: var(--color-text-secondary); box-shadow: inset 0 0 0 1px var(--color-border-default), 0 0 0 4px var(--color-bg-surface); }
+.cs-tla__steps li.is-on .cs-tla__n, .cs-tla.is-static .cs-tla__n { background: var(--color-action-primary); color: var(--color-text-on-accent); box-shadow: 0 0 0 4px var(--color-bg-surface); }
+@media (prefers-reduced-motion: no-preference) { .cs-tla__n { transition: background-color .3s ease, color .3s ease, transform .3s cubic-bezier(.22,1,.36,1); } .cs-tla__steps li.is-on .cs-tla__n { transform: scale(1.08); } .cs-tla__steps li.is-on.is-past .cs-tla__n { transform: none; } .cs-tla__track i { transition: width .3s linear; } }
 .cs-tla__t { font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); text-wrap: balance; }
 .cs-tl__facts { margin: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2) 0; }
 .cs-tl__facts > div { display: flex; align-items: baseline; gap: var(--space-1); padding: 0 var(--space-4); border-left: 1px solid var(--color-border-subtle); }
@@ -428,9 +437,20 @@ PARTS_JS = r"""
     vbtns.forEach(function (b) { b.addEventListener('click', function () {
       var a = b.dataset.tlView === 'after'; vbtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       before.hidden = a; bf.hidden = a; after.hidden = !a; af.hidden = !a;
+      if (a) playAfter();
       if (!reduce && (a ? after : before).animate) (a ? after : before).animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
       tick();
     }); });
+    var aSteps = [].slice.call(after.querySelectorAll('.cs-tla__steps li')), aFill = after.querySelector('.cs-tla__track'), aT = [];
+    function playAfter() {
+      aT.forEach(clearTimeout); aT = [];
+      if (reduce) { after.classList.add('is-static'); aFill.style.setProperty('--p', 1); return; }
+      aSteps.forEach(function (li) { li.classList.remove('is-on', 'is-past'); }); aFill.style.setProperty('--p', 0);
+      aSteps.forEach(function (li, k) { aT.push(setTimeout(function () {
+        if (k) aSteps[k - 1].classList.add('is-past'); li.classList.add('is-on'); aFill.style.setProperty('--p', k / (aSteps.length - 1));
+        if (k === aSteps.length - 1) aT.push(setTimeout(function () { li.classList.add('is-past'); }, 400));
+      }, 250 + k * 380)); });
+    }
     function wide() { return wideEl.offsetParent !== null; }
     function canRun() { return !reduce && !stopped && !hold && !offscreen && wide(); }
     function tick() {

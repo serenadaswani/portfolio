@@ -21,31 +21,29 @@ def _pause(target):
 # moves the notes between views (FLIP), no motion with reduced motion. Note colour = who said it (legend). ----------
 # Notes are the analysts' own words from Serena's interview doc (two analysts on the analytics team; names kept off the page)
 SPEAKERS = [('a', 'Analyst A'), ('b', 'Analyst B')]
-CLUSTERS = [
+CLUSTERS = [  # (finding, what it meant, notes, quote) — three strongest notes each (Serena, 2026-11-30)
     ('Follow-up questions were consistent', 'Date range, live vs. replay, competitors, asset breakdown. Customers rarely specified these upfront.', [
         ('a', '“Customers would email us with one sentence that usually just included the metric and TV program or brand.”'),
         ('a', '“We then have to follow up and ask for the date range, whether they want shoulder programming, whether they want live events…”'),
-        ('a', '“Sometimes it is too complex or there are too many questions, so we have to hop on a call to clarify.”'),
-        ('b', '“0–2 times, depending how specific they are in the original ask.”')]),
+        ('a', '“Sometimes it is too complex or there are too many questions, so we have to hop on a call to clarify.”')], None),
     ('Analysts over-pulled data', 'To avoid missing something, they pulled extra and filtered it in Excel.', [
         ('a', '“Often we pull way more data than we eventually need because we are afraid to miss something.”'),
         ('a', '“We export more data than we need and manually filter out what we don’t need in Excel.”'),
-        ('a', '“35% of the day is spent exporting the data and manually cleaning up the data exports.”'),
-        ('b', '“Usually it helps to see 4/5 different versions of a pull to fully contextualize the results.”')]),
+        ('a', '“35% of the day is spent exporting the data and manually cleaning up the data exports.”')], None),
     ('Errors surfaced a month later', 'Finding a missing filter took about an hour, plus explaining the change to the customer.', [
         ('a', '“The bulk of the time is when we have to go back and add a metric about a month later.”'),
         ('a', '“Usually once in every three data requests.”'),
-        ('a', '“Finding the reason or metric that we forgot takes a lot of reflection and discovery time (often around 1 hour).”')]),
+        ('a', '“Finding the reason or metric that we forgot takes a lot of reflection and discovery time (often around 1 hour).”')],
+     ('There is no checklist, so you are trying to remember off the top of your head…', 'Analyst A')),
     ('Customers didn’t understand the data model', 'Groupings and filters, such as programs vs. episodes, caused the most confusion.', [
         ('b', '“Understanding basic data groupings: Brands, Programs, Episodes, Asset Types, Logo Occurrences, Networks.”'),
         ('b', '“Users often don’t understand how to interpret the data when segmented in different ways.”'),
-        ('a', '“Clients only get the Excel usually because they don’t know how to modify the chart.”'),
-        ('a', '“We don’t want them to change anything by accident and ruin the chart.”')])]
-RAW_ORDER = [5, 12, 0, 9, 3, 14, 7, 1, 11, 4, 13, 8, 2, 10, 6]  # a mixed order for the raw view
+        ('a', '“Clients only get the Excel usually because they don’t know how to modify the chart.”')], None)]
+RAW_ORDER = [4, 9, 0, 7, 2, 11, 5, 1, 10, 6, 3, 8]  # a mixed order for the raw view
 
 def stickies():
     i, clusters, picks = 0, '', ''
-    for k, (t, d, notes) in enumerate(CLUSTERS):
+    for k, (t, d, notes, qt) in enumerate(CLUSTERS):
         lis = ''
         for who, txt in notes:
             lis += (f'<li class="ms-st ms-st--{who}" data-st="{i}" style="--o:{RAW_ORDER.index(i)}"><span class="ms-st__k">{dict(SPEAKERS)[who]}</span>'
@@ -53,7 +51,9 @@ def stickies():
             i += 1
         picks += (f'<button type="button" class="ms-ins__b" aria-pressed="{"true" if k == 0 else "false"}" aria-controls="ms-cl-{k}" data-ins="{k}">'
                   f'<span class="pm-meta-text">Finding {k + 1}</span><span class="ms-ins__t">{t}</span></button>')
-        clusters += (f'<section class="ms-cl" id="ms-cl-{k}" aria-label="{t}"><div class="ms-cl__head"><h4 class="ms-cl__t">{t}</h4><p class="ms-cl__d">{d}</p></div>'
+        qb = (f'<figure class="ms-cl__q"><span class="ms-cl__mark" aria-hidden="true">“</span><blockquote><p>{qt[0]}</p></blockquote>'
+              f'<figcaption class="pm-meta-text">{qt[1]}</figcaption></figure>') if qt else ''
+        clusters += (f'<section class="ms-cl" id="ms-cl-{k}" aria-label="{t}"><div class="ms-cl__head"><h4 class="ms-cl__t">{t}</h4><p class="ms-cl__d">{d}</p></div>{qb}'
                      f'<ul class="ms-cl__notes">{lis}</ul></section>')
     legend = ('<ul class="ms-board__legend" aria-label="Note colours">' + ''.join(
         f'<li><span class="ms-st__chip ms-st--{c}" aria-hidden="true"></span>{l}</li>' for c, l in SPEAKERS) + '</ul>')
@@ -64,20 +64,33 @@ def stickies():
             '<div id="ms-board-view"><ul class="ms-board__raw" data-raw hidden aria-label="Raw notes"></ul>'
             f'<div class="ms-board__groups" data-groups><div class="ms-ins" role="group" aria-label="Choose a finding" hidden>{picks}</div>{clusters}</div></div></div>')
 
-def quote_insight(quote, who, insight):
-    """The analyst's words and the insight they led to, in one callout panel under the board."""
-    return (f'<aside class="pm-panel pm-panel--tonal pm-panel--callout ms-qi"><figure style="margin:0"><blockquote><p>{quote}</p></blockquote><figcaption>{who}</figcaption></figure>'
-            f'<div class="ms-qi__in"><p class="ms-qi__k">Insight</p><p class="ms-qi__t">{insight}</p></div></aside>')
+def callout(label, text):
+    """Key statement callout (Panel --tonal --callout): a small label over an h4-size line. Used for the Insight and the Design goal."""
+    return f'<aside class="pm-panel pm-panel--tonal pm-panel--callout ms-qi"><p class="ms-qi__k">{label}</p><p class="ms-qi__t">{text}</p></aside>'
+
+def annotated(img, w, h, alt, notes, caption, pid):
+    """An annotated screen, as on Procense's final screens: note cards (three across from a 720px stage) above the image,
+    coral badges on the image; hovering either side lights up its partner. The expand button opens the shared Lightbox."""
+    cards = ''.join(
+        f'<li class="pm-card pm-card--outlined pr-card pr-note-card" data-ann-card="{i}"><span class="pr-mk pr-mk--key" aria-hidden="true">{i + 1}</span>'
+        f'<div><h4 class="pm-card__title"><button type="button" class="pr-note-card__btn" data-ann-jump="{i}" aria-describedby="{pid}-{i}">{t}</button></h4>'
+        f'<p class="pm-card__summary" id="{pid}-{i}">{d}</p></div></li>' for i, (t, d, x, y) in enumerate(notes))
+    pins = ''.join(f'<button type="button" class="pr-mk pr-mk--btn" data-ann="{i}" style="left:{x}%;top:{y}%" aria-label="Annotation {i + 1}: {t}" aria-describedby="{pid}-{i}">{i + 1}</button>'
+                   for i, (t, d, x, y) in enumerate(notes))
+    return (f'<div class="pr-sfig ms-ann" data-ann-fig data-lb-item data-lb-caption="{caption}"><ol class="ms-ann__cards">{cards}</ol>'
+            f'<div class="ms-pinwrap ms-ann__img"><img class="ms-shot" src="{img}" width="{w}" height="{h}" loading="lazy" alt="{alt}">{pins}'
+            f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm pm-frame__expand cs-expand" data-lb-open aria-label="View larger: {caption}">{I["expand"]}</button></div></div>')
 
 # ---------- Customer groups: usage vs. self-trust ----------
 GROUPS = [('Super users', '5–10 people, about 5%', 'Live in Data Explorer, but still make mistakes they don’t know about.', 70, 12, False),
           ('Power users', 'Tweak dashboards', 'Tweak custom dashboards, but wouldn’t build a chart from scratch.', 57, 30, False),
           ('High-involvement users', 'About 20 people', 'Settle for core modules and email the team every couple of weeks.', 55, 78, False),
           ('New users &amp; requesters', 'Often the budget owners', 'Need the most guidance, and are often the people who renew the contract.', 7, 88, True)]
+TIP_ABOVE = {3}  # group 4: its description sits above its label
 
 def customer_map():
     dots = ''.join(
-        f'<button type="button" class="ms-map__dot{" is-key" if key else ""}" style="left:{x}%;top:{y}%" data-desc="{d}" '
+        f'<button type="button" class="ms-map__dot{" is-key" if key else ""}" style="left:{x}%;top:{y}%" data-desc="{d}"{" data-above" if i in TIP_ABOVE else ""} '
         f'aria-describedby="map-d{i}"><span class="ms-map__n">{i + 1}</span><span class="ms-map__lbl"><b>{w}</b><small>{s}</small></span></button>'
         for i, (w, s, d, x, y, key) in enumerate(GROUPS))
     key = '<ol class="ms-map__key">' + ''.join(
@@ -101,7 +114,7 @@ def wizard():
              '<div class="ms-wiz__rows">' + ''.join(f'<div class="ms-wiz__dd">{_sk(w)}{_l("chevron-down")}</div>' for w in (40, 54)) + '</div>',  # filters
              '<div class="ms-wiz__rows">' + f'<div class="ms-wiz__dd">{_sk(38)}{_l("chevron-down")}</div>' + f'<div class="ms-wiz__row"><span class="ms-wiz__cb"></span>{_sk(50)}</div></div>',  # schedule
              '<div class="ms-wiz__rows">' + ''.join(f'<div class="ms-wiz__sum">{_sk(22)}{_sk(w)}</div>' for w in (48, 36, 54)) + '</div>']  # review
-    body = ''.join(f'<div class="ms-wiz__pane">{p}</div>' for p in panes)
+    body = ''.join(f'<div class="ms-wiz__pane"><div class="ms-wiz__ph"><p class="ms-wiz__pk">Step {i + 1} of {len(WIZ)}</p><p class="ms-wiz__pt">{WIZ[i]}</p></div>{p}</div>' for i, p in enumerate(panes))
     return ('<div class="ms-wiz" data-wiz>'
             '<div class="ms-wiz__win" role="img" aria-label="Animation of the seven-step wizard stakeholders asked for: Chart type, Metrics, Data groupings, Date range, Filters, Schedule and Review, then Submit.">'
             f'<div class="ms-wiz__bar">{_sk(30)}{_l("x")}</div>'
@@ -110,55 +123,64 @@ def wizard():
             '<div class="ms-wiz__foot" aria-hidden="true"><span class="ms-wiz__btn">Back</span><span class="ms-wiz__btn ms-wiz__btn--primary"><span class="ms-wiz__l1">Next</span><span class="ms-wiz__l2">Submit</span></span></div>'
             '</div>' + _pause('wiz') + '</div>')
 
-# ---------- Navigating the mess: explored vs. final wireframes ----------
+# ---------- Navigating the mess: each key turn as one wireframe that animates from what we explored to what shipped ----------
+# One visual language for all three (Serena, 2026-11-30): the same dialog, option cards, vertical stepper and skeleton bars,
+# sized in em from the stage width. The part that changes is outlined in annotation coral. CSS keyframes on one 8s loop
+# (explored holds, changes, final holds, resets); a state label reads Explored → Final in step. Pause/Play under the three
+# (WCAG 2.2.2); they rest off screen; reduced motion shows the final state.
 def _radio(on=False): return f'<span class="ms-wf__r{" is-on" if on else ""}"></span>'
-def _opt(t, s, on=False, cls=''): return f'<div class="ms-wf__box{cls}">{_radio(on)}<div><p class="ms-wf__t">{t}</p><p class="ms-wf__s">{s}</p></div></div>'
+def _opt(t, s, on=False, cls='', extra=''): return f'<div class="ms-wf__box{cls}">{_radio(on)}<div><p class="ms-wf__t">{t}</p><p class="ms-wf__s">{s}</p>{extra}</div></div>'
 def _bars(*ws): return ''.join(f'<span class="ms-wf__bar" style="width:{w}%"></span>' for w in ws)
-def _vstep(labels, cur, done=()):
-    return '<div class="ms-wf__vstep">' + ''.join(
-        f'<div class="ms-wf__vs{" is-on" if i == cur else ""}"><span class="ms-wf__nd{" is-on" if i == cur else (" is-done" if i in done else "")}">{i + 1}</span><span>{l}</span></div>'
-        for i, l in enumerate(labels)) + '</div>'
-def _dlg(title, sub, inner, cls=''): return f'<div class="ms-wf__win{cls}"><p class="ms-wf__h">{title}</p><p class="ms-wf__s ms-wf__sub">{sub}</p>{inner}</div>'
+def _head(title, sub): return f'<p class="ms-wf__h">{title}</p><p class="ms-wf__s ms-wf__sub">{sub}</p>'
+def _vs(i, label, cls='', num=''):
+    return f'<div class="ms-wf__vs{cls}"><span class="ms-wf__nd">{num or i}</span><span>{label}</span></div>'
 
-def _paths(custom):
-    two = f'<div class="ms-wf__g2">{_opt("Guided Setup", "Step-by-step guidance", True)}{_opt("Preset Templates", "Start from a common question")}</div>'
-    extra = _opt('Custom Build', 'Pick any metrics, groupings and filters', cls=' ms-wf__box--hi') if custom else f'<div class="ms-wf__more">{_bars(70, 52)}</div>'
-    return _dlg('Create New Chart', 'Chart setup', '<p class="ms-wf__t ms-wf__q">How would you like to create this chart?</p>' + two + extra)
+def _scene_paths():
+    chip = '<span class="ms-wf__chip ms-a-in">Frequently selected options</span>'
+    return (f'<div class="ms-wf__win ms-wf__win--c">{_head("Create New Chart", "Chart setup")}<p class="ms-wf__t ms-wf__q">How would you like to create this chart?</p>'
+            f'<div class="ms-wf__g2">{_opt("Guided Setup", "Step-by-step guidance", True, extra=chip)}{_opt("Preset Templates", "Start from a common question")}</div>'
+            f'<div class="ms-a-out ms-a-out--box">{_opt("Custom Build", "Pick any metrics, groupings and filters", cls=" ms-wf__box--hi")}</div></div>')
 
-FIVE = ['Metrics', 'Date range', 'Grouping', 'Filters', 'Review']
-def _page_wizard():
+FIVE = ['Metrics', 'Date range', 'Data grouping', 'Filters', 'Review']
+def _scene_modal():
     hs = ''.join(f'<span class="ms-wf__hs"><span class="ms-wf__nd{" is-on" if i == 0 else ""}">{i + 1}</span>{l}</span>' for i, l in enumerate(FIVE))
     cards = ''.join(f'<div class="ms-wf__box ms-wf__box--col">{_bars(60, 85)}</div>' for _ in range(4))
-    return (f'<div class="ms-wf__win ms-wf__page"><div class="ms-wf__pbar"><b>mensio</b>{_bars(8, 8)}</div>'
-            f'<div class="ms-wf__pbody"><p class="ms-wf__h">New chart</p><div class="ms-wf__hstep">{hs}</div><div class="ms-wf__g2">{cards}</div></div></div>')
-def _modal_wizard():
-    return (f'<div class="ms-wf__win ms-wf__page ms-wf__page--dim"><div class="ms-wf__pbar"><b>mensio</b>{_bars(8, 8)}</div></div>'
-            + _dlg('Create New Chart', 'Guided Setup · Table', f'<div class="ms-wf__split">{_vstep(FIVE, 0)}<div class="ms-wf__pane">{_bars(55, 90, 75, 82, 40)}</div></div>', ' ms-wf__modal'))
-def _six(final):
-    labels = ['Metrics', 'Date range', 'Data grouping', 'Filters'] + (['Review'] if final else ['Schedule', 'Review'])
-    pane = f'<div class="ms-wf__split">{_vstep(labels, 4, range(4))}<div class="ms-wf__pane"><p class="ms-wf__t">{labels[4]}</p>{_bars(80, 64, 88, 50, 72)}</div></div>'
-    dlg = _dlg('Create New Chart', 'Guided Setup · Table', pane, ' ms-wf__low' if final else '')
-    if not final: return dlg
-    return f'<div class="ms-wf__cbar">{_bars(14)}<span class="ms-wf__chip">{_l("calendar")}Schedule Report</span>{_bars(9)}</div>' + dlg
+    page = (f'<div class="ms-wf__page"><div class="ms-wf__pbar"><b>mensio</b>{_bars(8, 8)}</div>'
+            f'<div class="ms-wf__pbody"><p class="ms-wf__h">New chart</p><div class="ms-wf__hstep">{hs}</div><div class="ms-wf__g2">{cards}</div></div>'
+            '<span class="ms-wf__dim ms-a-in"></span></div>')
+    steps = ''.join(_vs(i + 1, l, ' is-on' if i == 0 else '') for i, l in enumerate(FIVE))
+    modal = (f'<div class="ms-wf__win ms-wf__win--modal ms-a-pop">{_head("Create New Chart", "Guided Setup · Table")}'
+             f'<div class="ms-wf__split"><div class="ms-wf__vstep">{steps}</div><div class="ms-wf__pane">{_bars(55, 90, 75, 82, 40)}</div></div></div>')
+    return page + modal
 
-TURNS = [('Three separate flows', 'Three paths became two', 'Presets, Guided and Custom confused the analytics team. We folded Custom into Guided Setup as “Frequently Selected Options.”', _paths(True), _paths(False)),
-         ('Full-page wizard', 'A full-page wizard became a modal', 'Backend constraints required a modal, so we redesigned the micro-interactions to avoid modal-on-modal.', _page_wizard(), _modal_wizard()),
-         ('Six-step flow', 'Six steps became five', 'We moved scheduling to the nav bar to keep the modal focused on building a chart.', _six(False), _six(True))]
+def _scene_six():
+    labels = ['Metrics', 'Date range', 'Data grouping', 'Filters']
+    steps = ''.join(_vs(i + 1, l, ' is-done') for i, l in enumerate(labels))
+    steps += f'<div class="ms-a-out ms-a-out--step">{_vs(5, "Schedule", " ms-wf__vs--hi")}</div>'
+    steps += _vs(0, 'Review', ' is-on', num='<span class="ms-a-out ms-a-out--num">6</span><span class="ms-a-in ms-a-in--num">5</span>')
+    bar = f'<div class="ms-wf__cbar">{_bars(14)}<span class="ms-wf__chip ms-wf__chip--hi ms-a-in">{_l("calendar")}Schedule Report</span>{_bars(9)}</div>'
+    dlg = (f'<div class="ms-wf__win ms-wf__win--low">{_head("Create New Chart", "Guided Setup · Table")}'
+           f'<div class="ms-wf__split"><div class="ms-wf__vstep">{steps}</div><div class="ms-wf__pane"><p class="ms-wf__t">Review</p>{_bars(80, 64, 88, 50, 72)}</div></div></div>')
+    return bar + dlg
+
+TURNS = [('paths', 'Three separate flows', 'Three paths became two', 'Presets, Guided and Custom confused the analytics team. We folded Custom into Guided Setup as “Frequently Selected Options.”', _scene_paths,
+          'Create New Chart with three options, Guided Setup, Preset Templates and Custom Build; Custom Build fades away and Guided Setup gains Frequently selected options.'),
+         ('modal', 'Full-page wizard', 'A full-page wizard became a modal', 'Backend constraints required a modal, so we redesigned the micro-interactions to avoid modal-on-modal.', _scene_modal,
+          'A full-page chart wizard dims and the same five steps open in a modal over it.'),
+         ('six', 'Six-step flow', 'Six steps became five', 'We moved scheduling to the nav bar to keep the modal focused on building a chart.', _scene_six,
+          'A six-step wizard; the Schedule step leaves the stepper, reappears as Schedule Report in the chart bar, and Review becomes step 5.')]
 
 def explore(n0):
-    """Three rows: a reconstructed wireframe with an Explored / Final toggle, and the key turn beside it. n0 = first figure number."""
-    out = ''
-    for i, (label, t, d, ex, fin) in enumerate(TURNS):
-        out += (f'<figure class="ms-ex" data-ex><div class="ms-ex__fig"><div class="pm-frame__stage ms-ex__stage">'
-                f'<div class="ms-ex__top"><div class="ms-seg" role="group" aria-label="{label}: show version">'
-                f'<button type="button" class="pm-btn pm-btn--secondary pm-btn--sm" data-v="ex" aria-pressed="true">Explored</button>'
-                f'<button type="button" class="pm-btn pm-btn--secondary pm-btn--sm" data-v="fin" aria-pressed="false">Final</button></div>'
+    """Three rows: an animated, reconstructed wireframe (explored → final) and the key turn beside it. n0 = first figure number."""
+    out = '<div class="ms-exs" data-exs>'
+    for i, (key, label, t, d, scene, alt) in enumerate(TURNS):
+        out += (f'<figure class="ms-ex"><div class="ms-ex__fig"><div class="pm-frame__stage ms-ex__stage">'
+                f'<div class="ms-ex__top"><span class="ms-ex__state" aria-hidden="true"><span class="ms-ex__s1">Explored</span><span class="ms-ex__s2">Final</span></span>'
                 f'<span class="pm-badge pm-badge--meta">Reconstructed</span></div>'
-                f'<div class="ms-ex__wf"><div class="ms-wf" data-show="ex"><div class="ms-wf__lay ms-wf__lay--ex" aria-label="Explored: {label}">{ex}</div>'
-                f'<div class="ms-wf__lay ms-wf__lay--fin" aria-label="Final design">{fin}</div></div></div></div>'
-                f'<figcaption class="pm-frame__caption"><span class="pm-frame__index">Fig. {n0 + i:02d}</span><span>{label}, explored and final.</span></figcaption></div>'
+                f'<div class="ms-ex__wf"><div class="ms-wf ms-wf--{key}" role="img" aria-label="{alt}">{scene()}</div></div></div>'
+                f'<figcaption class="pm-frame__caption"><span class="pm-frame__index">Fig. {n0 + i:02d}</span><span>{label}: explored, then final.</span></figcaption></div>'
                 f'<div class="ms-ex__txt"><p class="pm-meta-text">Key turn {i + 1}</p><h3 class="cs-h4">{t}</h3><p>{d}</p></div></figure>')
-    return out
+    return out + '</div>' + _pause('exs')
 
 # ---------- The solution: seven decisions, each with a crop of the real screen ----------
 SEG = ['Preset or Guided Setup', 'Metrics', 'Date Range', 'Data Grouping', 'Filters', 'Review &amp; Fetch']
@@ -314,14 +336,20 @@ MP_CSS = r"""
 .ms-ins__b:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
 @media (hover: hover) { .ms-ins__b:not([aria-pressed="true"]):hover { background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-default), var(--shadow-sm); } }
 @media (pointer: coarse) { .ms-ins__b { min-height: 44px; } }
-/* Quote + insight: the analyst's words, then what they meant for the design, in one callout under the board */
-.ms-qi { display: grid; gap: var(--space-4); padding: var(--space-5) var(--space-6); }
-.ms-qi blockquote { margin: 0; }
-.ms-qi blockquote p { margin: 0; font-size: var(--type-h3); line-height: var(--line-h3); font-weight: var(--weight-medium); letter-spacing: var(--tracking-h3); color: var(--color-text-primary); text-wrap: balance; }
-.ms-qi figcaption { margin-top: var(--space-2); font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
-.ms-qi__in { display: grid; gap: var(--space-1); padding-top: var(--space-4); border-top: 1px solid var(--color-border-subtle); }
+/* Quote band inside a finding (as on the Apple board) */
+.ms-cl__q { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--color-bg-surface); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-2); row-gap: 2px; }
+.ms-cl__mark { grid-row: 1 / span 2; font-size: 28px; line-height: 1; margin-top: 2px; color: var(--color-text-tertiary); }
+.ms-cl__q blockquote { margin: 0; } .ms-cl__q blockquote p { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); color: var(--color-text-primary); text-wrap: pretty; }
+.ms-cl__q figcaption { grid-column: 2; }
+/* Callout: Insight and Design goal share this style */
+.ms-qi { display: grid; gap: var(--space-1); padding: var(--space-5) var(--space-6); }
 .ms-qi__k { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-secondary); }
-.ms-qi__t { margin: 0; font-size: var(--type-h4); line-height: var(--line-h4); font-weight: var(--weight-medium); color: var(--color-text-primary); text-wrap: balance; }
+.ms-qi__t { margin: 0; font-size: var(--type-h4); line-height: var(--line-h4); font-weight: var(--weight-medium); letter-spacing: var(--tracking-h4); color: var(--color-text-primary); text-wrap: balance; }
+
+/* Annotated screen: cards above, image below */
+.ms-ann { container: msann / inline-size; display: grid; gap: var(--space-5); margin: 0; }
+.ms-ann__cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); }
+@container msann (min-width: 600px) { .ms-ann__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Customer map: a 2x2 plot with labelled dots from a 480px stage; numbered dots and a key with descriptions below */
 .ms-map { container: ms-map / inline-size; display: grid; gap: var(--space-6); }
@@ -374,14 +402,17 @@ MP_CSS = r"""
 .ms-wiz__steps li.is-done .ms-wiz__dot b { opacity: 0; } .ms-wiz__steps li.is-done .ms-wiz__dot .pm-icon { opacity: 1; }
 .ms-wiz__track { position: absolute; z-index: 0; left: calc(var(--space-4) + (100% - 2 * var(--space-4)) / 14); right: calc(var(--space-4) + (100% - 2 * var(--space-4)) / 14); top: calc(var(--space-5) + 11px); height: 2px; background: var(--color-border-default); }
 .ms-wiz__fill { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--color-action-primary); }
-.ms-wiz__body { position: relative; min-height: 9rem; margin: 0 var(--space-4); }
-.ms-wiz__pane { position: absolute; inset: 0; opacity: 0; transform: translateX(12px); }
+.ms-wiz__body { position: relative; height: 13.5rem; overflow: hidden; margin: 0; border-top: 1px solid var(--color-border-subtle); }  /* fixed height: content never runs under the footer */
+.ms-wiz__ph { display: grid; gap: 2px; margin-bottom: var(--space-4); }
+.ms-wiz__pk { margin: 0; font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
+.ms-wiz__pt { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
+.ms-wiz__pane { position: absolute; inset: 0; padding: var(--space-4); opacity: 0; transform: translateX(12px); }
 .ms-wiz__pane.is-on { opacity: 1; transform: none; } .ms-wiz__pane.is-past { transform: translateX(-12px); }
 .ms-wiz__g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .ms-wiz__g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
 .ms-wiz__card, .ms-wiz__dd, .ms-wiz__row { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-3); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--color-border-default); }
-.ms-wiz__card { min-height: 4.5rem; align-items: flex-start; } .ms-wiz__card:first-child { box-shadow: inset 0 0 0 2px var(--color-action-primary); background: var(--color-action-selected-bg); }
-.ms-wiz__tile { aspect-ratio: 16 / 9; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--color-border-default); } .ms-wiz__tile:first-child { box-shadow: inset 0 0 0 2px var(--color-action-primary); background: var(--color-action-selected-bg); }
+.ms-wiz__card { min-height: 4rem; align-items: flex-start; } .ms-wiz__card:first-child { box-shadow: inset 0 0 0 2px var(--color-action-primary); background: var(--color-action-selected-bg); }
+.ms-wiz__tile { aspect-ratio: 3 / 1; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--color-border-default); } .ms-wiz__tile:first-child { box-shadow: inset 0 0 0 2px var(--color-action-primary); background: var(--color-action-selected-bg); }
 .ms-wiz__rows { display: grid; gap: var(--space-2); }
 .ms-wiz__sum { display: grid; grid-template-columns: 30% 1fr; gap: var(--space-3); align-items: center; padding: var(--space-3); border-bottom: 1px solid var(--color-border-subtle); }
 .ms-wiz__lab { text-wrap: balance; }
@@ -392,7 +423,7 @@ MP_CSS = r"""
 .ms-wiz__done span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--color-state-success-bg); color: var(--color-state-success); }
 .ms-wiz__done .pm-icon { width: 16px; height: 16px; }
 .ms-wiz.is-done .ms-wiz__pane { opacity: 0; } .ms-wiz.is-done .ms-wiz__done { opacity: 1; }
-.ms-wiz__foot { display: flex; justify-content: space-between; padding: var(--space-3) var(--space-4); margin-top: var(--space-4); border-top: 1px solid var(--color-border-subtle); background: var(--color-bg-surface); }
+.ms-wiz__foot { position: relative; z-index: 1; display: flex; justify-content: space-between; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border-subtle); background: var(--color-bg-elevated); }
 .ms-wiz__btn { display: inline-grid; align-items: center; justify-items: center; width: 5.5rem; height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-sm); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-button);
   font-size: var(--type-label); font-weight: var(--weight-medium); color: var(--color-text-primary); }
 .ms-wiz__btn--primary { background: var(--color-action-primary); box-shadow: none; color: var(--color-text-on-accent); }
@@ -406,57 +437,76 @@ MP_CSS = r"""
   .ms-wiz__steps { padding-bottom: var(--space-8); } .ms-wiz__g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ms-wiz__g3 .ms-wiz__tile:nth-child(n+5) { display: none; } }
 @container ms-wiz (max-width: 559px) { .ms-wiz__lab { display: none; } .ms-wiz__steps li.is-current .ms-wiz__lab { display: block; position: absolute; top: calc(100% + var(--space-1)); left: 50%; transform: translateX(-50%); white-space: nowrap; } .ms-wiz__steps { padding-bottom: var(--space-8); } }
 
-/* Explored vs. final: a scaled wireframe (sized in em from the stage width) with a segmented toggle; the key turn beside it from 768px */
+/* Navigating the mess: animated wireframes (explored → final), the key turn beside each from 768px */
+.ms-exs { display: grid; gap: var(--space-8); }
 .ms-ex { margin: 0; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: center; }
-.ms-ex + .ms-ex { margin-top: var(--space-6); }
 @container (min-width: 768px) { .ms-ex { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-8); } }
 .ms-ex__txt p { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); color: var(--color-text-secondary); text-wrap: pretty; }
 .ms-ex__txt .pm-meta-text { margin-bottom: var(--space-2); font-size: var(--type-label); }
 .ms-ex__stage { display: grid; gap: var(--space-4); }
 .ms-ex__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.ms-seg { display: inline-flex; gap: var(--space-1); padding: 2px; border-radius: var(--radius-sm); background: var(--color-bg-surface); box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
-.ms-seg .pm-btn { box-shadow: none; background: transparent; }
-.ms-seg .pm-btn[aria-pressed="true"] { background: var(--color-bg-elevated); box-shadow: var(--shadow-xs); }
-.ms-ex__wf { container-type: inline-size; cursor: pointer; }
-.ms-wf { --wfu: calc(100cqw / 38); position: relative; aspect-ratio: 4 / 3; font-size: var(--wfu); overflow: hidden; border-radius: var(--radius-md); background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-xs); }
-.ms-wf__lay { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.4em; }
-.ms-wf__lay--fin { opacity: 0; } .ms-wf[data-show="fin"] .ms-wf__lay--ex { opacity: 0; } .ms-wf[data-show="fin"] .ms-wf__lay--fin { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) { .ms-wf__lay { transition: opacity .35s ease; } }
-.ms-wf__win { position: relative; z-index: 1; width: 100%; padding: 1.2em; border-radius: .8em; background: var(--color-bg-elevated); box-shadow: 0 0 0 .1em var(--color-border-default), var(--shadow-sm); color: var(--color-text-primary); }
+.ms-ex__state { display: inline-grid; } .ms-ex__state > span { grid-area: 1 / 1; display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-2); border-radius: var(--radius-sm); font-size: var(--type-label); line-height: var(--line-label); font-weight: var(--weight-medium); }
+.ms-ex__s1 { background: var(--color-bg-elevated); color: var(--color-text-secondary); box-shadow: inset 0 0 0 1px var(--color-border-default); }
+.ms-ex__s2 { background: var(--color-action-selected-bg); color: var(--color-action-selected-text); opacity: 0; }
+.ms-ex__wf { container-type: inline-size; }
+.ms-wf { --wfu: calc(100cqw / 38); position: relative; aspect-ratio: 4 / 3; font-size: var(--wfu); overflow: hidden; border-radius: var(--radius-md); background: var(--color-bg-surface); box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
+.ms-wf__win { position: absolute; left: 50%; top: 50%; width: 84%; transform: translate(-50%, -50%); padding: 1.3em 1.4em; border-radius: .8em; background: var(--color-bg-elevated); box-shadow: 0 0 0 .1em var(--color-border-subtle), var(--shadow-sm); color: var(--color-text-primary); }
 .ms-wf__h { margin: 0; font-size: 1.15em; line-height: 1.3; font-weight: var(--weight-medium); }
 .ms-wf__t { margin: 0; font-size: 1em; line-height: 1.3; font-weight: var(--weight-medium); }
 .ms-wf__s { margin: .2em 0 0; font-size: .85em; line-height: 1.3; color: var(--color-text-tertiary); }
-.ms-wf__sub { margin-bottom: 1em; } .ms-wf__q { margin-bottom: .7em; }
-.ms-wf__g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7em; }
-.ms-wf__box { display: flex; gap: .7em; padding: .9em 1em; border-radius: .5em; box-shadow: inset 0 0 0 .1em var(--color-border-default); min-width: 0; }
+.ms-wf__sub { margin-bottom: 1.1em; } .ms-wf__q { margin-bottom: .7em; }
+.ms-wf__g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7em; align-items: start; }
+.ms-wf__box { display: flex; gap: .7em; padding: .9em 1em; border-radius: .5em; background: var(--color-bg-elevated); box-shadow: inset 0 0 0 .1em var(--color-border-default); min-width: 0; }
 .ms-wf__box--col { flex-direction: column; gap: .5em; }
-.ms-wf__box + .ms-wf__box, .ms-wf__g2 + .ms-wf__box { margin-top: .7em; }
-.ms-wf__box--hi { box-shadow: inset 0 0 0 .2em var(--color-annotation); }  /* the part that changed: annotation coral */
+.ms-wf__box--hi, .ms-wf__vs--hi { box-shadow: inset 0 0 0 .2em var(--color-annotation); }  /* the part that changes */
 .ms-wf__r { flex: none; width: 1.1em; height: 1.1em; margin-top: .1em; border-radius: 50%; box-shadow: inset 0 0 0 .1em var(--color-border-control); }
 .ms-wf__r.is-on { box-shadow: inset 0 0 0 .35em var(--color-action-primary); }
 .ms-wf__bar { display: block; height: .7em; border-radius: .3em; background: var(--color-bg-sunken); } .ms-wf__bar + .ms-wf__bar { margin-top: .6em; }
-.ms-wf__more { margin-top: 1.2em; }
+.ms-wf__chip { display: inline-flex; align-items: center; gap: .4em; margin-top: .6em; padding: .25em .6em; border-radius: .4em; background: var(--color-action-selected-bg); color: var(--color-action-selected-text); font-size: .8em; font-weight: var(--weight-medium); white-space: nowrap; }
+.ms-wf__chip .pm-icon { width: 1.1em; height: 1.1em; }
+.ms-wf__chip--hi { margin: 0; background: var(--color-bg-elevated); color: var(--color-text-primary); box-shadow: inset 0 0 0 .2em var(--color-annotation); }
+.ms-a-out--box { overflow: hidden; max-height: 6em; padding-top: .7em; }
 .ms-wf__nd { display: inline-grid; place-items: center; flex: none; width: 1.6em; height: 1.6em; border-radius: 50%; box-shadow: inset 0 0 0 .1em var(--color-border-default); font-size: .8em; color: var(--color-text-tertiary); }
-.ms-wf__nd.is-on, .ms-wf__nd.is-done { background: var(--color-action-primary); box-shadow: none; color: var(--color-text-on-accent); }
+.ms-wf__nd > span { grid-area: 1 / 1; }
+.is-on > .ms-wf__nd, .ms-wf__nd.is-on, .is-done > .ms-wf__nd { background: var(--color-action-primary); box-shadow: none; color: var(--color-text-on-accent); }
 .ms-wf__split { display: flex; gap: 1.2em; }
-.ms-wf__vstep { display: grid; gap: .5em; align-content: start; flex: none; }
+.ms-wf__vstep { display: grid; align-content: start; flex: none; width: 38%; }
 .ms-wf__vs { display: flex; align-items: center; gap: .5em; padding: .3em .5em .3em .3em; border-radius: .4em; font-size: .85em; color: var(--color-text-secondary); white-space: nowrap; }
+.ms-wf__vstep > .ms-wf__vs + .ms-wf__vs, .ms-wf__vstep > * + * { margin-top: .45em; }
 .ms-wf__vs.is-on { background: var(--color-action-selected-bg); color: var(--color-action-selected-text); }
+.ms-a-out--step { overflow: hidden; max-height: 2.4em; }
 .ms-wf__pane { flex: 1; min-width: 0; padding-left: 1em; border-left: .1em solid var(--color-border-subtle); }
 .ms-wf__pane .ms-wf__t { margin-bottom: .8em; }
-.ms-wf__page { position: absolute; inset: 1.4em; width: auto; padding: 0; overflow: hidden; }
-.ms-wf__page--dim::after { content: ""; position: absolute; inset: 0; background: var(--color-overlay-backdrop); }
+.ms-wf__page { position: absolute; inset: 1.4em; overflow: hidden; border-radius: .8em; background: var(--color-bg-elevated); box-shadow: 0 0 0 .1em var(--color-border-subtle), var(--shadow-sm); }
+.ms-wf__dim { position: absolute; inset: 0; background: color-mix(in srgb, var(--color-bg-inverse) 45%, transparent); }
 .ms-wf__pbar { display: flex; align-items: center; gap: .8em; padding: .7em 1.2em; border-bottom: .1em solid var(--color-border-subtle); }
 .ms-wf__pbar b { margin-right: auto; font-size: 1em; font-weight: var(--weight-medium); color: var(--color-text-secondary); } .ms-wf__pbar .ms-wf__bar { margin: 0; }
 .ms-wf__pbody { padding: 1.2em; }
 .ms-wf__hstep { display: flex; gap: .4em; margin: .9em 0 1.1em; }
 .ms-wf__hs { display: flex; align-items: center; gap: .4em; padding: .3em .6em .3em .3em; border-radius: .4em; box-shadow: inset 0 0 0 .1em var(--color-border-subtle); font-size: .8em; color: var(--color-text-secondary); white-space: nowrap; }
-.ms-wf__modal { width: 86%; }
-.ms-wf__cbar { position: absolute; top: 1.4em; left: 1.4em; right: 1.4em; display: flex; align-items: center; gap: .8em; padding: .6em 1em; border-radius: .6em; background: var(--color-bg-elevated); box-shadow: 0 0 0 .1em var(--color-border-default); }
-.ms-wf__cbar > .ms-wf__bar:first-child { margin-right: auto; }
-.ms-wf__chip { display: inline-flex; align-items: center; gap: .4em; padding: .3em .7em; border-radius: .4em; box-shadow: inset 0 0 0 .2em var(--color-annotation); font-size: .85em; font-weight: var(--weight-medium); color: var(--color-text-primary); }
-.ms-wf__chip .pm-icon { width: 1.1em; height: 1.1em; }
-.ms-wf__low { margin-top: 3.4em; }
+.ms-wf__win--modal { width: 80%; }
+.ms-wf__cbar { position: absolute; top: 1.4em; left: 8%; right: 8%; display: flex; align-items: center; gap: .8em; padding: .6em 1em; border-radius: .6em; background: var(--color-bg-elevated); box-shadow: 0 0 0 .1em var(--color-border-subtle), var(--shadow-xs); }
+.ms-wf__cbar > .ms-wf__bar:first-child { margin-right: auto; } .ms-wf__cbar .ms-wf__bar + .ms-wf__bar { margin-top: 0; }
+.ms-wf__win--low { top: auto; bottom: 1.4em; transform: translateX(-50%); }
+/* The loop: explored holds (0–30%), changes (30–45%), final holds (45–85%), resets (85–100%) */
+@keyframes ms-ex-out { 0%, 30% { opacity: 1; max-height: var(--mh); } 45%, 85% { opacity: 0; max-height: 0; padding-top: 0; margin-top: 0; } 100% { opacity: 1; max-height: var(--mh); } }
+@keyframes ms-ex-in { 0%, 32% { opacity: 0; transform: translateY(.3em); } 47%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: translateY(.3em); } }
+@keyframes ms-ex-pop { 0%, 32% { opacity: 0; transform: translate(-50%, -50%) scale(1.12); } 47%, 85% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 95%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.12); } }
+@keyframes ms-ex-s1 { 0%, 34% { opacity: 1; } 40%, 88% { opacity: 0; } 94%, 100% { opacity: 1; } }
+@keyframes ms-ex-s2 { 0%, 34% { opacity: 0; } 40%, 88% { opacity: 1; } 94%, 100% { opacity: 0; } }
+.ms-a-out--box { --mh: 6em; } .ms-a-out--step { --mh: 2.4em; } .ms-a-out--num { --mh: 2em; }
+.ms-a-in, .ms-a-pop { opacity: 0; } .ms-wf__win--modal.ms-a-pop { transform: translate(-50%, -50%); }
+.ms-a-in--num { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .ms-exs .ms-a-out { animation: ms-ex-out 8s cubic-bezier(.45,0,.25,1) infinite; }
+  .ms-exs .ms-a-in { animation: ms-ex-in 8s cubic-bezier(.45,0,.25,1) infinite; }
+  .ms-exs .ms-a-pop { animation: ms-ex-pop 8s cubic-bezier(.45,0,.25,1) infinite; }
+  .ms-exs .ms-ex__s1 { animation: ms-ex-s1 8s ease infinite; } .ms-exs .ms-ex__s2 { animation: ms-ex-s2 8s ease infinite; }
+  .ms-exs:not(.is-playing) *, .ms-exs:not(.is-playing) { animation-play-state: paused !important; }
+}
+@media (prefers-reduced-motion: reduce) {  /* the final state, still */
+  .ms-a-out { display: none; } .ms-a-in, .ms-a-pop { opacity: 1; } .ms-ex__s1 { opacity: 0; } .ms-ex__s2 { opacity: 1; }
+}
 
 /* Bento: five columns from a 640px stage (01 and 05 full width, 02 tall beside 03 and 04, 06 and 07 share a row); one column below */
 .ms-bento-wrap { container: ms-bento / inline-size; }
@@ -594,6 +644,7 @@ MP_JS = r"""
       if (left + tw > pw - 6) left = pw - tw - 6; if (left < 6) left = 6;
       var top = Math.min(Math.max(y - th / 2, 6), ph - th - 6);
       if (x - 12 <= pw / 2 && left < x + lw) top = y < ph / 2 ? y + 20 : y - th - 20;  // no room beside it: above or below
+      if (d.hasAttribute('data-above')) { left = Math.min(Math.max(x - 12, 6), pw - tw - 6); top = Math.max(y - th - 20, 6); }  // directly above its label
       tip.style.left = left + 'px'; tip.style.top = top + 'px';
     }
     dots.forEach(function (d) { d.addEventListener('mouseenter', function () { on(d); }); d.addEventListener('mouseleave', function () { on(null); });
@@ -625,12 +676,9 @@ MP_JS = r"""
     msLoop('wiz', wz, function () { if (!running) { running = true; cycle(); } }, function () { running = false; timers.forEach(clearTimeout); timers = []; next.classList.remove('is-press'); });
   });
 
-  // Explored / Final: the toggle (or a click on the wireframe) swaps the layers
-  document.querySelectorAll('[data-ex]').forEach(function (ex) {
-    var wf = ex.querySelector('.ms-wf'), btns = [].slice.call(ex.querySelectorAll('[data-v]'));
-    function show(v) { wf.dataset.show = v; btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); }); }
-    btns.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.v); }); });
-    ex.querySelector('.ms-ex__wf').addEventListener('click', function () { show(wf.dataset.show === 'ex' ? 'fin' : 'ex'); });
+  // Navigating the mess: the three animated wireframes play only while in view and not paused (their own CSS loop)
+  document.querySelectorAll('[data-exs]').forEach(function (exs) {
+    msLoop('exs', exs, function () { exs.classList.add('is-playing'); }, function () { exs.classList.remove('is-playing'); });
   });
 
   // Bento 01: the six segments fill one after another, then loop
