@@ -1,0 +1,161 @@
+"""Lookbook III (prototype): the MacBook Pro 16" (2021-2025 body) as CSS 3D parts around the Mensio laptop's screen.
+
+Writes the CSS between the /*mbp*/ and /*/mbp*/ markers in index.html. Every size is in millimetres from Apple's
+published dimensions and scaled from the lid: the flat art's lid (rim included) is 52.6u wide = 355.7 mm, so 1 mm is
+--mm = 0.14788u. The screen art is already 16.2" proportions (1000 x 646.41 = 3456 x 2234), so the lid is left alone;
+the deck, hinge, base sides, ports, front edge, keyboard, speakers and trackpad are added around it by the page script
+(.d3-* elements). Rerun after changing anything here:
+
+    python3 prototypes/lookbook-3/make_macbook.py
+"""
+import os
+from urllib.parse import quote
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PAGE = os.path.join(HERE, 'index.html')
+
+W, D, T_BASE, T_LID = 355.7, 248.1, 10.5, 6.3  # body width and depth, base and lid thickness (16.8 mm closed)
+OPEN = 90       # lid opening in degrees (the deck turns 180 - OPEN about the hinge). At rest the camera is level with
+                # the deck (the page script puts the perspective origin on the hinge), so the deck is edge-on and only the
+                # screen and the base's front show, like the flat cards; the tilt only ever looks down onto it
+R_PLAN = 7      # front corners of the body seen from above (cut by a 45deg face on the base slab)
+
+# ---- keyboard: the US layout of the 2021+ MacBook Pro, in key units (1u = 19.05 mm pitch, 2.9 mm between caps)
+PITCH, GAP = 19.05, 2.9
+ROWS = [  # (height in mm, [widths in units]); 'ARROWS' is the inverted-T block
+    (13.2, [1.5] + [1] * 12 + [1]),                  # esc, F1-F12, Touch ID
+    (16.2, [1] * 13 + [1.5]),                         # ` 1 ... = delete
+    (16.2, [1.5] + [1] * 13),                         # tab Q ... \
+    (16.2, [1.8] + [1] * 11 + [1.7]),                 # caps A ... ' return
+    (16.2, [2.35] + [1] * 10 + [2.15]),               # shift Z ... / shift
+    (16.2, [1, 1, 1, 1.25, 5.0, 1.25, 1, 'ARROWS']),  # fn control option command space command option arrows
+]
+ROW_GAP = 2.85
+KB_W = 14.5 * PITCH - GAP           # keycap edge to keycap edge
+KB_H = sum(h for h, _ in ROWS) + ROW_GAP * (len(ROWS) - 1)
+WELL_PAD = 1.6                      # black well around the keys
+KB_TOP = 22.0                       # well's rear edge, from the hinge side of the deck
+
+
+def keyboard_svg():
+    w, h = KB_W + 2 * WELL_PAD, KB_H + 2 * WELL_PAD
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.2f %.2f">' % (w, h),
+           '<rect width="%.2f" height="%.2f" rx="2.2" fill="#0A0A0B"/>' % (w, h)]
+
+    def cap(x, y, cw, ch, touch=False):
+        out.append('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="1.5" fill="#1C1C1E"/>' % (x, y, cw, ch))
+        out.append('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="1.5" fill="none" stroke="#2E2E31" stroke-width=".35"/>' % (x + .2, y + .2, cw - .4, ch - .4))
+        if touch:  # Touch ID: a ring set into the key
+            out.append('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="1.2" fill="none" stroke="#3A3A3E" stroke-width=".45"/>' % (x + 1.4, y + 1.4, cw - 2.8, ch - 2.8))
+
+    y = WELL_PAD
+    for ri, (rh, keys) in enumerate(ROWS):
+        x = WELL_PAD
+        for ki, k in enumerate(keys):
+            if k == 'ARROWS':  # left, up over down, right: half-height keys
+                hh = (rh - 1.2) / 2
+                cw = PITCH - GAP
+                cap(x, y + hh + 1.2, cw, hh)
+                cap(x + PITCH, y, cw, hh)
+                cap(x + PITCH, y + hh + 1.2, cw, hh)
+                cap(x + 2 * PITCH, y + hh + 1.2, cw, hh)
+                x += 3 * PITCH
+                continue
+            cw = k * PITCH - GAP
+            cap(x, y, cw, rh, touch=(ri == 0 and ki == len(keys) - 1))
+            x += k * PITCH
+        y += rh + ROW_GAP
+    out.append('</svg>')
+    return ''.join(out)
+
+
+SPK_W = 24.0  # each speaker grille, between the keyboard and the body's edge
+
+
+def speaker_svg():
+    # a fine perforation: 0.55 mm holes on a 1.25 mm grid, offset every other row
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="2.5" height="2.2" viewBox="0 0 2.5 2.2">'
+            '<circle cx=".625" cy=".55" r=".3" fill="#2B2C30"/><circle cx="1.875" cy="1.65" r=".3" fill="#2B2C30"/></svg>')
+
+
+def uri(svg):
+    return 'url("data:image/svg+xml,%s")' % quote(svg.replace('"', "'"), safe=" =:/',.")
+
+
+def mm(v):
+    return 'calc(%.3f * var(--mm))' % v
+
+
+LIP = "linear-gradient(180deg, #FBFBFC 0%%, #E3E5E8 9%%, #CDD0D4 30%%, #B5B8BD 62%%, #8A8D93 100%%)".replace("%%", "%")  # the flat art's lip shading
+
+
+def css():
+    kb_w, kb_h = KB_W + 2 * WELL_PAD, KB_H + 2 * WELL_PAD
+    kb_left = (W - kb_w) / 2
+    spk_left = (kb_left - SPK_W) / 2
+    tp_w, tp_h = 160.6, 99.3
+    tp_top = KB_TOP + kb_h + 10.5
+    deck_turn = 180 - OPEN
+    return '\n'.join([
+        '/* MacBook Pro 16" (generated by make_macbook.py: edit that, not this block) */',
+        '.look.d3 :is(.md, .od, .aq-lap) { --mm: calc(var(--u) * %.5f); }' % (52.6 / W),
+        # the deck hangs from the lid's bottom edge (the hinge) and turns away from it
+        '.d3-deck { position: absolute; left: calc(2.7 * var(--u)); top: calc(34.65 * var(--u)); width: %s; height: %s; transform-origin: 50%% 0;' % (mm(W), mm(D)),
+        '  transform: rotateX(%.1fdeg); transform-style: preserve-3d; pointer-events: none; border-radius: %s %s %s %s;' % (deck_turn, mm(3), mm(3), mm(R_PLAN), mm(R_PLAN)),
+        '  background: linear-gradient(180deg, #D4D6DA 0%, #E2E4E7 12%, #E7E9EC 55%, #DFE1E5 100%); box-shadow: inset 0 0 0 calc(.06 * var(--u)) rgb(255 255 255 / 70%); }',
+        # hinge: the black bar under the display, seen where it meets the deck
+        '.d3-hinge { position: absolute; left: %s; right: %s; top: 0; height: %s; border-radius: 0 0 %s %s; background: linear-gradient(180deg, #050506, #1A1B1E); }' % (mm(26), mm(26), mm(5.5), mm(2.5), mm(2.5)),
+        '.d3-keys { position: absolute; left: %s; top: %s; width: %s; height: %s; background: %s center / 100%% 100%% no-repeat;' % (mm(kb_left), mm(KB_TOP), mm(kb_w), mm(kb_h), uri(keyboard_svg())),
+        '  border-radius: %s; box-shadow: inset 0 %s %s rgb(0 0 0 / 50%%); }' % (mm(2.2), mm(.5), mm(.8)),
+        '.d3-spk { position: absolute; top: %s; width: %s; height: %s; background: %s 0 0 / %s %s repeat; }' % (mm(KB_TOP + 3), mm(SPK_W), mm(kb_h - 6), uri(speaker_svg()), mm(2.5), mm(2.2)),
+        '.d3-spk--l { left: %s; } .d3-spk--r { right: %s; }' % (mm(spk_left), mm(spk_left)),
+        '.d3-pad { position: absolute; left: %s; top: %s; width: %s; height: %s; border-radius: %s;' % (mm((W - tp_w) / 2), mm(tp_top), mm(tp_w), mm(tp_h), mm(5)),
+        '  background: linear-gradient(180deg, #DADCE0, #E1E3E6); box-shadow: inset 0 0 0 %s rgb(0 0 0 / 16%%), inset 0 %s %s rgb(255 255 255 / 70%%); }' % (mm(.35), mm(.4), mm(.6)),
+        # the thumb notch: a shallow scoop in the deck's front edge
+        '.d3-notch { position: absolute; left: 50%%; bottom: 0; width: %s; height: %s; transform: translateX(-50%%); border-radius: 50%% 50%% 0 0 / 100%% 100%% 0 0;' % (mm(78), mm(3.2)),
+        '  background: linear-gradient(180deg, rgb(0 0 0 / 0), rgb(0 0 0 / 16%)); }',
+        # base slab: sides and front fold down from the deck's edges (local -z is down)
+        '.d3-side { position: absolute; top: 0; height: %s; width: %s; background: linear-gradient(90deg, #B7BAC0, #9DA1A8); }' % (mm(D - R_PLAN), mm(T_BASE)),
+        # the front corners: one 45deg face each, joining a side to the front
+        '.d3-cham { position: absolute; top: %s; width: %s; height: %s; transform-origin: 0 0; background: %s; filter: brightness(.93); }' % (mm(D - R_PLAN), mm(R_PLAN * 2 ** .5), mm(T_BASE), LIP),
+        '.d3-cham--l { left: 0; transform: rotateZ(45deg) rotateX(-90deg); }',
+        '.d3-cham--r { left: 100%; transform: rotateZ(135deg) rotateX(-90deg); }',
+        '.d3-side--l { left: 0; transform-origin: 0 50%; transform: rotateY(90deg); }',
+        '.d3-side--r { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); }',
+        '.d3-front { position: absolute; left: %s; right: %s; top: 100%%; height: %s; transform-origin: 50%% 0; transform: rotateX(-90deg);' % (mm(R_PLAN), mm(R_PLAN), mm(T_BASE)),
+        '  border-radius: 0 0 %s %s; background: %s; }' % (mm(1.2), mm(1.2), LIP),
+        # the thumb notch where it cuts the front edge: a shallow scoop, shaded like the flat art's
+        '.d3-front::before { content: ""; position: absolute; left: 50%%; top: 0; width: %s; height: %s; transform: translateX(-50%%); border-radius: 0 0 50%% 50%% / 0 0 100%% 100%%;' % (mm(62), mm(4)),
+        '  background: linear-gradient(180deg, #9EA2A8, #C8CBD0 70%, #DADCDF); box-shadow: inset 0 calc(.13 * var(--u)) calc(.18 * var(--u)) rgb(0 0 0 / 28%); }',
+        # ports, on the side faces (x across the thickness, y from the hinge to the front)
+        '.d3-port { position: absolute; left: 50%; transform: translateX(-50%); background: #16171A; box-shadow: inset 0 0 0 calc(.04 * var(--u)) #2C2D31; }',
+        '.d3-port--ms { top: %s; width: %s; height: %s; border-radius: %s; }' % (mm(22), mm(3.4), mm(12), mm(1.7)),
+        '.d3-port--tb { width: %s; height: %s; border-radius: %s; }' % (mm(3.0), mm(8.6), mm(1.5)),
+        '.d3-port--hp { width: %s; height: %s; border-radius: 50%%; }' % (mm(3.6), mm(3.6)),
+        '.d3-port--hdmi { width: %s; height: %s; border-radius: %s; }' % (mm(4.4), mm(14), mm(.8)),
+        '.d3-port--sd { width: %s; height: %s; border-radius: %s; }' % (mm(1.6), mm(24), mm(.6)),
+        # lid: an aluminium back and edges, 6.3 mm behind the glass
+        '.d3-lidback { position: absolute; left: calc(2.7 * var(--u)); top: calc(-.3 * var(--u)); width: %s; height: calc(34.95 * var(--u)); transform: translateZ(%s);' % (mm(W), mm(-T_LID)),
+        '  border-radius: calc(2.05 * var(--u)) calc(2.05 * var(--u)) calc(.5 * var(--u)) calc(.5 * var(--u)); background: #B4B8BF; pointer-events: none; }',
+        '.d3-lidedge { position: absolute; top: calc(1.8 * var(--u)); height: calc(32.85 * var(--u)); width: %s; background: linear-gradient(90deg, #C9CCD1, #A3A7AE); pointer-events: none; }' % mm(T_LID),
+        '.d3-lidedge--l { left: calc(2.7 * var(--u)); transform-origin: 0 50%; transform: rotateY(90deg); }',
+        '.d3-lidedge--r { left: calc(55.3 * var(--u) - %s); transform-origin: 100%% 50%%; transform: rotateY(-90deg); }' % mm(T_LID),
+        '.d3-lidtop { position: absolute; left: calc(4.75 * var(--u)); width: calc(48.5 * var(--u)); top: calc(-.3 * var(--u)); height: %s; transform-origin: 50%% 0; transform: rotateX(-90deg); background: linear-gradient(180deg, #DCDEE2, #B3B7BD); pointer-events: none; }' % mm(T_LID),
+        # contact shadow under the base, sliding away from the tilt: its own plane, placed before the deck so it always
+        # paints beneath it
+        '.d3-floor { position: absolute; left: calc(2.7 * var(--u)); top: calc(34.65 * var(--u)); width: %s; height: %s; transform-origin: 50%% 0; pointer-events: none;' % (mm(W), mm(D)),
+        '  transform: rotateX(%.1fdeg) translateZ(%s) translate(calc(var(--tx, 0) * -10%%), calc(var(--ty, 0) * -6%%)); }' % (deck_turn, mm(-(T_BASE + .5))),
+        '.d3-floor::before { content: ""; position: absolute; inset: -3% -4% -7%; border-radius: 12%; background: rgb(0 0 0 / 38%); filter: blur(calc(1.5 * var(--u))); }',
+    ])
+
+
+def main():
+    s = open(PAGE, encoding='utf-8').read()
+    a, b = s.index('/*mbp*/'), s.index('/*/mbp*/')
+    s = s[:a] + '/*mbp*/\n' + css() + '\n' + s[b:]
+    open(PAGE, 'w', encoding='utf-8').write(s)
+    print('ok: MacBook Pro 16" CSS written (%.1f x %.1f mm keyboard well)' % (KB_W + 2 * WELL_PAD, KB_H + 2 * WELL_PAD))
+
+
+if __name__ == '__main__':
+    main()

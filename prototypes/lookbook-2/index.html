@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serena Daswani · Lookbook II (prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,200..500&family=Instrument+Sans:wght@400;500&family=Pinyon+Script&display=swap">
+<style>
+/* Prototype only: brand fields are project art (from BRAND in landing.py); everything else is neutral. */
+:root {
+  --bg: #FAFAF9; --tile: #F2F2F0; --ink: #111315; --ink-2: #61666B; --ink-3: #9A9EA2; --line: #E6E6E3;
+  --display: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --text: "Instrument Sans", system-ui, sans-serif;
+  --script: "Pinyon Script", cursive;
+  --gut: clamp(16px, 3vw, 40px);
+  --r: 14px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --mensio: linear-gradient(150deg, #175CFF, #206CFD 45%, #3693F9);
+  --procense: radial-gradient(120% 90% at 80% 10%, #1E3E66, transparent 60%), #1B2026;
+  --qa: radial-gradient(100% 80% at 70% 20%, #2C2C2E, transparent 70%), #0E0E10;
+  --omni: linear-gradient(150deg, #4745B0, #5B43E8 40%, #755CFB 70%, #9B94E0);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--text); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid #2357E8; outline-offset: 3px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.meta { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* ---------- masthead ---------- */
+.mast { position: sticky; top: 0; z-index: 20; height: 60px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 var(--gut);
+  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); border-bottom: 1px solid var(--line); }
+.mast nav { display: flex; gap: 24px; font-size: 14px; color: var(--ink-2); }
+.mast nav a:hover { color: var(--ink); }
+.mast__mark { font: 400 28px/1 var(--script); }
+.mast__r { justify-self: end; display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #2F9E62; box-shadow: 0 0 0 3px rgba(47,158,98,.15); }
+@media (max-width: 720px) { .mast { grid-template-columns: auto 1fr; gap: 16px; } .mast__mark { order: -1; font-size: 24px; } .mast nav { justify-self: end; gap: 16px; font-size: 13px; } .mast__r { display: none; } }
+
+/* ---------- shared: fields, frames, linings ---------- */
+.field { position: relative; overflow: hidden; border-radius: var(--r); isolation: isolate; }
+.field > .lin { position: absolute; inset: 0; z-index: -1; opacity: .5; }
+.l-dot   { background: radial-gradient(circle, rgba(255,255,255,.28) 1px, transparent 1.4px) 0 0 / 14px 14px; }
+.l-pin   { background: repeating-linear-gradient(90deg, rgba(255,255,255,.09) 0 1px, transparent 1px 12px); }
+.l-check { background: repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 8px, rgba(255,255,255,.035) 8px 9px, transparent 9px 24px), repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 8px, rgba(255,255,255,.035) 8px 9px, transparent 9px 24px); }
+.l-twill { background: repeating-linear-gradient(45deg, rgba(255,255,255,.12) 0 1px, transparent 1px 9px); }
+.win { border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.06), 0 40px 80px -30px rgba(0,0,0,.55); }
+.tab { padding: 1.4%; border-radius: 20px; background: #0B0C0E; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 40px 80px -30px rgba(0,0,0,.7); }
+.tab img { border-radius: 10px; }
+.zoom { transition: transform .9s var(--ease); }
+@media (hover: hover) { a:hover .zoom, .tile:hover .zoom { transform: scale(1.025); } }
+
+/* ---------- cover: the collection at a glance ---------- */
+.cover { padding: var(--gut); display: grid; gap: 10px; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(2, minmax(260px, calc((100svh - 60px - var(--gut) * 2 - 10px) / 2))); }
+.tile { position: relative; display: grid; place-items: center; color: #fff; }
+.tile__lab { position: absolute; left: 20px; top: 18px; display: flex; gap: 10px; align-items: baseline; font-size: 13px; z-index: 2; }
+.tile__lab b { font: 300 13px/1 var(--display); opacity: .7; }
+.tile__go { position: absolute; right: 18px; top: 16px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); backdrop-filter: blur(6px); opacity: 0; transform: translateY(4px); transition: .4s var(--ease); z-index: 2; }
+.tile__go svg { width: 14px; height: 14px; }
+@media (hover: hover) { .tile:hover .tile__go { opacity: 1; transform: none; } }
+.tile:focus-visible .tile__go { opacity: 1; transform: none; }
+.t1 { grid-column: span 7; grid-row: span 2; background: var(--mensio); }
+.t1 .win { width: 78%; }
+.t2 { grid-column: span 5; background: var(--procense); }
+.t2 .tab { width: 64%; transform: translateY(14%); }
+.t3 { grid-column: span 3; background: var(--qa); }
+.t4 { grid-column: span 2; background: var(--omni); }
+.t4 .win { width: 70%; aspect-ratio: 1; }
+.t4 .win img { width: 100%; height: 100%; object-fit: cover; object-position: 4% 50%; }
+@media (max-width: 900px) {
+  .cover { grid-template-columns: repeat(2, 1fr); grid-template-rows: minmax(260px, 66vw); grid-auto-rows: minmax(220px, 46vw); }
+  .t1 { grid-column: span 2; grid-row: span 1; }
+  .t2, .t3, .t4 { grid-column: span 1; }
+  .t2 { grid-column: span 2; }
+  .t1 .win { width: 80%; margin-top: 36px; }
+  .t2 .tab { width: 74%; transform: translateY(10%); }
+}
+
+/* ---------- a look ---------- */
+.look { padding: clamp(72px, 10vw, 140px) var(--gut) 0; max-width: 1480px; margin: 0 auto; }
+.look__head { display: grid; grid-template-columns: auto 1fr auto; gap: 20px 28px; align-items: end; margin-bottom: 22px; }
+.look__no { font: 200 clamp(56px, 8vw, 112px)/.8 var(--display); letter-spacing: -.03em; color: var(--ink); }
+.look__name { margin: 0; font: 400 clamp(22px, 2.2vw, 30px)/1.1 var(--display); letter-spacing: -.01em; }
+.look__tags { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.look__tags span { font-size: 12px; color: var(--ink-2); padding: 3px 9px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line); }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; transition: background .2s; }
+.btn:hover { background: #000; }
+.btn svg { width: 14px; height: 14px; transition: transform .3s var(--ease); }
+.btn:hover svg { transform: translateX(3px); }
+@media (max-width: 640px) { .look__head { grid-template-columns: auto 1fr; } .look__head .btn { grid-column: 1 / -1; justify-self: start; } }
+
+.plate { display: grid; place-items: center; aspect-ratio: 16 / 9; color: #fff; }
+.plate .win { width: min(74%, 1000px); }
+.plate .tab { width: min(66%, 880px); }
+.details { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.detail { margin: 0; }
+.detail .crop { aspect-ratio: 4 / 3; border-radius: var(--r); overflow: hidden; background: var(--tile); position: relative; display: grid; place-items: center; }
+.detail .crop > img.fill { position: absolute; left: 10%; top: 12%; width: calc(90% * var(--z, 1)); max-width: none; height: auto; border-radius: 8px 0 0 0; background: #fff;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.07), 0 16px 32px -16px rgba(0,0,0,.3); transform: translate(var(--dx, 0), var(--dy, 0)); transition: transform .9s var(--ease); }
+@media (hover: hover) { .detail:hover .crop > img.fill { transform: translate(var(--dx, 0), var(--dy, 0)) translate(-6px, -6px); } }
+.detail figcaption { margin-top: 10px; display: flex; gap: 10px; font-size: 13px; color: var(--ink-2); }
+.detail figcaption b { font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .plate { aspect-ratio: 4 / 3.4; }
+  .plate .win { width: 86%; } .plate .tab { width: 84%; }
+  .details { grid-template-columns: 1fr 1fr; }
+  .details .detail:first-child { grid-column: 1 / -1; }
+}
+
+/* the confidential look: geometry only, no content */
+.ghost { width: min(70%, 900px); aspect-ratio: 16 / 10; border-radius: 10px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1);
+  display: grid; grid-template-columns: 18% 1fr; gap: 3%; padding: 3%; }
+.ghost i { display: block; border-radius: 4px; background: rgba(255,255,255,.08); }
+.ghost .rail { display: grid; gap: 8%; align-content: start; } .ghost .rail i { height: 10px; }
+.ghost .main { display: grid; grid-template-rows: auto 1fr; gap: 6%; }
+.ghost .bar { display: flex; gap: 3%; } .ghost .bar i { height: 12px; flex: 1; } .ghost .bar i:first-child { flex: 2.4; background: rgba(255,255,255,.16); }
+.ghost .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4%; } .ghost .cards i { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.pill { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); font-size: 12px; padding: 6px 12px; border-radius: 99px; background: rgba(255,255,255,.1); color: rgba(255,255,255,.85); backdrop-filter: blur(6px); white-space: nowrap; }
+.geo { position: absolute; inset: 0; display: grid; place-items: center; }
+.geo svg { width: 46%; height: auto; color: var(--ink); }
+
+/* ---------- about ---------- */
+.about { display: grid; gap: 10px; grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(180px, 15vw); }
+.a-portrait { grid-column: span 5; grid-row: span 3; }
+.a-portrait img { width: 100%; height: 100%; object-fit: cover; }
+.a-line { grid-column: span 7; grid-row: span 1; background: var(--tile); padding: clamp(22px, 3vw, 40px); display: flex; flex-direction: column; justify-content: flex-end; }
+.a-line p { margin: 0; font: 300 clamp(24px, 2.6vw, 38px)/1.15 var(--display); letter-spacing: -.015em; max-width: 18ch; }
+.a-ph { grid-column: span 7; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.a-ph > div { border-radius: var(--r); display: grid; place-items: end start; padding: 14px; font-size: 13px; color: rgba(17,19,21,.6); background: var(--c); }
+.a-logos { grid-column: span 4; background: var(--tile); display: grid; grid-template-columns: 1fr 1fr; place-items: center; padding: 24px; gap: 8px 20px; }
+.a-logos img { height: 22px; width: auto; opacity: .85; }
+.a-contact { grid-column: span 3; background: var(--ink); color: #fff; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+.a-contact .st { display: flex; gap: 8px; align-items: center; font-size: 13px; color: rgba(255,255,255,.75); }
+.a-contact nav { display: grid; gap: 6px; font-size: 15px; }
+.a-contact nav a { display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.14); }
+@media (max-width: 900px) {
+  .about { grid-template-columns: repeat(2, 1fr); grid-auto-rows: auto; }
+  .a-portrait { grid-column: span 2; grid-row: auto; aspect-ratio: 4 / 5; }
+  .a-line, .a-ph { grid-column: span 2; } .a-ph > div { aspect-ratio: 1; }
+  .a-logos, .a-contact { grid-column: span 1; min-height: 180px; }
+}
+@media (max-width: 520px) { .a-logos, .a-contact { grid-column: span 2; } }
+
+.foot { padding: clamp(80px, 10vw, 140px) var(--gut) 48px; text-align: center; }
+.foot .sig { font: 400 44px/1 var(--script); margin: 0 0 14px; }
+.foot p { margin: 4px 0; font-size: 13px; color: var(--ink-3); }
+.foot a { text-decoration: underline; text-underline-offset: 3px; }
+
+.rv { opacity: 0; transform: translateY(20px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .rv { opacity: 1; transform: none; } * { transition-duration: .01ms !important; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<header class="mast">
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="../../resume/Serena-Daswani-Resume.pdf" target="_blank" rel="noopener">Résumé<span class="sr"> (PDF, opens in a new tab)</span></a></nav>
+  <a class="mast__mark" href="#top" aria-label="Serena Daswani, back to top">Serena Daswani</a>
+  <span class="mast__r"><span class="dot" aria-hidden="true"></span>Open to product design roles</span>
+</header>
+
+<main id="top">
+  <h1 class="sr">Serena Daswani, product designer</h1>
+
+  <!-- Cover: four looks, one glance -->
+  <section class="cover" id="work" aria-label="Work">
+    <a class="tile field t1" href="#look-1">
+      <span class="lin l-dot"></span>
+      <span class="tile__lab"><b>01</b>Mensio</span>
+      <span class="tile__go" aria-hidden="true"><svg><use href="#arr"/></svg></span>
+      <span class="win zoom"><img src="../../mensio/assets/screens/new-metrics.webp" alt=""></span>
+      <span class="sr">Look 1: Mensio, self-serve chart builder</span>
+    </a>
+    <a class="tile field t2" href="#look-2">
+      <span class="lin l-pin"></span>
+      <span class="tile__lab"><b>02</b>Procense</span>
+      <span class="tile__go" aria-hidden="true"><svg><use href="#arr"/></svg></span>
+      <span class="tab zoom"><img src="../../procense/assets/screens/landscape-qc-tests.webp" alt=""></span>
+      <span class="sr">Look 2: Procense, digital batch records</span>
+    </a>
+    <a class="tile field t3" href="#look-3">
+      <span class="lin l-check"></span>
+      <span class="tile__lab"><b>03</b>The QA platform</span>
+      <span class="tile__go" aria-hidden="true"><svg><use href="#arr"/></svg></span>
+      <span class="ghost zoom" aria-hidden="true" style="width:72%"><span class="rail"><i></i><i></i><i></i><i></i></span><span class="main"><span class="bar"><i></i><i></i><i></i></span><span class="cards"><i></i><i></i><i></i></span></span></span>
+      <span class="sr">Look 3: the QA platform, confidential</span>
+    </a>
+    <a class="tile field t4" href="#look-4">
+      <span class="lin l-twill"></span>
+      <span class="tile__lab"><b>04</b>OmniSynkAI</span>
+      <span class="tile__go" aria-hidden="true"><svg><use href="#arr"/></svg></span>
+      <span class="win zoom"><img src="../../omnisynkai/assets/hero/03-media.jpg" alt=""></span>
+      <span class="sr">Look 4: OmniSynkAI, AI listing autofill</span>
+    </a>
+  </section>
+
+  <!-- Look 01 -->
+  <section class="look rv" id="look-1" aria-labelledby="l1">
+    <div class="look__head">
+      <span class="look__no" aria-hidden="true">01</span>
+      <div><h2 class="look__name" id="l1">Mensio</h2><div class="look__tags"><span>Redesign</span><span>Web</span><span>2026</span></div></div>
+      <a class="btn" href="../../mensio/index.html">Case study <svg><use href="#arr"/></svg></a>
+    </div>
+    <div class="field plate" style="background:var(--mensio)"><span class="lin l-dot"></span>
+      <div class="win"><img src="../../mensio/assets/screens/new-chart.webp" alt="Mensio’s Data Explorer with a finished chart" loading="lazy"></div>
+    </div>
+    <div class="details">
+      <figure class="detail"><div class="crop"><img class="fill" src="../../mensio/assets/screens/new-metrics.webp" alt="Guided Setup’s step rail and selected metric chips" loading="lazy" style="--z: 1.5"></div><figcaption><b>a</b>Guided steps</figcaption></figure>
+      <figure class="detail"><div class="crop"><img class="fill" src="../../mensio/assets/screens/bento-presets.webp" alt="Preset analyses to start from" loading="lazy"></div><figcaption><b>b</b>Presets</figcaption></figure>
+      <figure class="detail"><div class="crop"><img class="fill" src="../../mensio/assets/screens/bento-guardrails.webp" alt="Guardrails that stop invalid combinations" loading="lazy"></div><figcaption><b>c</b>Guardrails</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- Look 02 -->
+  <section class="look rv" id="look-2" aria-labelledby="l2">
+    <div class="look__head">
+      <span class="look__no" aria-hidden="true">02</span>
+      <div><h2 class="look__name" id="l2">Procense</h2><div class="look__tags"><span>End-to-end</span><span>Tablet</span><span>2023</span></div></div>
+      <a class="btn" href="../../procense/index.html">Case study <svg><use href="#arr"/></svg></a>
+    </div>
+    <div class="field plate" style="background:var(--procense)"><span class="lin l-pin"></span>
+      <div class="tab"><img src="../../procense/assets/screens/landscape-sop-step.webp" alt="The Digital Forms tablet app on a step of the procedure" loading="lazy"></div>
+    </div>
+    <div class="details">
+      <figure class="detail"><div class="crop"><img class="fill" src="../../procense/assets/sketch-qc-report.webp" alt="Hand sketch of the quality report" loading="lazy"></div><figcaption><b>a</b>First sketch</figcaption></figure>
+      <figure class="detail"><div class="crop" style="background:var(--procense)"><div class="tab" style="width:44%"><img src="../../procense/assets/screens/portrait-qc-tests.webp" alt="Quality tests in portrait" loading="lazy"></div></div><figcaption><b>b</b>Portrait</figcaption></figure>
+      <figure class="detail"><div class="crop"><img class="fill" src="../../procense/assets/screens/landscape-qc-tests.webp" alt="Quality tests table, close up" loading="lazy" style="--z: 1.35"></div><figcaption><b>c</b>Quality tests</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- Look 03: confidential, geometry only -->
+  <section class="look rv" id="look-3" aria-labelledby="l3">
+    <div class="look__head">
+      <span class="look__no" aria-hidden="true">03</span>
+      <div><h2 class="look__name" id="l3">The QA platform</h2><div class="look__tags"><span>Redesign</span><span>Internal</span><span>2025</span></div></div>
+      <a class="btn" href="../../apple/index.html">Case study <svg><use href="#arr"/></svg></a>
+    </div>
+    <div class="field plate" style="background:var(--qa)"><span class="lin l-check"></span>
+      <div class="ghost" aria-hidden="true"><span class="rail"><i></i><i></i><i></i><i></i><i></i></span><span class="main"><span class="bar"><i></i><i></i><i></i><i></i></span><span class="cards"><i></i><i></i><i></i></span></span></div>
+      <span class="pill">Confidential · walkthrough on request</span>
+    </div>
+    <div class="details" aria-hidden="true">
+      <figure class="detail"><div class="crop"><span class="geo"><svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="1"><rect x="4" y="6" width="92" height="12" rx="2"/><rect x="4" y="26" width="58" height="8" rx="2" opacity=".5"/><rect x="4" y="40" width="72" height="8" rx="2" opacity=".5"/><rect x="4" y="54" width="40" height="8" rx="2" opacity=".5"/></svg></span></div><figcaption><b>a</b>Draft</figcaption></figure>
+      <figure class="detail"><div class="crop"><span class="geo"><svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="1"><rect x="4" y="6" width="28" height="58" rx="3"/><rect x="36" y="6" width="28" height="58" rx="3"/><rect x="68" y="6" width="28" height="58" rx="3"/><circle cx="18" cy="18" r="4" fill="currentColor"/><circle cx="50" cy="18" r="4"/><circle cx="82" cy="18" r="4"/></svg></span></div><figcaption><b>b</b>Group</figcaption></figure>
+      <figure class="detail"><div class="crop"><span class="geo"><svg viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="1"><circle cx="50" cy="35" r="26"/><path d="M38 35l8 8 16-16" stroke-width="1.6"/></svg></span></div><figcaption><b>c</b>Review</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- Look 04 -->
+  <section class="look rv" id="look-4" aria-labelledby="l4">
+    <div class="look__head">
+      <span class="look__no" aria-hidden="true">04</span>
+      <div><h2 class="look__name" id="l4">OmniSynkAI</h2><div class="look__tags"><span>AI</span><span>Web</span><span>2024</span></div></div>
+      <a class="btn" href="../../omnisynkai/index.html">Case study <svg><use href="#arr"/></svg></a>
+    </div>
+    <div class="field plate" style="background:var(--omni)"><span class="lin l-twill"></span>
+      <div class="win"><img src="../../omnisynkai/assets/hero/01-screen.jpg" alt="An OmniSynkAI product listing" loading="lazy"></div>
+    </div>
+    <div class="details">
+      <figure class="detail"><div class="crop"><img class="fill" src="../../omnisynkai/assets/hero/03-desc.jpg" alt="An AI-written product description" loading="lazy" style="--z: 2.3"></div><figcaption><b>a</b>Description</figcaption></figure>
+      <figure class="detail"><div class="crop"><img class="fill" src="../../omnisynkai/assets/hero/03-media.jpg" alt="Product photos, arranged" loading="lazy" style="--z: 1.6"></div><figcaption><b>b</b>Media</figcaption></figure>
+      <figure class="detail"><div class="crop"><img class="fill" src="../../omnisynkai/assets/hero/03-chips.jpg" alt="Suggested brand and tags" loading="lazy" style="--z: 2.8"></div><figcaption><b>c</b>Tags</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="look rv" id="about" aria-labelledby="ab">
+    <div class="look__head">
+      <span class="look__no" aria-hidden="true">05</span>
+      <div><h2 class="look__name" id="ab">Serena</h2><div class="look__tags"><span>Product designer</span><span>San Francisco</span></div></div>
+    </div>
+    <div class="about">
+      <div class="field a-portrait"><img src="../../assets/about/serena.jpg" alt="Serena smiling in sunglasses and a black jacket, with the Manhattan skyline behind her" loading="lazy"></div>
+      <div class="field a-line"><p>I turn complexity into clarity.</p></div>
+      <div class="a-ph" aria-label="Off the clock (photos to come)">
+        <div style="--c:#D9E3D3">Matcha</div><div style="--c:#EBDCCF">Lego</div><div style="--c:#DCE1EC">Fits</div>
+      </div>
+      <div class="field a-logos" aria-label="Experience: Deploy, Apple, Procense, OmniSynkAI">
+        <img src="../../landing/logos/deploy.svg" alt=""><img src="../../landing/logos/apple.svg" alt="">
+        <img src="../../landing/logos/procense.svg" alt=""><img src="../../landing/logos/omnisynkai.svg" alt="">
+      </div>
+      <div class="field a-contact">
+        <span class="st"><span class="dot" aria-hidden="true"></span>Open to roles</span>
+        <nav aria-label="Contact">
+          <a href="https://www.linkedin.com/in/serena-daswani" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a>
+          <a href="../../resume/Serena-Daswani-Resume.pdf" target="_blank" rel="noopener">Résumé <span aria-hidden="true">↗</span><span class="sr"> (PDF, opens in a new tab)</span></a>
+        </nav>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="sig" aria-hidden="true">Serena Daswani</p>
+  <p>© 2026 · Other drafts: <a href="../lookbook/index.html">Lookbook I</a> · <a href="../moodboard/index.html">Moodboard</a> · <a href="../bedroom-wall/index.html">Bedroom wall</a> · <a href="../../index.html">Classic</a></p>
+</footer>
+
+<script>
+(function () {
+  var io = "IntersectionObserver" in window && new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".rv").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
+})();
+</script>
+</html>

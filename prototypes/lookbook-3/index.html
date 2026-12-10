@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serena Daswani · Lookbook III (prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&family=Pinyon+Script&display=swap">
+<!--anim-head--><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap"><!-- Caveat: handwriting in the hero art only -->
+<!--/anim-head-->
+<style>/* page-turn transition into the case studies (prototype; each copy carries the same block, see make_cases.py) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(vt-stage), ::view-transition-group(vt-device), ::view-transition-group(vt-req) { animation-duration: .85s; animation-timing-function: cubic-bezier(.7, 0, .2, 1); }
+  ::view-transition-old(vt-stage), ::view-transition-new(vt-stage) { height: 100%; object-fit: cover; }
+  ::view-transition-old(vt-device), ::view-transition-new(vt-device) { height: 100%; object-fit: contain; }
+  ::view-transition-old(vt-stage) { border-radius: 12px; } /* coming back: the hero's rounded stage becomes the square panel */
+  ::view-transition-old(root) { animation: vt-out .4s cubic-bezier(.4, 0, 1, 1) both; }
+  ::view-transition-new(root) { animation: vt-in .5s cubic-bezier(0, 0, .2, 1) .35s both; }
+  @keyframes vt-out { to { opacity: 0; } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(16px); } }
+}
+.look.is-vt .look__bg { view-transition-name: vt-stage; }
+.look.is-vt :is(.md, .ph-obj, .od, .aq-lap) { view-transition-name: vt-device; }
+.look.is-vt .mh-q { view-transition-name: vt-req; }
+</style>
+<script>
+/* name one panel's colour field and device, only for a transition to or from that project's case study */
+document.documentElement.classList.add("js");
+/* experience list: the rules draw in once, the first time it comes into view */
+addEventListener("DOMContentLoaded", function () {
+  var xp = document.querySelector(".xp"); if (!xp) return;
+  if (!("IntersectionObserver" in window)) { xp.classList.add("is-in"); return; }
+  var io = new IntersectionObserver(function (es) { if (es[0].intersectionRatio >= .35) { xp.classList.add("is-in"); io.disconnect(); } }, { threshold: [0, .35] });
+  io.observe(xp);
+});
+(function () {
+  var IDS = { mensio: "w-mensio", procense: "w-procense", omnisynkai: "w-omni", apple: "w-apple" };
+  function look(e) { var a = e.activation || (window.navigation && navigation.activation); if (!a) return null;
+    var m = /lookbook-3\/(mensio|procense|omnisynkai|apple)\.html/.exec([a.from && a.from.url, a.entry && a.entry.url].join(" "));
+    var l = m && document.getElementById(IDS[m[1]]); if (!l) return null;
+    var r = l.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight ? l : null; }  /* on screen only: from the cover's contents the page simply turns */
+  addEventListener("pageswap", function (e) {
+    var l = e.viewTransition && look(e); if (!l) return;
+    l.classList.add("is-vt");
+    /* the device leaves on its final frame, the frame the case study's hero arrives on */
+    var shot = l.querySelector(".cx-img"); if (shot) shot.setAttribute("data-active", "false");
+    var c = l.querySelector("[data-mhc]"); if (c && c.mhRender) c.mhRender(12000);
+  });
+  /* coming in, morph into a panel only when the book opens on it (Back, or Work's #w-<project>); the name and other
+     links home open on the cover, where the panel isn't the page */
+  function toPanel(e) { var a = e.activation || (window.navigation && navigation.activation);
+    return !!a && (a.navigationType === "traverse" || /#(w-[a-z]+|work)$/.test(a.entry && a.entry.url || "")); }
+  addEventListener("pagereveal", function (e) { var l = e.viewTransition && toPanel(e) && look(e); if (!l) return;
+    l.classList.add("is-vt"); e.viewTransition.finished.then(function () { l.classList.remove("is-vt"); }); });
+  /* coming back, the browser hands focus back to the panel that was clicked and may draw the keyboard ring on it:
+     let go of it (Tab still continues from that panel) */
+  function letGo() { var f = document.activeElement; if (f && f.classList && f.classList.contains("look")) f.blur(); }
+  addEventListener("pagehide", letGo);
+  addEventListener("pageshow", function (e) { letGo(); if (e.persisted) [].forEach.call(document.querySelectorAll(".look.is-vt"), function (l) { l.classList.remove("is-vt"); }); });
+  /* Back from a case study returns to the same place in the book, not the cover: the page keeps its own scroll
+     position (the browser's restore can land before the book is laid out) */
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  addEventListener("pagehide", function () { try { sessionStorage.setItem("lb3-y", String(scrollY));
+    sessionStorage.setItem("lb3-r", document.getElementById("book").classList.contains("is-retired") ? "1" : ""); } catch (e) {} });
+  var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  window.__lbBack = !!((nav && nav.type === "back_forward") || (window.navigation && navigation.activation && navigation.activation.navigationType === "traverse"));
+})();
+</script>
+<style>
+/* Prototype only: brand fields are project art (BRAND in landing.py). */
+:root {
+  --bg: #FAFAF9; --ink: #111315; --ink-2: #61666B; --ink-3: #9A9EA2; --line: #E6E6E3;
+  --display: "Instrument Sans", sans-serif; /* labels */
+  --serif: "Instrument Serif", Georgia, serif; /* titles and stats: two fonts in all (the name is an SVG wordmark) */
+  --text: "Instrument Sans", system-ui, sans-serif;
+  --script: sans-serif; /* the name is the SVG wordmark (assets/logo/serena-daswani-wordmark.svg, Imperial Script outlined); font sizes here only set its em */
+  --gut: clamp(16px, 2.6vw, 40px);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --mensio: linear-gradient(150deg, #175CFF, #206CFD 45%, #3693F9);
+  --procense: radial-gradient(120% 90% at 80% 0%, #2B5A93, transparent 60%), #1B2026;
+  --qa: radial-gradient(90% 70% at 70% 10%, #3A3A3E, transparent 70%), #0E0E10;
+  --omni: linear-gradient(150deg, #4745B0, #5B43E8 40%, #755CFB 70%, #9B94E0);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--text); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid #fff; outline-offset: -6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.caps { font-family: var(--display); font-weight: 400; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+
+/* ---------- masthead: clear over the cover and the spreads' plain backgrounds; filled when something under it would make it illegible (see underBar) ---------- */
+.mast { position: fixed; inset: 0 0 auto; z-index: 30; height: 64px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 var(--gut); color: #fff; transition: background .4s, color .4s, box-shadow .4s; }
+.mast.is-solid { background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); color: var(--ink); box-shadow: 0 1px 0 var(--line); }
+.mast nav { display: flex; gap: 26px; }
+.mast nav a { opacity: .9; } .mast nav a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.mast__mark { font: 400 33px/1 var(--script); white-space: nowrap; transition: opacity .5s var(--ease); }
+/* on the cover the bar reads dark on paper, and its small signature stays hidden (the cover carries the big one) */
+.mast.on-cover { color: var(--ink); }
+.mast.on-cover .mast__mark { opacity: 0; pointer-events: none; }
+.mast__r { justify-self: end; display: flex; gap: 8px; align-items: center; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #3FCB7E; }
+@media (max-width: 760px) { .mast { grid-template-columns: auto 1fr; gap: 16px; } .mast__mark { order: -1; font-size: 27.5px; } .mast nav { justify-self: end; gap: 16px; } .mast__r { display: none; } }
+
+/* ---------- the book: the cover lies over the first spread and turns open on its left edge as you scroll ---------- */
+.book { position: relative; height: calc(max(100svh, 640px) + 100svh); }   /* the extra 100svh of scroll turns the cover */
+/* once the book has opened, the cover is retired for the visit: the runway goes, so scrolling up stops at the first spread */
+.book.is-retired { height: auto; }
+.book.is-retired .cover, .book.is-retired .book__shadow { display: none; }
+.book__stage { position: sticky; top: 0; height: max(100svh, 640px); overflow: hidden; perspective: 2400px; perspective-origin: 50% 45%; }
+.book__shadow { position: absolute; top: 0; bottom: 0; left: calc(var(--edge, 1) * 100%); width: 28%; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, rgb(0 0 0 / 40%), rgb(0 0 0 / 12%) 40%, transparent); opacity: var(--sh, 0); }
+/* ---------- cover: the book's front, a title page ---------- */
+.cover { position: absolute; inset: 0; z-index: 3; transform-origin: 0 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform;
+  /* the page block: a few sheets' edges show along the right side as the cover lifts */
+  box-shadow: 1px 0 0 #E8E7E2, 2px 0 0 #D9D8D3, 3px 0 0 #ECEBE6, 4px 0 0 #D3D2CC, 5px 0 0 #E6E5E0; display: grid; grid-template-rows: 1fr auto; padding: 96px var(--gut) clamp(24px, 4vw, 48px); background: var(--bg); overflow: hidden; }
+.cover__in { align-self: center; justify-self: center; text-align: center; display: grid; justify-items: center; transform-origin: 50% 40%; will-change: transform, opacity; }
+.cover__eyebrow { margin: 0 0 clamp(8px, 1.4vw, 20px); color: var(--ink-2); }
+.cover__name { margin: 0; font: 400 clamp(68px, 11.5vw, 188px)/1.15 var(--script); white-space: nowrap; padding: 0 .12em; letter-spacing: 0; }
+/* the signature writes itself on: a soft-edged wipe, left to right, like a pen crossing the page */
+.cover__name span:first-child { display: inline-block; padding: 0 .25em; margin: 0 -.25em; /* room for the script's overhangs inside the mask */
+  -webkit-mask: linear-gradient(90deg, #000 55%, transparent 65%) 100% 0 / 300% 100% no-repeat; mask: linear-gradient(90deg, #000 55%, transparent 65%) 100% 0 / 300% 100% no-repeat;
+  animation: cv-write 1.5s cubic-bezier(.55, .1, .25, 1) .15s forwards; }
+.cover__name span.is-written { -webkit-mask: none; mask: none; animation: none; }
+@keyframes cv-write { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+/* the book's one colour: the card holder's cobalt opens it here and closes it in About */
+@property --r1 { syntax: "<color>"; inherits: false; initial-value: #1F4DB4; }
+@property --r2 { syntax: "<color>"; inherits: false; initial-value: #1F4DB4; }
+.cover__rule { width: min(420px, 60vw); height: 1.5px; margin: clamp(14px, 2vw, 26px) 0 clamp(16px, 2.2vw, 28px); background: linear-gradient(90deg, var(--r1), var(--r2)); transform: scaleX(0); animation: cv-rule .9s var(--ease) 1.2s forwards; transition: --r1 .5s var(--ease), --r2 .5s var(--ease); }
+/* contents previews: pointing at (or tabbing to) a project tints the rule with that spread's colours, a hint of what's inside */
+.cover:has(.contents a[href="mensio.html"]:is(:hover, :focus-visible)) .cover__rule { --r1: #175CFF; --r2: #3693F9; }
+.cover:has(.contents a[href="apple.html"]:is(:hover, :focus-visible)) .cover__rule { --r1: #0E0E10; --r2: #3A3A3E; }
+.cover:has(.contents a[href="omnisynkai.html"]:is(:hover, :focus-visible)) .cover__rule { --r1: #4745B0; --r2: #9B94E0; }
+.cover:has(.contents a[href="procense.html"]:is(:hover, :focus-visible)) .cover__rule { --r1: #1B2026; --r2: #2B5A93; }
+/* while previewing: the rule thickens to carry the colour, and the other names step back */
+.cover:has(.contents a:is(:hover, :focus-visible)) .cover__rule { scale: 1 2; }  /* 1.5px -> 3px, drawn thicker so nothing below moves */
+.cover__rule { transition: --r1 .5s var(--ease), --r2 .5s var(--ease), scale .35s var(--ease); }
+/* a still aurora (after leahkim.design's hero, without the motion and softer): three very large, overlapping washes
+   in close hues, blurred together so no single shape shows, settling into the paper by the middle of the page. Cobalt
+   at rest; pointing at a project shifts it to that project's own colours (the spreads' --mensio, --qa, --omni, --procense). */
+@property --a1 { syntax: "<color>"; inherits: true; initial-value: rgb(31 77 180 / 14%); }
+@property --a2 { syntax: "<color>"; inherits: true; initial-value: rgb(31 77 180 / 10%); }
+@property --a3 { syntax: "<color>"; inherits: true; initial-value: rgb(31 77 180 / 8%); }
+.cover__wash { position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  transition: --a1 1s var(--ease), --a2 1s var(--ease), --a3 1s var(--ease);
+  -webkit-mask-image: linear-gradient(#000 15%, rgb(0 0 0 / 55%) 45%, transparent 78%); mask-image: linear-gradient(#000 15%, rgb(0 0 0 / 55%) 45%, transparent 78%); }
+.cover__wash > span { position: absolute; inset: 0; filter: blur(40px); }
+.cover__wash i { position: absolute; border-radius: 50%; }
+.cover__wash i:nth-child(1) { left: -22%; top: -70%; width: 95%; height: 150%; background: radial-gradient(closest-side, var(--a1), transparent); }
+.cover__wash i:nth-child(2) { left: 32%; top: -80%; width: 90%; height: 160%; background: radial-gradient(closest-side, var(--a2), transparent); }
+.cover__wash i:nth-child(3) { left: 5%; top: -35%; width: 90%; height: 100%; background: radial-gradient(closest-side, var(--a3), transparent); }
+.cover__in, .contents { position: relative; }
+.cover:has(.contents a[href="mensio.html"]:is(:hover, :focus-visible)) .cover__wash { --a1: rgb(23 92 255 / 26%); --a2: rgb(54 147 249 / 26%); --a3: rgb(32 108 253 / 18%); }  /* --mensio: #175CFF #206CFD #3693F9 */
+.cover:has(.contents a[href="apple.html"]:is(:hover, :focus-visible)) .cover__wash { --a1: rgb(94 99 107 / 16%); --a2: rgb(150 156 164 / 24%); --a3: rgb(184 189 196 / 20%); }  /* the laptop's aluminium: graphite #5E636B, silver #969CA4, #B8BDC4 */
+.cover:has(.contents a[href="omnisynkai.html"]:is(:hover, :focus-visible)) .cover__wash { --a1: rgb(91 67 232 / 26%); --a2: rgb(155 148 224 / 26%); --a3: rgb(117 92 251 / 18%); }  /* --omni: #4745B0 #5B43E8 #755CFB #9B94E0 */
+.cover:has(.contents a[href="procense.html"]:is(:hover, :focus-visible)) .cover__wash { --a1: rgb(43 90 147 / 18%); --a2: rgb(36 131 255 / 20%); --a3: rgb(36 131 255 / 12%); }  /* --procense's glow: #2483FF over #2B5A93 */
+/* the page lifts a touch on its spine while a project is previewed, inviting the turn */
+.cover { transition: rotate .9s var(--ease); }
+@media (prefers-reduced-motion: no-preference) {
+  .book:not(.is-retired) .cover:has(.contents a:is(:hover, :focus-visible)) { rotate: y -2.5deg; }
+}
+/* paper grain over the whole cover, so it reads as printed stock */
+.cover__grain { position: absolute; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .32  0 0 0 0 .28  .55 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px 220px; mix-blend-mode: multiply; opacity: .55; }
+.contents a { transition: opacity .35s var(--ease); }
+.contents:has(a:is(:hover, :focus-visible)) a:not(:is(:hover, :focus-visible)) { opacity: .4; }
+@keyframes cv-rule { to { transform: scaleX(1); } }
+.cover__lede { margin: 0; width: min(34rem, 92vw); font-size: 16px; line-height: 1.55; color: var(--ink-2); text-wrap: balance; }
+.cover__lede strong { font-weight: 500; color: var(--ink); }  /* same emphasis as the About paragraphs */
+@media (min-width: 480px) { .cover__lede strong { white-space: nowrap; } } /* kept whole where the line has room; on phones it may break so the line stays at two */
+@media (max-width: 479px) { .cover__lede { font-size: 14px; } } /* phones: a step down so the line still sets on two lines */
+.cover__fade { opacity: 0; transform: translateY(8px); animation: cv-in .9s var(--ease) forwards; }
+@keyframes cv-in { to { opacity: 1; transform: none; } }
+/* contents: the book's table of contents, set as one quiet line of type (name, then medium and year) */
+.contents { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: clamp(12px, 2vw, 32px); border-top: 1px solid var(--line); padding-top: clamp(14px, 1.6vw, 20px); }
+.contents a { display: grid; row-gap: 4px; }
+.contents b { font: 400 clamp(20px, 1.8vw, 26px)/1.05 var(--serif); }
+.contents small { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .contents a:hover b { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; } }
+.cover__cue { color: var(--ink-2); display: flex; gap: 8px; align-items: center; justify-self: end; }
+.cover__cue svg { width: 14px; height: 14px; transform: rotate(90deg); animation: cv-bob 2.4s ease-in-out 2.4s infinite; }
+@keyframes cv-bob { 50% { transform: rotate(90deg) translateX(4px); } }
+/* the light: the cover darkens as it turns away, and its hinge side catches a soft fold */
+.cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--dk, 0);
+  background: linear-gradient(90deg, rgb(0 0 0 / 30%), rgb(0 0 0 / 8%) 30%, rgb(0 0 0 / 22%)); }
+.cover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 18px; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / 6%), transparent); }
+/* phones and reduced motion: no turning, the cover is simply the first screen */
+@media (max-width: 860px), (prefers-reduced-motion: reduce) {
+  .book { height: auto; } .book__stage { position: static; height: auto; overflow: visible; perspective: none; }
+  .cover { position: relative; inset: auto; height: 100svh; min-height: 600px; box-shadow: none; }
+  @media (max-width: 860px) { .cover { height: 74svh; min-height: 500px; } }
+  .cover::before { display: none; } .book__shadow { display: none; }
+}
+
+#work, .about { position: relative; z-index: 1; }
+@media (max-width: 860px) {
+  .cover { padding-top: 88px; }
+  .cover__in { max-width: 100%; }
+  .cover__name { font-size: min(14vw, 96px); }
+  .contents { grid-template-columns: 1fr 1fr; row-gap: 18px; }
+  .cover__cue { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover__name span:first-child { animation: none; -webkit-mask: none; mask: none; }
+  .cover__rule, .cover__fade, .cover__cue svg { animation: none; transform: none; opacity: 1; }
+}
+
+/* ---------- full-bleed looks ---------- */
+.row { display: grid; grid-template-columns: 1fr 1fr; }
+.look { position: relative; overflow: hidden; height: max(100svh, 640px); isolation: isolate; color: #fff; display: block; cursor: pointer; container: look / inline-size; }
+.row + .row .look { height: max(92svh, 600px); }
+.look__bg { position: absolute; inset: 0; z-index: -3; transition: transform 1.4s var(--ease); }
+.look::after { /* the dim: Mutimer-style, heavier at the foot where the words sit */ content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to top, rgba(6,8,12,.78) 0%, rgba(6,8,12,.45) 26%, rgba(6,8,12,0) 52%), linear-gradient(to bottom, rgba(6,8,12,.28), transparent 18%); }
+@media (hover: hover) { .look:hover .look__bg { transform: scale(1.03); } }
+
+/* every device: the live landing's animation, in the landing's own 16:10 media slot (see build.py) */
+.dev { position: absolute; z-index: -2; left: 50%; top: 10%; width: 97%; container-type: inline-size;
+  /* tilt: the script eases --rx / --ry toward the cursor (a few degrees), so the device turns like a real object */
+  transform: translateX(-50%) translateY(var(--lift, 0%)) perspective(2200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: --lift 1.4s var(--ease); }
+@property --lift { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@media (hover: hover) { .look:hover .dev { --lift: -1.2%; } }
+/* devices at true relative size: a tablet is about 80% as wide as a laptop's screen (it was 5% wider), so the
+   Procense tablet is scaled about its centre, which already lines up with the laptops' screens */
+.look[data-anim="procense"] .dev .cx-img { transform: scale(.8); transform-origin: 50% 50%; }
+/* ---- real depth (prototype, Mensio and Procense): the device is built from layers that keep their place in 3D
+   (preserve-3d down to the device), so the tilt shows a lid with thickness, a keyboard deck hinged at the base and a
+   shadow on the ground that slides away from the tilt. The script adds the extra layers (.d3-*) and sets --tx / --ty
+   (-.5 to .5) alongside --rx / --ry. Below 861px the device isn't transformed, so the 3D collapses to the flat art. */
+.look.d3 .dev, .look.d3 .dev .cx-img, .look.d3 .dev .cx-shot__img, .look.d3 .dev :is(.mh, .md, .oh, .od, .aq, .aq-lap),
+.look.d3 .dev .ph, .look.d3 .dev .ph-stage, .look.d3 .dev .ph-in, .look.d3 .dev .ph-obj { transform-style: preserve-3d; }
+/* the camera sits further back than the flat cards' (less distortion) */
+.look.d3 .dev { transform: translateX(-50%) translateY(var(--lift, 0%)) perspective(4200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.look.d3 .dev { z-index: 0; }  /* when tilted the deck reaches into the foot of the panel: keep it out from under the dim */
+.look.d3 .dev :is(.md-base, .od-base, .aq-base) { display: none; }  /* the flat art's front lip: the 3D base replaces it */
+/*mbp*/
+/* MacBook Pro 16" (generated by make_macbook.py: edit that, not this block) */
+.look.d3 :is(.md, .od, .aq-lap) { --mm: calc(var(--u) * 0.14788); }
+.d3-deck { position: absolute; left: calc(2.7 * var(--u)); top: calc(34.65 * var(--u)); width: calc(355.700 * var(--mm)); height: calc(248.100 * var(--mm)); transform-origin: 50% 0;
+  transform: rotateX(90.0deg); transform-style: preserve-3d; pointer-events: none; border-radius: calc(3.000 * var(--mm)) calc(3.000 * var(--mm)) calc(7.000 * var(--mm)) calc(7.000 * var(--mm));
+  background: linear-gradient(180deg, #D4D6DA 0%, #E2E4E7 12%, #E7E9EC 55%, #DFE1E5 100%); box-shadow: inset 0 0 0 calc(.06 * var(--u)) rgb(255 255 255 / 70%); }
+.d3-hinge { position: absolute; left: calc(26.000 * var(--mm)); right: calc(26.000 * var(--mm)); top: 0; height: calc(5.500 * var(--mm)); border-radius: 0 0 calc(2.500 * var(--mm)) calc(2.500 * var(--mm)); background: linear-gradient(180deg, #050506, #1A1B1E); }
+.d3-keys { position: absolute; left: calc(39.587 * var(--mm)); top: calc(22.000 * var(--mm)); width: calc(276.525 * var(--mm)); height: calc(111.650 * var(--mm)); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 276.53 111.65'%3E%3Crect width='276.53' height='111.65' rx='2.2' fill='%230A0A0B'/%3E%3Crect x='1.60' y='1.60' width='25.68' height='13.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='1.80' y='1.80' width='25.28' height='12.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='30.18' y='1.60' width='16.15' height='13.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='30.38' y='1.80' width='15.75' height='12.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='49.23' y='1.60' width='16.15' height='13.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='49.43' y='1.80' width='15.75' height='12.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='68.28' y='1.60' width='16.15' height='13.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='68.48' y='1.80' width='15.75' height='12.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='87.33' y='1.60' width='16.15' height='13.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='87.53' y='1.80' width='15.75' height='12.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='106.38' y='1.60' width='16.15' height='13.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='106.58' y='1.80' width='15.75' height='12.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='125.42' y='1.60' width='16.15' height='13.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='125.62' y='1.80' width='15.75' height='12.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='144.47' y='1.60' width='16.15' height='13.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='144.67' y='1.80' width='15.75' height='12.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='163.53' y='1.60' width='16.15' height='13.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='163.72' y='1.80' width='15.75' height='12.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='182.58' y='1.60' width='16.15' height='13.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='182.78' y='1.80' width='15.75' height='12.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='201.63' y='1.60' width='16.15' height='13.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='201.83' y='1.80' width='15.75' height='12.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='220.68' y='1.60' width='16.15' height='13.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='220.88' y='1.80' width='15.75' height='12.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='239.73' y='1.60' width='16.15' height='13.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='239.93' y='1.80' width='15.75' height='12.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='258.78' y='1.60' width='16.15' height='13.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='258.98' y='1.80' width='15.75' height='12.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='260.18' y='3.00' width='13.35' height='10.40' rx='1.2' fill='none' stroke='%233A3A3E' stroke-width='.45'/%3E%3Crect x='1.60' y='17.65' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='1.80' y='17.85' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='20.65' y='17.65' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='20.85' y='17.85' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='39.70' y='17.65' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='39.90' y='17.85' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='58.75' y='17.65' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='58.95' y='17.85' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='77.80' y='17.65' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='78.00' y='17.85' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='96.85' y='17.65' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='97.05' y='17.85' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='115.90' y='17.65' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='116.10' y='17.85' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='134.95' y='17.65' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='135.15' y='17.85' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='154.00' y='17.65' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='154.20' y='17.85' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='173.05' y='17.65' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='173.25' y='17.85' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='192.10' y='17.65' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='192.30' y='17.85' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='211.15' y='17.65' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='211.35' y='17.85' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='230.20' y='17.65' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='230.40' y='17.85' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='249.25' y='17.65' width='25.68' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='249.45' y='17.85' width='25.28' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='1.60' y='36.70' width='25.68' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='1.80' y='36.90' width='25.28' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='30.18' y='36.70' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='30.38' y='36.90' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='49.23' y='36.70' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='49.43' y='36.90' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='68.28' y='36.70' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='68.48' y='36.90' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='87.33' y='36.70' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='87.53' y='36.90' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='106.38' y='36.70' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='106.58' y='36.90' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='125.42' y='36.70' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='125.62' y='36.90' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='144.47' y='36.70' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='144.67' y='36.90' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='163.53' y='36.70' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='163.72' y='36.90' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='182.58' y='36.70' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='182.78' y='36.90' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='201.63' y='36.70' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='201.83' y='36.90' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='220.68' y='36.70' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='220.88' y='36.90' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='239.73' y='36.70' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='239.93' y='36.90' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='258.78' y='36.70' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='258.98' y='36.90' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='1.60' y='55.75' width='31.39' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='1.80' y='55.95' width='30.99' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='35.89' y='55.75' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='36.09' y='55.95' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='54.94' y='55.75' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='55.14' y='55.95' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='73.99' y='55.75' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='74.19' y='55.95' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='93.04' y='55.75' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='93.24' y='55.95' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='112.09' y='55.75' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='112.29' y='55.95' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='131.14' y='55.75' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='131.34' y='55.95' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='150.19' y='55.75' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='150.39' y='55.95' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='169.24' y='55.75' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='169.44' y='55.95' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='188.29' y='55.75' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='188.49' y='55.95' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='207.34' y='55.75' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='207.54' y='55.95' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='226.39' y='55.75' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='226.59' y='55.95' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='245.44' y='55.75' width='29.48' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='245.64' y='55.95' width='29.09' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='1.60' y='74.80' width='41.87' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='1.80' y='75.00' width='41.47' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='46.37' y='74.80' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='46.57' y='75.00' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='65.42' y='74.80' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='65.62' y='75.00' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='84.47' y='74.80' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='84.67' y='75.00' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='103.52' y='74.80' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='103.72' y='75.00' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='122.57' y='74.80' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='122.77' y='75.00' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='141.62' y='74.80' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='141.82' y='75.00' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='160.67' y='74.80' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='160.87' y='75.00' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='179.72' y='74.80' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='179.92' y='75.00' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='198.77' y='74.80' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='198.97' y='75.00' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='217.82' y='74.80' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='218.02' y='75.00' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='236.87' y='74.80' width='38.06' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='237.07' y='75.00' width='37.66' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='1.60' y='93.85' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='1.80' y='94.05' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='20.65' y='93.85' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='20.85' y='94.05' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='39.70' y='93.85' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='39.90' y='94.05' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='58.75' y='93.85' width='20.91' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='58.95' y='94.05' width='20.51' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='82.56' y='93.85' width='92.35' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='82.76' y='94.05' width='91.95' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='177.81' y='93.85' width='20.91' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='178.01' y='94.05' width='20.51' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='201.62' y='93.85' width='16.15' height='16.20' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='201.82' y='94.05' width='15.75' height='15.80' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='220.68' y='102.55' width='16.15' height='7.50' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='220.88' y='102.75' width='15.75' height='7.10' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='239.73' y='93.85' width='16.15' height='7.50' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='239.93' y='94.05' width='15.75' height='7.10' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='239.73' y='102.55' width='16.15' height='7.50' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='239.93' y='102.75' width='15.75' height='7.10' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3Crect x='258.78' y='102.55' width='16.15' height='7.50' rx='1.5' fill='%231C1C1E'/%3E%3Crect x='258.98' y='102.75' width='15.75' height='7.10' rx='1.5' fill='none' stroke='%232E2E31' stroke-width='.35'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  border-radius: calc(2.200 * var(--mm)); box-shadow: inset 0 calc(0.500 * var(--mm)) calc(0.800 * var(--mm)) rgb(0 0 0 / 50%); }
+.d3-spk { position: absolute; top: calc(25.000 * var(--mm)); width: calc(24.000 * var(--mm)); height: calc(105.650 * var(--mm)); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2.5' height='2.2' viewBox='0 0 2.5 2.2'%3E%3Ccircle cx='.625' cy='.55' r='.3' fill='%232B2C30'/%3E%3Ccircle cx='1.875' cy='1.65' r='.3' fill='%232B2C30'/%3E%3C/svg%3E") 0 0 / calc(2.500 * var(--mm)) calc(2.200 * var(--mm)) repeat; }
+.d3-spk--l { left: calc(7.794 * var(--mm)); } .d3-spk--r { right: calc(7.794 * var(--mm)); }
+.d3-pad { position: absolute; left: calc(97.550 * var(--mm)); top: calc(144.150 * var(--mm)); width: calc(160.600 * var(--mm)); height: calc(99.300 * var(--mm)); border-radius: calc(5.000 * var(--mm));
+  background: linear-gradient(180deg, #DADCE0, #E1E3E6); box-shadow: inset 0 0 0 calc(0.350 * var(--mm)) rgb(0 0 0 / 16%), inset 0 calc(0.400 * var(--mm)) calc(0.600 * var(--mm)) rgb(255 255 255 / 70%); }
+.d3-notch { position: absolute; left: 50%; bottom: 0; width: calc(78.000 * var(--mm)); height: calc(3.200 * var(--mm)); transform: translateX(-50%); border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0), rgb(0 0 0 / 16%)); }
+.d3-side { position: absolute; top: 0; height: calc(241.100 * var(--mm)); width: calc(10.500 * var(--mm)); background: linear-gradient(90deg, #B7BAC0, #9DA1A8); }
+.d3-cham { position: absolute; top: calc(241.100 * var(--mm)); width: calc(9.899 * var(--mm)); height: calc(10.500 * var(--mm)); transform-origin: 0 0; background: linear-gradient(180deg, #FBFBFC 0%, #E3E5E8 9%, #CDD0D4 30%, #B5B8BD 62%, #8A8D93 100%); filter: brightness(.93); }
+.d3-cham--l { left: 0; transform: rotateZ(45deg) rotateX(-90deg); }
+.d3-cham--r { left: 100%; transform: rotateZ(135deg) rotateX(-90deg); }
+.d3-side--l { left: 0; transform-origin: 0 50%; transform: rotateY(90deg); }
+.d3-side--r { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.d3-front { position: absolute; left: calc(7.000 * var(--mm)); right: calc(7.000 * var(--mm)); top: 100%; height: calc(10.500 * var(--mm)); transform-origin: 50% 0; transform: rotateX(-90deg);
+  border-radius: 0 0 calc(1.200 * var(--mm)) calc(1.200 * var(--mm)); background: linear-gradient(180deg, #FBFBFC 0%, #E3E5E8 9%, #CDD0D4 30%, #B5B8BD 62%, #8A8D93 100%); }
+.d3-front::before { content: ""; position: absolute; left: 50%; top: 0; width: calc(62.000 * var(--mm)); height: calc(4.000 * var(--mm)); transform: translateX(-50%); border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: linear-gradient(180deg, #9EA2A8, #C8CBD0 70%, #DADCDF); box-shadow: inset 0 calc(.13 * var(--u)) calc(.18 * var(--u)) rgb(0 0 0 / 28%); }
+.d3-port { position: absolute; left: 50%; transform: translateX(-50%); background: #16171A; box-shadow: inset 0 0 0 calc(.04 * var(--u)) #2C2D31; }
+.d3-port--ms { top: calc(22.000 * var(--mm)); width: calc(3.400 * var(--mm)); height: calc(12.000 * var(--mm)); border-radius: calc(1.700 * var(--mm)); }
+.d3-port--tb { width: calc(3.000 * var(--mm)); height: calc(8.600 * var(--mm)); border-radius: calc(1.500 * var(--mm)); }
+.d3-port--hp { width: calc(3.600 * var(--mm)); height: calc(3.600 * var(--mm)); border-radius: 50%; }
+.d3-port--hdmi { width: calc(4.400 * var(--mm)); height: calc(14.000 * var(--mm)); border-radius: calc(0.800 * var(--mm)); }
+.d3-port--sd { width: calc(1.600 * var(--mm)); height: calc(24.000 * var(--mm)); border-radius: calc(0.600 * var(--mm)); }
+.d3-lidback { position: absolute; left: calc(2.7 * var(--u)); top: calc(-.3 * var(--u)); width: calc(355.700 * var(--mm)); height: calc(34.95 * var(--u)); transform: translateZ(calc(-6.300 * var(--mm)));
+  border-radius: calc(2.05 * var(--u)) calc(2.05 * var(--u)) calc(.5 * var(--u)) calc(.5 * var(--u)); background: #B4B8BF; pointer-events: none; }
+.d3-lidedge { position: absolute; top: calc(1.8 * var(--u)); height: calc(32.85 * var(--u)); width: calc(6.300 * var(--mm)); background: linear-gradient(90deg, #C9CCD1, #A3A7AE); pointer-events: none; }
+.d3-lidedge--l { left: calc(2.7 * var(--u)); transform-origin: 0 50%; transform: rotateY(90deg); }
+.d3-lidedge--r { left: calc(55.3 * var(--u) - calc(6.300 * var(--mm))); transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.d3-lidtop { position: absolute; left: calc(4.75 * var(--u)); width: calc(48.5 * var(--u)); top: calc(-.3 * var(--u)); height: calc(6.300 * var(--mm)); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(180deg, #DCDEE2, #B3B7BD); pointer-events: none; }
+.d3-floor { position: absolute; left: calc(2.7 * var(--u)); top: calc(34.65 * var(--u)); width: calc(355.700 * var(--mm)); height: calc(248.100 * var(--mm)); transform-origin: 50% 0; pointer-events: none;
+  transform: rotateX(90.0deg) translateZ(calc(-11.000 * var(--mm))) translate(calc(var(--tx, 0) * -10%), calc(var(--ty, 0) * -6%)); }
+.d3-floor::before { content: ""; position: absolute; inset: -3% -4% -7%; border-radius: 12%; background: rgb(0 0 0 / 38%); filter: blur(calc(1.5 * var(--u))); }
+/*/mbp*/
+/*sp*/
+/* ---- Surface Pro (Procense), from make_surface.py: 52.16 x 37.93u body, 1.18u bezels at the sides, 2.37u along the long edges, 1.69u thick ---- */
+.look .dev .ph-obj { translate: 0 calc(2.075 * var(--u)); }
+.look .dev .ph-bezel { inset: auto; left: calc(-0.081 * var(--u)); top: calc(-1.266 * var(--u)); width: calc(52.163 * var(--u)); height: calc(37.932 * var(--u)); border-radius: calc(1.545 * var(--u)); border: calc(0.130 * var(--u)) solid transparent;
+  background: linear-gradient(#08080A, #08080A) padding-box, linear-gradient(160deg, #F4F5F6 0%, #C3C6CB 30%, #E2E4E7 55%, #A2A6AC 85%, #C9CCD0 100%) border-box;
+  box-shadow: inset 0 0 0 calc(0.060 * var(--u)) #26282C, inset 0 calc(0.100 * var(--u)) calc(0.100 * var(--u)) rgb(255 255 255 / 6%), 0 0 0 calc(0.040 * var(--u)) rgb(0 0 0 / 30%); }
+.look .dev .ph-bezel::after { top: calc(1.013 * var(--u)); width: calc(0.340 * var(--u)); background: radial-gradient(circle at 35% 35%, #33405A 0 18%, #0E1118 42%, #040506 70%);
+  box-shadow: 0 0 0 calc(0.040 * var(--u)) #17191D, calc(-1.050 * var(--u)) 0 0 calc(-0.070 * var(--u)) #121317, calc(1.050 * var(--u)) 0 0 calc(-0.070 * var(--u)) #121317, calc(1.700 * var(--u)) 0 0 calc(-0.100 * var(--u)) #101114; }
+.look .dev .ph-screen { border-radius: calc(0.545 * var(--u)); clip-path: inset(0 0 calc(4.150 * var(--u)) 0 round calc(0.545 * var(--u))); }
+.look .dev .ph--anim .ph-screen { animation: sp-crop .9s cubic-bezier(.2,0,0,1) 3.2s both; }
+@keyframes sp-crop { from { clip-path: inset(0 0 0 0 round calc(0.545 * var(--u))); } }
+.ph-obj .sp-slice { position: absolute; left: calc(-0.081 * var(--u)); top: calc(-1.266 * var(--u)); width: calc(52.163 * var(--u)); height: calc(37.932 * var(--u)); border-radius: calc(1.545 * var(--u)); pointer-events: none; }
+.ph-obj .sp-slice--1 { transform: translateZ(calc(-0.188 * var(--u))); background: #EEEFF1; }
+.ph-obj .sp-slice--2 { transform: translateZ(calc(-0.376 * var(--u))); background: #DDDFE2; }
+.ph-obj .sp-slice--3 { transform: translateZ(calc(-0.563 * var(--u))); background: #D3D5D9; }
+.ph-obj .sp-slice--4 { transform: translateZ(calc(-0.751 * var(--u))); background: #CDD0D4; }
+.ph-obj .sp-slice--5 { transform: translateZ(calc(-0.939 * var(--u))); background: #C7CACE; }
+.ph-obj .sp-slice--6 { transform: translateZ(calc(-1.127 * var(--u))); background: #C0C3C8; }
+.ph-obj .sp-slice--7 { transform: translateZ(calc(-1.315 * var(--u))); background: #B6BABF; }
+.ph-obj .sp-slice--8 { transform: translateZ(calc(-1.502 * var(--u))); background: #A8ACB2; }
+.ph-obj .sp-slice--9 { transform: translateZ(calc(-1.690 * var(--u))); background: #979BA1; }
+.ph-obj .d3-shadow { position: absolute; left: calc(-0.081 * var(--u)); top: calc(-1.266 * var(--u)); width: calc(52.163 * var(--u)); height: calc(37.932 * var(--u)); border-radius: calc(1.545 * var(--u)); transform: translateZ(calc(-12.000 * var(--u))) translate(calc(var(--tx, 0) * -18%), calc(var(--ty, 0) * -14% + 6%));
+  background: rgb(0 0 0 / 50%); filter: blur(calc(3.000 * var(--u))); pointer-events: none; }
+/* while the paper form plays, the edge and shadow wait for the bezel (same timing as ph-bezel) */
+.ph--anim .ph-obj .sp-slice, .ph--anim .ph-obj .d3-shadow { animation: d3-in 1s cubic-bezier(.2,0,0,1) 3.2s both; }
+@keyframes d3-in { from { opacity: 0; } }
+/*/sp*/
+/*ch*/
+/* ---- card holder + ID card (make_holder.py) ---- */
+.about .look.ch-look { color: var(--ink); background: radial-gradient(70% 60% at 50% 42%, #EDE8E0 0%, #DCD4C8 62%, #CBC2B4 100%); }
+.about .look.ch-look::after { display: none; }
+.dev.dev--ch { top: 50%; width: 100%; aspect-ratio: auto; translate: 0 -54%; z-index: 0; --mm: .5cqw; }
+.ch, .ch-card, .dev.dev--ch { transform-style: preserve-3d; }
+.look.d3 .dev.dev--ch { transform: translateX(-50%) perspective(1600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.ch { position: relative; width: calc(100.00 * var(--mm)); height: calc(76.00 * var(--mm)); margin: 0 auto; }
+.ch > span, .ch-card { position: absolute; pointer-events: none; }
+.ch-l { left: 0; width: 100%; bottom: 0; border-radius: calc(4.50 * var(--mm)); background: #163A8C; }
+.ch-l--b { border-radius: calc(1.40 * var(--mm)) calc(1.40 * var(--mm)) calc(4.50 * var(--mm)) calc(4.50 * var(--mm)); }
+.ch-back--0 { top: calc(0.00 * var(--mm)); transform: translateZ(calc(-5.00 * var(--mm))); }
+.ch-back--1 { top: calc(0.00 * var(--mm)); transform: translateZ(calc(-4.47 * var(--mm))); }
+.ch-back--2 { top: calc(0.00 * var(--mm)); transform: translateZ(calc(-3.93 * var(--mm))); }
+.ch-back--3 { top: calc(0.00 * var(--mm)); transform: translateZ(calc(-3.40 * var(--mm))); }
+.ch-pk--0 { top: calc(10.60 * var(--mm)); transform: translateZ(calc(-3.00 * var(--mm))); }
+.ch-pk--1 { top: calc(10.60 * var(--mm)); transform: translateZ(calc(-2.50 * var(--mm))); }
+.ch-pk--2 { top: calc(10.60 * var(--mm)); transform: translateZ(calc(-2.00 * var(--mm))); }
+.ch-pk--3 { top: calc(10.60 * var(--mm)); transform: translateZ(calc(-1.50 * var(--mm))); }
+.ch-fr--0 { top: calc(21.30 * var(--mm)); transform: translateZ(calc(-1.20 * var(--mm))); }
+.ch-fr--1 { top: calc(21.30 * var(--mm)); transform: translateZ(calc(-0.80 * var(--mm))); }
+.ch-fr--2 { top: calc(21.30 * var(--mm)); transform: translateZ(calc(-0.40 * var(--mm))); }
+.ch-fr--3 { top: calc(21.30 * var(--mm)); transform: translateZ(calc(0.00 * var(--mm))); }
+.ch-face { background-color: #1F4DB4; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='240 240 240 240'%3E%3Cfilter id='l' filterUnits='userSpaceOnUse' x='0' y='0' width='720' height='720'%3E%3CfeTurbulence x='0' y='0' width='240' height='240' type='turbulence' baseFrequency='.055' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeTile/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 -.15'/%3E%3CfeGaussianBlur stdDeviation='1.7' result='h'/%3E%3CfeDiffuseLighting in='h' surfaceScale='1.05' lighting-color='%238C8C8C' result='d'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3CfeSpecularLighting in='h' surfaceScale='1.05' specularConstant='.25' specularExponent='16' lighting-color='%23FFFFFF' result='s'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feSpecularLighting%3E%3CfeComposite in='d' in2='s' operator='arithmetic' k2='1' k3='.45'/%3E%3C/filter%3E%3Crect width='720' height='720' filter='url(%23l)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='.7' lighting-color='%23858585'%3E%3CfeDistantLight azimuth='225' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23l)'/%3E%3C/svg%3E"), linear-gradient(105deg, rgb(255 255 255 / 0) calc(var(--gx, .5) * 100% - 30%), rgb(255 255 255 / 8%) calc(var(--gx, .5) * 100%), rgb(255 255 255 / 0) calc(var(--gx, .5) * 100% + 30%)), radial-gradient(120% 90% at 25% 0%, rgb(255 255 255 / 10%), rgb(255 255 255 / 0) 60%), radial-gradient(140% 120% at 50% 50%, rgb(0 0 0 / 0) 55%, rgb(3 12 45 / 30%) 100%), linear-gradient(165deg, #2152BC 0%, #183F9A 100%); background-size: calc(28.00 * var(--mm)) calc(28.00 * var(--mm)), calc(8.00 * var(--mm)) calc(8.00 * var(--mm)), auto, auto, auto, auto; background-blend-mode: overlay, soft-light, normal, normal, normal, normal; }
+.ch-face--pk, .ch-face--fr { box-shadow: inset 0 calc(0.35 * var(--mm)) 0 rgb(255 255 255 / 24%), inset 0 calc(0.90 * var(--mm)) calc(0.60 * var(--mm)) rgb(2 10 40 / 28%), 0 calc(-0.40 * var(--mm)) calc(1.20 * var(--mm)) rgb(2 10 40 / 35%); }
+.ch-face--back { box-shadow: inset 0 calc(0.30 * var(--mm)) 0 rgb(255 255 255 / 20%), inset 0 0 0 calc(0.15 * var(--mm)) rgb(2 10 40 / 25%); }
+.ch-face::before { content: ""; position: absolute; inset: calc(2.30 * var(--mm)); background: repeating-linear-gradient(90deg, #0C2462 0 calc(1.35 * var(--mm)), rgb(12 36 98 / 0) calc(1.35 * var(--mm)) calc(2.30 * var(--mm))) top left / 100% calc(0.40 * var(--mm)) no-repeat, repeating-linear-gradient(90deg, #0C2462 0 calc(1.35 * var(--mm)), rgb(12 36 98 / 0) calc(1.35 * var(--mm)) calc(2.30 * var(--mm))) bottom left / 100% calc(0.40 * var(--mm)) no-repeat, repeating-linear-gradient(180deg, #0C2462 0 calc(1.35 * var(--mm)), rgb(12 36 98 / 0) calc(1.35 * var(--mm)) calc(2.30 * var(--mm))) top left / calc(0.40 * var(--mm)) 100% no-repeat, repeating-linear-gradient(180deg, #0C2462 0 calc(1.35 * var(--mm)), rgb(12 36 98 / 0) calc(1.35 * var(--mm)) calc(2.30 * var(--mm))) top right / calc(0.40 * var(--mm)) 100% no-repeat; filter: drop-shadow(0 calc(-0.12 * var(--mm)) 0 rgb(150 180 250 / 45%)) drop-shadow(0 calc(0.15 * var(--mm)) calc(0.10 * var(--mm)) rgb(2 10 40 / 50%)); }
+.ch-name { position: absolute; left: 0; right: 0; bottom: calc(10.50 * var(--mm)); text-align: center; font: 400 calc(6.60 * var(--mm))/1.2 "Pinyon Script", "Snell Roundhand", cursive; color: transparent; text-shadow: 0 calc(-0.16 * var(--mm)) calc(0.12 * var(--mm)) rgb(2 10 40 / 75%), 0 calc(0.16 * var(--mm)) 0 rgb(150 180 250 / 35%); }
+.ch-name__foil { position: absolute; inset: 0; text-shadow: none; color: transparent; -webkit-background-clip: text; background-clip: text; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='.7' lighting-color='%23858585'%3E%3CfeDistantLight azimuth='225' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23l)'/%3E%3C/svg%3E"), linear-gradient(100deg, #7E5F26 0%, #C9A75C 16%, #F4E3AE calc(var(--gx, .5) * 100%), #B48D40 calc(var(--gx, .5) * 100% + 22%), #E6CD8A 88%, #8A6A2D 100%); background-size: calc(4.00 * var(--mm)) calc(4.00 * var(--mm)), auto; background-blend-mode: overlay, normal; }
+.ch-shadow { left: 4%; right: 4%; top: 18%; bottom: -6%; border-radius: calc(10.00 * var(--mm)); background: rgb(40 28 12 / 42%); filter: blur(calc(5.00 * var(--mm))); transform: translateZ(calc(-22.00 * var(--mm))) translate(calc(var(--tx, 0) * -14%), calc(var(--ty, 0) * -10% + 7%)); }
+.ch-card { left: calc(7.20 * var(--mm)); top: calc(-9.00 * var(--mm)); width: calc(85.60 * var(--mm)); height: calc(54.00 * var(--mm)); border-radius: calc(3.20 * var(--mm)); transform: translateZ(calc(-3.20 * var(--mm))); background: #F7F4EE; color: var(--ink); overflow: hidden; box-shadow: inset 0 0 0 calc(0.15 * var(--mm)) rgb(0 0 0 / 8%), 0 calc(0.60 * var(--mm)) calc(1.40 * var(--mm)) rgb(0 0 0 / 18%); font-family: var(--text); }
+.ch-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgb(255 255 255 / 0) calc(var(--gx, .5) * 100%% - 25%%), rgb(255 255 255 / 45%%) calc(var(--gx, .5) * 100%%), rgb(190 220 255 / 0) calc(var(--gx, .5) * 100%% + 25%%)); mix-blend-mode: soft-light; }
+.ch-card__photo { position: absolute; left: calc(5.00 * var(--mm)); top: calc(5.00 * var(--mm)); width: calc(25.00 * var(--mm)); height: calc(31.25 * var(--mm)); border-radius: calc(1.20 * var(--mm)); object-fit: cover; object-position: 50% 20%; }
+.ch-card__k { position: absolute; left: calc(35.00 * var(--mm)); top: calc(6.00 * var(--mm)); font-size: calc(2.50 * var(--mm)); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
+.ch-card__name { position: absolute; left: calc(35.00 * var(--mm)); top: calc(11.00 * var(--mm)); margin: 0; font: 400 calc(9.60 * var(--mm))/.92 var(--serif); letter-spacing: -.01em; }
+.ch-card__meta { position: absolute; left: calc(35.00 * var(--mm)); top: calc(30.00 * var(--mm)); font-size: calc(2.70 * var(--mm)); color: var(--ink-2); line-height: 1.35; }
+.ch-card__foot { position: absolute; left: calc(5.00 * var(--mm)); right: calc(5.00 * var(--mm)); top: calc(41.00 * var(--mm)); padding-top: calc(2.40 * var(--mm)); border-top: calc(0.20 * var(--mm)) solid #D9D3C7; display: flex; align-items: center; justify-content: space-between; font-size: calc(2.30 * var(--mm)); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.ch-card__dot { width: calc(1.30 * var(--mm)); height: calc(1.30 * var(--mm)); border-radius: 50%; background: #2FB36E; display: inline-block; margin-right: calc(1.20 * var(--mm)); vertical-align: middle; }
+.ch.is-out .ch-card { transform: translate3d(calc(15.00 * var(--mm)), calc(22.00 * var(--mm)), calc(16.00 * var(--mm))) rotateZ(2.5deg) scale(1.12); box-shadow: inset 0 0 0 calc(0.15 * var(--mm)) rgb(0 0 0 / 8%), 0 calc(1.50 * var(--mm)) calc(2.50 * var(--mm)) rgb(2 10 40 / 30%), 0 calc(6.00 * var(--mm)) calc(9.00 * var(--mm)) rgb(2 10 40 / 22%); }
+@media (prefers-reduced-motion: no-preference) {
+  .ch.is-out .ch-card { animation: ch-out 1.2s cubic-bezier(.45,0,.25,1) both; }
+  .ch.is-in .ch-card { animation: ch-in 1.1s cubic-bezier(.45,0,.25,1) both; }
+  @keyframes ch-out { 0% { transform: translate3d(0, 0, calc(-3.20 * var(--mm))); } 42% { transform: translate3d(0, calc(-41.00 * var(--mm)), calc(-3.20 * var(--mm))); } 62% { transform: translate3d(0, calc(-41.00 * var(--mm)), calc(16.00 * var(--mm))); } 100% { transform: translate3d(calc(15.00 * var(--mm)), calc(22.00 * var(--mm)), calc(16.00 * var(--mm))) rotateZ(2.5deg) scale(1.12); } }
+  @keyframes ch-in { 0% { transform: translate3d(calc(15.00 * var(--mm)), calc(22.00 * var(--mm)), calc(16.00 * var(--mm))) rotateZ(2.5deg) scale(1.12); } 38% { transform: translate3d(0, calc(-41.00 * var(--mm)), calc(16.00 * var(--mm))); } 58% { transform: translate3d(0, calc(-41.00 * var(--mm)), calc(-3.20 * var(--mm))); } 100% { transform: translate3d(0, 0, calc(-3.20 * var(--mm))); } }
+}
+.ch-btn { position: absolute; left: 50%; bottom: calc(-4.00 * var(--mm)); width: calc(110.00 * var(--mm)); height: calc(124.00 * var(--mm)); translate: -50% 0; border: 0; padding: 0; background: none; cursor: pointer; border-radius: calc(4.50 * var(--mm)); }
+.ch-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
+@media (max-width: 860px) { .dev.dev--ch { position: relative; top: auto; translate: none; --mm: .62cqw; padding-top: calc(42 * var(--mm)); } .about .look.ch-look { padding-bottom: 56px; } }
+/*/ch*/
+
+/* spread: in each row the panel you point at widens to ~60%, its neighbour narrows and dims a touch */
+@media (hover: hover) and (pointer: fine) and (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  #work .row { transition: grid-template-columns 1s var(--ease); }
+  #work .row:has(> .look:nth-of-type(1):hover) { grid-template-columns: 1.5fr 1fr; }
+  #work .row:has(> .look:nth-of-type(2):hover) { grid-template-columns: 1fr 1.5fr; }
+  #work .look::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: #05070B; opacity: 0; transition: opacity .8s var(--ease); }
+  #work .row:has(> .look:hover) > .look:not(:hover)::before { opacity: .28; }
+}
+
+/* words: few, but big enough to read from across the room */
+.look__txt { position: absolute; left: var(--gut); right: var(--gut); bottom: clamp(28px, 4vw, 56px); display: grid; grid-template-columns: 1fr auto; column-gap: 24px; }
+/* the words sit straight in the grid so the stat can share the title's row: its number's top lines up with the title's */
+.look__txt > div:first-child { display: contents; }
+.look__eyebrow { grid-column: 1; } .look__title { grid-column: 1; grid-row: 2; } .look__desc { grid-column: 1; }
+.look__stat { grid-column: 2; grid-row: 2 / span 2; align-self: start; }
+.look__eyebrow { color: rgba(255,255,255,.72); margin: 0 0 14px; }
+.look__title { margin: 0; font: 400 clamp(40px, 3.9vw, 62px)/1 var(--serif); letter-spacing: -.01em; }
+/* every description is one short sentence set on exactly two lines (narrow measure, balanced, held to two) */
+.look__desc { margin: 14px 0 0; max-width: 40ch; font-size: 16px; line-height: 1.45; color: rgba(255,255,255,.82); text-wrap: pretty;
+  min-height: 2.9em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.look__stat { text-align: right; }
+.look__stat b { display: block; font: 400 clamp(40px, 3.9vw, 62px)/1 var(--serif); letter-spacing: -.01em; }
+.look__stat span { display: block; margin-top: 6px; font-size: 13px; color: rgba(255,255,255,.7); max-width: 11rem; margin-left: auto; line-height: 1.35; }
+
+
+
+/* a narrow panel (the smaller half of a spread on laptops) puts the stat under the description, so the description keeps its width */
+@container look (max-width: 560px) { .look__txt { grid-template-columns: 1fr; } .look__stat { grid-column: 1; grid-row: auto; margin-top: 16px; } .look__stat { text-align: left; display: flex; align-items: baseline; gap: 12px; } .look__stat span { margin: 0; max-width: none; } }
+@media (max-width: 860px) {
+  .row { grid-template-columns: 1fr; }
+  /* phones: a simple stack (device, then words) so nothing can overlap, whatever the title length */
+  .look, .row + .row .look { height: auto; min-height: 0; cursor: pointer; display: flex; flex-direction: column; padding: 128px 16px 32px; }
+  .look__txt { position: relative; left: auto; right: auto; bottom: auto; margin-top: 56px; }
+  .dev { position: relative; left: auto; top: auto; transform: none; width: 100%; margin: 0 auto; }
+  .look:hover .dev { transform: none; }
+  .look__txt { grid-template-columns: 1fr; }
+  .look__stat { grid-column: 1; grid-row: auto; margin-top: 16px; }
+  .look__stat { text-align: left; display: flex; align-items: baseline; gap: 12px; } .look__stat span { margin: 0; max-width: none; }
+}
+
+/* ---------- the designer (also full-bleed) ---------- */
+.about .look { cursor: auto; }
+.panel { background: var(--bg); color: var(--ink); padding: clamp(32px, 6vw, 96px) var(--gut); display: flex; flex-direction: column; justify-content: center; gap: clamp(28px, 4vw, 48px); }
+.panel h2 { margin: 0; font: 400 clamp(44px, 4.6vw, 72px)/1 var(--serif); letter-spacing: -.01em; }
+.panel .lede { margin: 0; max-width: 34rem; font-size: 16px; line-height: 1.6; color: var(--ink-2); }
+.panel .lede p { margin: 0; } .panel .lede p + p { margin-top: .85em; }
+.panel .lede strong { font-weight: 500; color: var(--ink); }  /* one key phrase per paragraph: full ink, medium weight */
+/* experience: a ruled list in the cover contents' voice (company in the serif · title · years on the right). The rules draw in
+   left to right once, the first time it comes into view */
+.xp { list-style: none; margin: 0; padding: 0; max-width: 34rem; border-top: 1px solid var(--line); }
+.xp li { position: relative; display: grid; grid-template-columns: minmax(0, 10fr) minmax(0, 13fr) 7.5rem; align-items: baseline; column-gap: 20px; padding: 15px 0 14px; }
+.xp li::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); transform-origin: 0 50%; }
+.xp__org { font: 400 clamp(20px, 1.6vw, 24px)/1.1 var(--serif); letter-spacing: -.005em; }
+.xp__role { font-size: 15px; color: var(--ink-2); }
+.xp__yr { font-size: 15px; color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .xp li::after { transform: scaleX(0); }
+  .js .xp li > * { opacity: 0; }
+  .js .xp.is-in li::after { transform: none; transition: transform .9s var(--ease) calc(var(--i) * .12s); }
+  .js .xp.is-in li > * { opacity: 1; transition: opacity .7s var(--ease) calc(var(--i) * .12s + .15s); }
+}
+@media (max-width: 520px) { .xp li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; } .xp__yr { grid-column: 2; grid-row: 1; } .xp__role { grid-column: 1 / -1; } }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 99px; font-size: 15px; font-weight: 500; box-shadow: inset 0 0 0 1px var(--line); }
+.btn--dark { background: var(--ink); color: #fff; box-shadow: none; }
+.btn svg { width: 14px; height: 14px; }
+@media (max-width: 860px) { .about .look { height: auto; } }
+
+.foot { text-align: center; padding: 72px var(--gut) 48px; }
+.foot p { margin: 4px 0; font-size: 13px; color: var(--ink-3); }
+.foot a { text-decoration: underline; text-underline-offset: 3px; }
+/* a colophon, the way a printed book closes */
+.foot .colophon { margin: 0 0 14px; font: italic 400 18px/1.4 var(--serif); color: var(--ink-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .look__bg, .dev { transition: none; }
+}
+/* the wordmark, sized in em so each spot keeps the font size the live Imperial Script text had */
+.wm { display: block; width: 5.295em; height: .743em; overflow: visible; }
+.mast__mark .wm { display: inline-block; vertical-align: middle; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol></svg>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wordmark" viewBox="-23 -634 5295 743"><path fill="currentColor" d="M260 103Q256 101 252.0 100.0Q248 99 243 97Q190 79 167 40Q85 28 35 -19Q-17 -70 -17 -152Q-17 -262 63 -342Q142 -421 253 -421Q331 -421 376 -380Q398 -397 430.5 -422.5Q463 -448 506 -482V-501Q506 -628 565 -628Q579 -628 590 -617Q602 -607 602 -593Q602 -553 521 -482Q523 -468 530.0 -439.5Q537 -411 550 -369Q571 -299 571 -253Q571 -123 455 -36Q347 43 214 43Q206 43 197.0 42.5Q188 42 180 41Q200 74 241 88Q250 92 254 92Q257 92 266 89Q274 86 277 86Q283 86 283 92Q283 103 260 103ZM519 -494Q593 -559 593 -598Q593 -618 567 -618Q518 -618 518 -522Q518 -515 518.0 -508.5Q518 -502 519 -494ZM172 25Q233 25 303 -11Q334 -27 362.5 -46.5Q391 -66 416 -90Q453 -125 466 -153Q515 -248 515 -349Q515 -342 513.0 -372.0Q511 -402 507 -470Q486 -454 455.5 -429.5Q425 -405 384 -372Q418 -338 418 -288Q418 -221 370 -174Q321 -126 254 -126Q216 -126 191 -143Q162 -77 162 -28Q162 -13 165.0 0.5Q168 14 172 25ZM161 25Q152 4 152 -24Q152 -79 182 -151Q158 -174 158 -207Q158 -219 164 -235Q172 -256 180 -256Q182 -256 184 -254Q182 -248 179 -247H180Q166 -227 166 -205Q166 -179 185 -159Q230 -260 359 -366Q315 -407 248 -407Q154 -407 77 -323Q2 -242 2 -146Q2 -79 48 -29Q71 -4 99.0 9.5Q127 23 161 25ZM250 -133Q304 -133 350 -182Q396 -231 396 -284Q396 -324 367 -358Q305 -306 262.0 -253.5Q219 -201 195 -150Q218 -133 250 -133ZM719 10Q670 10 651.0 -17.5Q632 -45 632 -95Q632 -167 692 -245Q756 -327 825 -327Q876 -327 876 -292Q876 -249 829 -202Q762 -134 688 -134Q676 -103 676 -72Q676 -38 689.0 -19.0Q702 0 727 0Q753 0 781.0 -14.5Q809 -29 829 -49Q846 -66 867.5 -95.5Q889 -125 911 -168Q914 -173 917 -173Q923 -173 917 -163Q900 -129 880.5 -98.0Q861 -67 829 -38Q810 -19 781.0 -4.5Q752 10 719 10ZM689 -141Q744 -141 812 -200V-201Q831 -217 848 -245Q868 -276 868 -298Q868 -314 844 -314Q806 -314 752 -246Q727 -216 712.0 -190.0Q697 -164 689 -141ZM1007 4Q947 4 947 -49Q947 -91 980 -145Q991 -164 1041 -230Q1074 -274 1074 -292Q1074 -309 1046 -309Q1027 -309 1004.5 -308.0Q982 -307 968 -306Q965 -290 959.0 -269.0Q953 -248 945 -225Q940 -211 929.5 -187.0Q919 -163 902 -136Q899 -132 897 -132Q896 -132 896 -134Q896 -139 900 -147Q908 -161 918.0 -181.5Q928 -202 937 -227Q945 -249 951.5 -273.5Q958 -298 959 -307Q935 -322 935 -352Q935 -386 959 -386Q976 -386 976 -355Q976 -348 974.0 -338.0Q972 -328 969 -314Q983 -315 1013.5 -316.5Q1044 -318 1072 -318Q1123 -318 1123 -287Q1123 -254 1044 -151Q1027 -126 1006.5 -94.5Q986 -63 986 -30Q986 -21 990.0 -13.0Q994 -5 1007 -5Q1050 -5 1102 -57Q1128 -83 1150.0 -113.0Q1172 -143 1190 -180Q1194 -188 1197 -188Q1199 -188 1199 -185Q1199 -180 1196 -174Q1179 -139 1155.0 -106.5Q1131 -74 1102 -45Q1053 4 1007 4ZM1251 10Q1202 10 1183.0 -17.5Q1164 -45 1164 -95Q1164 -167 1224 -245Q1288 -327 1357 -327Q1408 -327 1408 -292Q1408 -249 1361 -202Q1294 -134 1220 -134Q1208 -103 1208 -72Q1208 -38 1221.0 -19.0Q1234 0 1259 0Q1285 0 1313.0 -14.5Q1341 -29 1361 -49Q1378 -66 1399.5 -95.5Q1421 -125 1443 -168Q1446 -173 1449 -173Q1455 -173 1449 -163Q1432 -129 1412.5 -98.0Q1393 -67 1361 -38Q1342 -19 1313.0 -4.5Q1284 10 1251 10ZM1221 -141Q1276 -141 1344 -200V-201Q1363 -217 1380 -245Q1400 -276 1400 -298Q1400 -314 1376 -314Q1338 -314 1284 -246Q1259 -216 1244.0 -190.0Q1229 -164 1221 -141ZM1358 34 1357 32Q1393 -46 1450 -184Q1459 -207 1471.5 -241.0Q1484 -275 1500 -320H1502Q1512 -312 1519 -312Q1544 -312 1566 -355V-354Q1566 -352 1522 -247Q1498 -190 1486.0 -160.0Q1474 -130 1472 -126Q1586 -331 1654 -331Q1669 -331 1681 -321Q1693 -311 1693 -295Q1693 -253 1636 -157Q1579 -61 1579 -26Q1579 -13 1589.0 -6.0Q1599 1 1613 1Q1627 1 1642.0 -5.0Q1657 -11 1667 -18Q1694 -39 1713.0 -67.0Q1732 -95 1746.0 -123.0Q1760 -151 1771 -170Q1774 -175 1777.0 -173.5Q1780 -172 1778 -167Q1758 -125 1734.0 -81.0Q1710 -37 1673 -11Q1660 -2 1644.5 4.0Q1629 10 1612 10Q1584 10 1566.5 -5.0Q1549 -20 1549 -51Q1549 -105 1599 -187Q1650 -271 1650 -293Q1650 -310 1631 -310H1625Q1603 -310 1565.0 -259.5Q1527 -209 1473 -111Q1460 -89 1446.5 -60.5Q1433 -32 1418 3L1416 4Q1404 -2 1395 -2Q1382 -2 1373 14Q1365 31 1358 34ZM1998 3Q1946 3 1946 -69Q1946 -97 1955 -133Q1885 2 1816 2Q1783 2 1766 -31Q1752 -56 1752 -94Q1752 -125 1761 -159Q1778 -218 1833 -270Q1894 -326 1949 -326Q1999 -326 1999 -266Q1999 -240 1988 -205L2049 -325H2052Q2055 -320 2065 -320Q2085 -320 2116 -344L2118 -342L2033 -176Q1982 -77 1982 -26Q1982 -6 2000 -6Q2012 -6 2029.0 -15.0Q2046 -24 2065 -45Q2089 -73 2106.5 -98.5Q2124 -124 2147 -168Q2150 -173 2153 -173Q2159 -173 2153 -163Q2135 -129 2114.5 -95.5Q2094 -62 2065 -33Q2029 3 1998 3ZM1820 -5Q1876 -5 1964 -163Q1992 -213 1992 -264Q1992 -318 1957 -318Q1919 -318 1871 -255Q1852 -229 1838.5 -204.0Q1825 -179 1817 -156Q1796 -96 1796 -48Q1796 -5 1820 -5ZM2465 32Q2377 32 2377 -17Q2377 -40 2402 -52Q2422 -62 2448 -62Q2484 -62 2587 -20Q2616 -43 2643.0 -77.0Q2670 -111 2694 -157Q2714 -196 2733.0 -236.0Q2752 -276 2771 -316Q2851 -481 2954 -557Q2867 -595 2777 -595Q2670 -595 2590 -561Q2493 -520 2447 -438Q2419 -388 2419 -334Q2419 -281 2449 -246Q2481 -210 2534 -210Q2599 -210 2652 -254Q2709 -299 2709 -364Q2709 -398 2682 -425Q2655 -451 2619 -451Q2587 -451 2561 -430Q2535 -407 2535 -376Q2535 -351 2561 -351Q2570 -351 2570 -348Q2570 -343 2560 -343Q2524 -343 2524 -376Q2524 -414 2553 -437Q2582 -461 2618 -461Q2664 -461 2694 -428Q2724 -397 2724 -352Q2724 -284 2665 -239Q2612 -198 2542 -198Q2474 -198 2427 -239Q2378 -282 2378 -349Q2378 -366 2381.5 -384.0Q2385 -402 2391 -420Q2429 -522 2536 -570Q2625 -609 2747 -609Q2865 -609 2971 -568Q3039 -614 3104 -614Q3114 -614 3115 -610Q3115 -610 3108 -608Q3080 -603 3063.5 -600.0Q3047 -597 3042 -595Q3026 -591 3010.5 -583.0Q2995 -575 2981 -564Q3180 -480 3180 -313Q3180 -297 3178.0 -281.5Q3176 -266 3172 -250Q3139 -110 3021 -39Q2917 23 2763 23Q2668 23 2603 -2Q2539 32 2465 32ZM2747 15Q2902 15 3009 -68Q3125 -157 3125 -309H3126Q3126 -473 2966 -551Q2898 -487 2839 -326Q2753 -90 2615 -9Q2680 15 2747 15ZM2468 24Q2525 24 2576 -12Q2491 -45 2450 -45Q2395 -45 2395 -9Q2395 24 2468 24ZM3452 3Q3400 3 3400 -69Q3400 -97 3409 -133Q3339 2 3270 2Q3237 2 3220 -31Q3206 -56 3206 -94Q3206 -125 3215 -159Q3232 -218 3287 -270Q3348 -326 3403 -326Q3453 -326 3453 -266Q3453 -240 3442 -205L3503 -325H3506Q3509 -320 3519 -320Q3539 -320 3570 -344L3572 -342L3487 -176Q3436 -77 3436 -26Q3436 -6 3454 -6Q3466 -6 3483.0 -15.0Q3500 -24 3519 -45Q3543 -73 3560.5 -98.5Q3578 -124 3601 -168Q3604 -173 3607 -173Q3613 -173 3607 -163Q3589 -129 3568.5 -95.5Q3548 -62 3519 -33Q3483 3 3452 3ZM3274 -5Q3330 -5 3418 -163Q3446 -213 3446 -264Q3446 -318 3411 -318Q3373 -318 3325 -255Q3306 -229 3292.5 -204.0Q3279 -179 3271 -156Q3250 -96 3250 -48Q3250 -5 3274 -5ZM3661 12Q3560 12 3560 -84Q3560 -111 3569 -142V-141Q3574 -159 3588 -176Q3605 -197 3619 -197Q3619 -197 3622.0 -197.0Q3625 -197 3632 -195L3643 -212Q3657 -233 3668.5 -254.5Q3680 -276 3693 -297Q3730 -361 3749 -366Q3755 -368 3758 -368Q3773 -368 3773 -357Q3773 -344 3751 -341Q3731 -338 3726 -336Q3718 -330 3718 -310Q3718 -289 3745 -239Q3772 -190 3772 -152Q3772 -142 3770.5 -133.0Q3769 -124 3767 -114Q3740 -1 3624 -1Q3647 4 3666 4Q3701 4 3734.0 -8.5Q3767 -21 3795 -43Q3824 -66 3848.5 -98.5Q3873 -131 3891 -168Q3894 -174 3897 -174Q3903 -174 3898 -164Q3882 -134 3864.5 -107.5Q3847 -81 3827 -60Q3803 -36 3762.0 -12.0Q3721 12 3661 12ZM3617 -9Q3668 -9 3701 -86Q3728 -146 3728 -207Q3728 -215 3725.5 -228.5Q3723 -242 3718 -261Q3714 -279 3712.0 -292.5Q3710 -306 3711 -316Q3692 -278 3673.0 -247.0Q3654 -216 3637 -191Q3642 -183 3642 -175Q3642 -161 3631 -144Q3624 -134 3607 -125Q3590 -116 3583 -108Q3572 -92 3572 -66Q3572 -9 3617 -9ZM3885 9Q3828 9 3828 -49Q3828 -113 3950 -322H3952Q3959 -317 3969 -317Q3990 -317 4021 -337L4022 -335Q3982 -291 3929 -190Q3871 -80 3871 -32Q3871 -3 3894 -3Q3927 -3 3973 -65Q4004 -107 4028 -157Q4042 -184 4062.5 -224.5Q4083 -265 4111 -318L4113 -319Q4126 -312 4139 -312Q4163 -312 4176 -332L4178 -330L4096 -187Q4052 -110 4052 -45Q4052 -3 4080 -3Q4153 -3 4234 -134Q4222 -152 4222 -193Q4222 -205 4223.5 -217.5Q4225 -230 4227 -243Q4232 -269 4242 -292Q4257 -327 4274 -327Q4293 -327 4293 -294Q4293 -266 4279.5 -224.0Q4266 -182 4240 -132Q4243 -119 4254.5 -106.0Q4266 -93 4281 -93Q4324 -93 4359 -164Q4362 -170 4365.5 -168.0Q4369 -166 4366 -161Q4347 -124 4327.5 -105.0Q4308 -86 4282 -86Q4251 -86 4236 -121Q4223 -96 4207.0 -74.5Q4191 -53 4172 -36Q4126 6 4075 6Q4005 6 4005 -58Q4005 -69 4007.0 -81.5Q4009 -94 4013 -107Q3951 9 3885 9ZM4590 3Q4538 3 4538 -69Q4538 -97 4547 -133Q4477 2 4408 2Q4375 2 4358 -31Q4344 -56 4344 -94Q4344 -125 4353 -159Q4370 -218 4425 -270Q4486 -326 4541 -326Q4591 -326 4591 -266Q4591 -240 4580 -205L4641 -325H4644Q4647 -320 4657 -320Q4677 -320 4708 -344L4710 -342L4625 -176Q4574 -77 4574 -26Q4574 -6 4592 -6Q4604 -6 4621.0 -15.0Q4638 -24 4657 -45Q4681 -73 4698.5 -98.5Q4716 -124 4739 -168Q4742 -173 4745 -173Q4751 -173 4745 -163Q4727 -129 4706.5 -95.5Q4686 -62 4657 -33Q4621 3 4590 3ZM4412 -5Q4468 -5 4556 -163Q4584 -213 4584 -264Q4584 -318 4549 -318Q4511 -318 4463 -255Q4444 -229 4430.5 -204.0Q4417 -179 4409 -156Q4388 -96 4388 -48Q4388 -5 4412 -5ZM4654 34 4653 32Q4689 -46 4746 -184Q4755 -207 4767.5 -241.0Q4780 -275 4796 -320H4798Q4808 -312 4815 -312Q4840 -312 4862 -355V-354Q4862 -352 4818 -247Q4794 -190 4782.0 -160.0Q4770 -130 4768 -126Q4882 -331 4950 -331Q4965 -331 4977 -321Q4989 -311 4989 -295Q4989 -253 4932 -157Q4875 -61 4875 -26Q4875 -13 4885.0 -6.0Q4895 1 4909 1Q4923 1 4938.0 -5.0Q4953 -11 4963 -18Q4990 -39 5009.0 -67.0Q5028 -95 5042.0 -123.0Q5056 -151 5067 -170Q5070 -175 5073.0 -173.5Q5076 -172 5074 -167Q5054 -125 5030.0 -81.0Q5006 -37 4969 -11Q4956 -2 4940.5 4.0Q4925 10 4908 10Q4880 10 4862.5 -5.0Q4845 -20 4845 -51Q4845 -105 4895 -187Q4946 -271 4946 -293Q4946 -310 4927 -310H4921Q4899 -310 4861.0 -259.5Q4823 -209 4769 -111Q4756 -89 4742.5 -60.5Q4729 -32 4714 3L4712 4Q4700 -2 4691 -2Q4678 -2 4669 14Q4661 31 4654 34ZM5220 -380Q5188 -380 5188 -411Q5188 -445 5219 -445Q5251 -445 5251 -414Q5251 -380 5220 -380ZM5102 10Q5036 10 5036 -63Q5036 -116 5067 -175L5142 -322H5145Q5148 -318 5157 -318Q5176 -318 5207 -341L5209 -339L5124 -174Q5071 -72 5071 -32Q5071 -14 5081.0 -7.0Q5091 0 5104 0Q5118 0 5131.5 -6.0Q5145 -12 5155 -19Q5182 -40 5200.5 -67.5Q5219 -95 5233.0 -123.0Q5247 -151 5258 -170Q5261 -175 5264.0 -173.5Q5267 -172 5265 -167Q5245 -125 5221.0 -81.0Q5197 -37 5160 -11Q5147 -2 5132.5 4.0Q5118 10 5102 10Z"/></symbol></svg>
+<header class="mast" id="mast">
+  <nav aria-label="Main" class="caps"><a href="#work">Work</a><a href="#about">About</a><a href="../../resume/Serena-Daswani-Resume.pdf" target="_blank" rel="noopener">Resume<span class="sr"> (PDF, opens in a new tab)</span></a></nav>
+  <a class="mast__mark" href="#top" aria-label="Serena Daswani, back to top"><svg class="wm" aria-hidden="true" focusable="false"><use href="#wordmark" width="100%" height="100%"/></svg></a>
+  <span class="mast__r caps"><span class="dot" aria-hidden="true"></span>Open to roles</span>
+</header>
+
+<main id="top">
+  <div id="work">
+    <div class="book" id="book">
+      <div class="book__stage">
+        <section class="cover" aria-labelledby="cover-name">
+          <span class="cover__wash" aria-hidden="true"><span><i></i><i></i><i></i></span></span><span class="cover__grain" aria-hidden="true"></span>
+          <div class="cover__in">
+            <p class="cover__eyebrow caps cover__fade" style="animation-delay:.1s">Product designer · San Francisco</p>
+            <h1 class="cover__name" id="cover-name"><span><svg class="wm" aria-hidden="true" focusable="false"><use href="#wordmark" width="100%" height="100%"/></svg></span><span class="sr">Serena Daswani, product designer</span></h1>
+            <span class="cover__rule" aria-hidden="true"></span>
+            <p class="cover__lede cover__fade" style="animation-delay:1.4s">I start with the people behind the work, then <strong>design and build</strong> tools that turn complexity into confidence.</p>
+          </div>
+          <nav class="contents cover__fade" style="animation-delay:1.7s" aria-label="Selected work">
+            <a href="mensio.html"><b>Mensio</b><small>Web · 2026</small></a>
+            <a href="apple.html"><b>Apple</b><small>Internal tool · 2025</small></a>
+            <a href="omnisynkai.html"><b>OmniSynkAI</b><small>AI · Web · 2024</small></a>
+            <a href="procense.html"><b>Procense</b><small>Tablet · 2023</small></a>
+            <span class="cover__cue caps" aria-hidden="true">Scroll <svg><use href="#arr"/></svg></span>
+          </nav>
+        </section>
+        <span class="book__shadow" aria-hidden="true"></span>
+        <div class="row">
+          <!-- 01 Mensio -->
+          <a class="look" id="w-mensio" data-anim="mensio" href="mensio.html">
+            <span class="look__bg" style="background:var(--mensio)"></span>
+            <div class="dev" aria-hidden="true"><!--anim:mensio--><div class="cx-img" data-active="false"><span class="cx-shot__img cx-shot__img--device"><div class="mh mh--card" data-mhc aria-hidden="true"><div class="md"><div class="md-lid"><span class="md-cam-dot"></span><div class="md-screen"><div class="md-cam" data-cam><div class="md-pg"><img class="md-bg" src="../../mensio/assets/screens/hero-empty-state.webp" alt="" width="1440" height="1024" decoding="async"><span class="md-edit" style="left:39.15%;top:69.9%;width:6.1%;height:3.45%" data-edit></span></div><span class="md-dim" data-dim></span><div class="mh-modal" data-modal><img class="mh-g" data-f="metrics-empty" src="../../mensio/assets/screens/hero-metrics-empty.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="metrics" src="../../mensio/assets/screens/hero-metrics.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="date-range" src="../../mensio/assets/screens/hero-date-range.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="data-grouping" src="../../mensio/assets/screens/hero-data-grouping.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="filters" src="../../mensio/assets/screens/hero-filters.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="review" src="../../mensio/assets/screens/hero-review.webp" alt="" width="1200" height="1138" decoding="async"><span class="mh-mask" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-mask="m"></span><span class="mh-mask" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-mask="d"></span><span class="mh-mask" style="left:68.06%;top:10.78%;width:9.93%;height:3.08%" data-mask="g"></span><span class="mh-mask" style="left:78.38%;top:10.78%;width:15.77%;height:3.08%" data-mask="f"></span><span class="mh-glow mh-glow--m" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-glow="m"></span><span class="mh-glow mh-glow--d" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-glow="d"></span><span class="mh-glow mh-glow--g" style="left:68.06%;top:10.78%;width:9.93%;height:3.08%" data-glow="g"></span><span class="mh-glow mh-glow--f" style="left:78.38%;top:10.78%;width:15.77%;height:3.08%" data-glow="f"></span><span class="mh-press" style="left:87.93%;top:94.92%;width:10.47%;height:3.29%" data-press></span></div><div class="md-page" data-page><img class="md-bg" src="../../mensio/assets/screens/hero-empty-state.webp" alt="" width="1440" height="1024" decoding="async"><span class="md-page__slot"></span><img class="md-page__card" src="../../mensio/assets/screens/hero-chart.webp" alt="" width="1400" height="583" decoding="async"></div></div></div></div><span class="md-base"></span><div class="mh-q"><p class="mh-q__who">Brand partner</p><p class="mh-q__t"><span class="mh-w"><i class="mh-c">I</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">n</i><i class="mh-c">e</i><i class="mh-c">e</i><i class="mh-c">d</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--f" data-ph="f"><i class="mh-c">B</i><i class="mh-c">r</i><i class="mh-c">a</i><i class="mh-c">n</i><i class="mh-c">d</i><i class="mh-c"> </i><i class="mh-c">A</i><i class="mh-c">’</i><i class="mh-c">s</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--m" data-ph="m"><i class="mh-c">m</i><i class="mh-c">e</i><i class="mh-c">d</i><i class="mh-c">i</i><i class="mh-c">a</i><i class="mh-c"> </i><i class="mh-c">v</i><i class="mh-c">a</i><i class="mh-c">l</i><i class="mh-c">u</i><i class="mh-c">e</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">f</i><i class="mh-c">o</i><i class="mh-c">r</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--d" data-ph="d"><i class="mh-c">t</i><i class="mh-c">h</i><i class="mh-c">e</i><i class="mh-c"> </i><i class="mh-c">l</i><i class="mh-c">a</i><i class="mh-c">s</i><i class="mh-c">t</i><i class="mh-c"> </i><i class="mh-c">3</i><i class="mh-c">0</i><i class="mh-c"> </i><i class="mh-c">d</i><i class="mh-c">a</i><i class="mh-c">y</i><i class="mh-c">s</i><i class="mh-c">.</i></span></p></div></div></div></span></div><!--/anim--></div>
+            <div class="look__txt">
+              <div>
+                <p class="look__eyebrow caps">Web</p>
+                <h2 class="look__title">Mensio</h2>
+                <p class="look__desc">Self-serve charts for customers, no analyst needed.</p>
+              </div>
+              <div class="look__stat"><b>~10 min</b><span>from question to chart, projected</span></div>
+            </div>
+          </a>
+          <!-- 02 Apple -->
+          <a class="look" id="w-apple" data-anim="apple" href="apple.html">
+            <span class="look__bg" style="background:var(--qa)"></span>
+            <div class="dev" aria-hidden="true"><!--anim:apple--><div class="cx-img" data-active="false"><span class="cx-shot__img cx-shot__img--device"><div class="aq aq--card" data-aqc aria-hidden="true"><div class="aq-lap" aria-hidden="true"><div class="aq-lid"><span class="aq-cam-dot"></span><div class="aq-screen"><div class="aq-in"><svg class="aq-mark" viewBox="0 0 300 365" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M94.50 362.59C94.16 362.55 92.75 362.38 91.38 362.23C90.00 362.07 88.23 361.73 87.44 361.47C86.65 361.21 85.80 361.00 85.56 360.99C85.32 360.99 84.67 360.77 84.12 360.50C83.58 360.23 83.02 360.01 82.90 360.01C82.68 360.00 80.69 359.12 80.00 358.73C79.79 358.61 79.04 358.22 78.33 357.87C76.57 357.00 72.66 354.36 70.31 352.46C63.66 347.08 56.60 339.43 49.62 330.02C48.80 328.91 47.67 327.40 47.12 326.68C46.58 325.96 45.86 325.00 45.54 324.54C43.86 322.16 43.35 321.42 43.12 321.03C42.99 320.79 42.53 320.16 42.11 319.61C41.69 319.07 40.93 318.01 40.42 317.25C39.91 316.49 39.34 315.65 39.15 315.38C38.96 315.10 38.48 314.38 38.09 313.77C37.70 313.17 37.18 312.38 36.94 312.02C36.71 311.67 36.28 310.98 36.00 310.50C35.72 310.02 35.29 309.32 35.06 308.95C34.13 307.51 31.00 301.99 31.00 301.80C31.00 301.69 30.86 301.46 30.69 301.29C29.85 300.45 23.81 288.41 21.51 283.00C20.42 280.43 20.02 279.53 19.47 278.45C19.21 277.94 19.00 277.38 18.99 277.20C18.99 277.02 18.77 276.43 18.50 275.88C18.23 275.32 18.01 274.72 18.01 274.54C18.00 274.35 17.83 273.90 17.63 273.54C17.42 273.17 17.10 272.43 16.90 271.88C16.14 269.71 15.92 269.08 15.50 268.00C14.98 266.64 14.81 266.15 13.24 261.38C11.54 256.19 11.15 254.93 10.52 252.62C10.22 251.53 9.75 249.95 9.49 249.12C9.22 248.30 9.00 247.39 9.00 247.11C9.00 246.83 8.79 245.93 8.53 245.11C8.27 244.29 7.94 243.06 7.80 242.38C7.65 241.69 7.41 240.56 7.25 239.88C6.76 237.69 6.02 234.17 5.75 232.75C4.95 228.42 4.07 222.93 3.75 220.25C3.60 218.94 3.38 217.03 3.25 216.00C2.36 208.43 2.10 193.91 2.71 185.62C3.01 181.44 3.65 176.17 4.28 172.62C4.43 171.80 4.70 170.27 4.88 169.22C5.06 168.17 5.39 166.71 5.61 165.99C5.82 165.26 6.00 164.43 6.00 164.14C5.99 163.86 6.23 162.84 6.51 161.88C6.80 160.91 7.25 159.39 7.52 158.50C8.00 156.88 9.13 153.39 9.87 151.25C10.08 150.63 10.42 149.83 10.63 149.46C10.83 149.10 11.00 148.66 11.00 148.50C11.00 148.33 11.18 147.79 11.40 147.29C12.73 144.30 13.20 143.30 14.71 140.29C16.52 136.66 17.26 135.28 18.00 134.12C18.27 133.71 18.72 132.98 19.00 132.50C19.56 131.55 19.80 131.18 21.53 128.59C23.06 126.32 27.21 121.16 29.67 118.50C32.68 115.23 37.86 110.40 40.20 108.67C40.79 108.23 42.03 107.31 42.95 106.61C43.87 105.92 45.24 104.95 46.00 104.46C48.84 102.62 49.64 102.12 50.25 101.81C50.59 101.64 51.33 101.23 51.88 100.90C53.99 99.64 61.61 96.00 62.14 96.00C62.24 96.00 62.78 95.79 63.35 95.54C64.82 94.88 67.73 93.91 70.25 93.24C70.87 93.07 72.11 92.74 73.00 92.49C75.41 91.82 79.37 91.09 83.92 90.49C87.35 90.03 88.79 89.96 93.54 90.06C99.14 90.17 100.70 90.35 106.25 91.53C109.74 92.28 116.73 94.36 119.50 95.48C120.12 95.73 121.02 96.07 121.50 96.24C123.82 97.07 124.43 97.30 125.16 97.64C125.60 97.84 126.09 98.00 126.26 98.00C126.43 98.00 127.03 98.21 127.60 98.47C128.16 98.73 129.24 99.19 130.00 99.50C130.76 99.80 131.86 100.27 132.44 100.53C133.03 100.79 133.71 101.00 133.95 101.00C134.19 101.00 134.80 101.23 135.32 101.50C135.83 101.78 136.39 102.00 136.56 102.00C136.73 102.00 137.21 102.18 137.61 102.39C138.01 102.60 138.74 102.87 139.23 102.99C139.72 103.12 140.63 103.39 141.25 103.60C143.45 104.36 145.14 104.81 146.62 105.03C151.19 105.72 151.51 105.72 154.80 105.23C156.58 104.97 158.25 104.64 158.51 104.49C158.78 104.35 159.47 104.14 160.06 104.01C161.14 103.79 162.69 103.28 164.75 102.50C165.37 102.26 166.27 101.93 166.75 101.76C167.23 101.59 168.13 101.25 168.75 101.00C169.37 100.75 170.27 100.41 170.75 100.24C171.23 100.08 171.96 99.79 172.38 99.60C172.79 99.42 173.57 99.11 174.12 98.91C174.68 98.71 175.74 98.30 176.50 98.00C177.26 97.70 178.32 97.29 178.88 97.10C179.43 96.90 180.10 96.62 180.37 96.46C180.65 96.30 181.21 96.08 181.62 95.98C182.04 95.87 183.16 95.48 184.12 95.11C185.09 94.75 186.32 94.31 186.88 94.15C187.43 93.99 188.38 93.68 189.00 93.47C191.26 92.67 194.13 91.88 199.25 90.63C200.80 90.25 203.55 89.78 207.38 89.24C209.29 88.96 220.00 88.88 222.53 89.12C230.34 89.86 238.79 91.51 243.88 93.29C244.29 93.44 245.15 93.70 245.78 93.88C246.42 94.06 247.29 94.38 247.71 94.60C248.13 94.82 248.61 95.00 248.77 95.00C248.94 95.00 249.59 95.24 250.22 95.53C250.86 95.82 251.82 96.25 252.38 96.50C255.60 97.93 259.21 99.81 262.70 101.88C263.25 102.20 266.31 104.26 267.72 105.26C269.95 106.83 272.95 109.38 275.62 111.97C278.44 114.69 282.44 118.97 282.86 119.70C282.98 119.93 283.80 121.01 284.67 122.11C285.54 123.21 286.25 124.29 286.25 124.51C286.25 124.90 285.27 126.00 284.91 126.00C284.82 126.00 284.18 126.42 283.51 126.94C282.83 127.45 281.88 128.16 281.39 128.50C280.89 128.84 280.18 129.38 279.81 129.70C279.43 130.01 278.51 130.74 277.76 131.32C274.20 134.07 268.75 139.61 265.14 144.12C261.69 148.46 260.67 149.91 258.45 153.72C257.86 154.73 257.14 155.97 256.84 156.47C256.25 157.47 255.23 159.51 254.44 161.25C254.16 161.87 253.72 162.79 253.47 163.30C253.21 163.81 253.00 164.35 253.00 164.51C253.00 164.67 252.84 165.15 252.64 165.59C252.12 166.72 251.25 169.23 251.03 170.25C250.93 170.73 250.66 171.63 250.45 172.25C249.41 175.25 248.27 181.79 247.96 186.50C247.67 190.77 247.87 201.10 248.27 203.41C248.42 204.22 248.69 205.92 248.87 207.20C249.33 210.30 250.48 215.13 251.39 217.75C251.61 218.37 251.88 219.28 252.01 219.77C252.13 220.26 252.40 220.99 252.61 221.39C252.82 221.79 253.00 222.30 253.00 222.51C253.00 222.72 253.15 223.11 253.34 223.38C253.53 223.65 253.77 224.16 253.87 224.50C254.10 225.24 257.04 231.18 257.89 232.62C258.22 233.18 258.71 234.02 259.00 234.50C261.79 239.22 265.11 243.44 269.96 248.38C273.08 251.55 277.85 255.68 280.75 257.72C282.96 259.26 285.54 261.00 285.64 261.00C285.70 261.00 286.36 261.40 287.12 261.88C288.87 263.00 294.69 266.00 295.12 266.00C295.29 266.00 295.58 266.17 295.74 266.37C296.06 266.74 295.68 268.19 294.46 271.30C294.21 271.94 294.00 272.60 294.00 272.76C294.00 272.92 293.84 273.40 293.64 273.84C293.30 274.57 293.10 275.09 292.12 277.81C291.91 278.40 291.58 279.21 291.39 279.62C291.20 280.04 290.80 280.99 290.50 281.75C289.97 283.06 289.68 283.74 288.47 286.44C288.17 287.09 287.73 288.07 287.49 288.62C286.56 290.71 282.44 298.95 281.49 300.62C280.94 301.59 280.32 302.71 280.11 303.12C279.89 303.54 279.39 304.44 278.99 305.12C278.59 305.81 278.09 306.71 277.88 307.12C277.67 307.54 277.28 308.21 277.01 308.62C276.74 309.04 276.28 309.77 276.00 310.25C275.72 310.73 275.36 311.34 275.18 311.60C275.01 311.86 274.40 312.82 273.82 313.73C272.16 316.31 270.52 318.72 265.95 325.27C256.56 338.73 247.22 349.04 240.25 353.63C239.63 354.04 239.07 354.44 239.00 354.53C238.93 354.61 238.54 354.87 238.12 355.10C237.71 355.33 237.04 355.74 236.62 356.01C236.21 356.28 235.43 356.72 234.88 357.00C234.32 357.27 233.71 357.59 233.50 357.71C231.11 359.09 226.69 360.59 222.33 361.51C220.03 362.00 219.21 362.04 213.71 361.94C209.22 361.86 207.13 361.72 205.75 361.41C204.72 361.18 203.43 360.89 202.88 360.76C200.28 360.18 197.44 359.29 195.56 358.47C194.97 358.21 194.36 358.00 194.21 358.00C194.06 358.00 193.41 357.76 192.78 357.47C190.61 356.48 189.62 356.05 188.31 355.53C187.59 355.24 186.41 354.76 185.69 354.47C184.97 354.18 183.93 353.75 183.38 353.50C182.82 353.26 181.84 352.82 181.18 352.53C180.52 352.24 179.85 352.00 179.69 352.00C179.52 352.00 178.82 351.79 178.13 351.53C176.52 350.92 173.91 350.15 171.38 349.53C169.55 349.08 168.66 348.92 164.12 348.24C162.30 347.96 150.17 347.96 148.25 348.24C142.99 348.99 142.17 349.16 138.12 350.20C136.82 350.54 134.11 351.36 133.00 351.76C131.17 352.41 125.30 354.75 123.62 355.50C123.08 355.75 122.03 356.18 121.31 356.47C114.27 359.30 113.79 359.47 110.38 360.46C105.07 362.01 97.53 363.02 94.50 362.59ZM148.89 84.69C148.27 82.63 148.05 76.06 148.50 73.00C148.63 72.10 148.85 70.36 148.99 69.12C149.40 65.51 151.59 57.12 152.68 55.00C152.85 54.66 153.00 54.24 153.00 54.07C153.00 53.78 153.22 53.26 154.76 49.88C156.28 46.55 157.54 44.11 158.96 41.75C159.25 41.27 159.72 40.48 160.00 40.00C162.53 35.68 167.52 29.29 171.48 25.29C173.76 22.99 178.56 18.89 181.17 17.00C182.79 15.83 185.32 14.13 185.76 13.91C185.96 13.82 187.03 13.19 188.12 12.52C190.38 11.14 195.80 8.40 198.25 7.39C199.14 7.02 200.17 6.56 200.54 6.36C200.90 6.16 201.38 6.00 201.59 6.00C201.81 6.00 202.47 5.79 203.06 5.53C206.56 3.99 215.54 2.00 218.98 2.00L220.96 2.00L221.14 4.19C221.45 7.92 221.10 16.60 220.50 19.93C219.45 25.75 218.78 28.20 216.24 35.50C215.50 37.64 213.10 42.78 211.46 45.75C209.91 48.56 209.90 48.57 209.39 49.38C204.32 57.39 199.90 62.70 194.12 67.71C189.95 71.34 188.48 72.46 185.17 74.55C184.23 75.14 183.16 75.82 182.79 76.06C182.43 76.30 181.68 76.73 181.12 77.01C180.57 77.28 179.17 78.02 178.00 78.65C176.83 79.27 175.48 79.93 175.00 80.11C174.52 80.30 173.51 80.69 172.75 80.99C171.22 81.59 167.80 82.70 165.12 83.45C163.55 83.90 162.39 84.12 158.38 84.76C156.23 85.11 149.00 85.05 148.89 84.69Z"/></svg><span class="aq-nda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Confidential</span></div></div></div><span class="aq-base"></span></div></div></span></div><!--/anim--></div>
+            <div class="look__txt">
+              <div>
+                <p class="look__eyebrow caps">Internal tool</p>
+                <h2 class="look__title">Apple</h2>
+                <p class="look__desc">Simpler report creation for internal QA teams.</p>
+              </div>
+              <div class="look__stat"><b>30%</b><span>projected lift in adoption</span></div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <!-- 03 OmniSynkAI: after = the empty form with the autofilled parts laid in place -->
+      <a class="look" id="w-omni" data-anim="omni" href="omnisynkai.html">
+        <span class="look__bg" style="background:var(--omni)"></span>
+        <div class="dev" aria-hidden="true"><!--anim:omni--><div class="cx-img" data-active="false"><span class="cx-shot__img cx-shot__img--device"><div class="oh oh--card" data-ohc aria-hidden="true"><div class="od" aria-hidden="true"><div class="od-lid"><span class="od-cam-dot"></span><div class="od-screen"><div class="oh-cam"><span class="oh-c oh-scr" style="left:0.000%;top:0.000%;width:100.000%;height:100.000%;background-image:url(../../omnisynkai/assets/hero/01-screen.jpg?v=5);background-size:100.000% auto;background-position:0.000% 0.000%"></span><span class="oh-skd"><span class="oh-sk" style="left:9.700%;top:36.473%;width:52.000%;height:1.081%"></span><span class="oh-sk" style="left:11.000%;top:39.174%;width:43.000%;height:1.013%"></span><span class="oh-sk" style="left:11.000%;top:41.066%;width:54.000%;height:1.013%"></span><span class="oh-sk" style="left:11.000%;top:42.957%;width:60.000%;height:1.013%"></span><span class="oh-sk" style="left:11.000%;top:44.848%;width:15.000%;height:1.013%"></span></span><span class="oh-skm"><span class="oh-skw" style="left:10.000%;top:61.733%;width:63.600%;height:22.964%"></span><span class="oh-c oh-slots" style="left:61.600%;top:61.733%;width:11.800%;height:22.964%;background-image:url(../../omnisynkai/assets/hero/03-media.jpg?v=5);background-size:542.608% auto;background-position:99.197% 30.196%"></span><span class="oh-sk" style="left:10.310%;top:62.152%;width:16.390%;height:22.140%"></span><span class="oh-sk" style="left:27.400%;top:62.152%;width:7.920%;height:10.604%"></span><span class="oh-sk" style="left:36.010%;top:62.152%;width:7.920%;height:10.604%"></span><span class="oh-sk" style="left:44.620%;top:62.152%;width:7.920%;height:10.604%"></span><span class="oh-sk" style="left:53.230%;top:62.152%;width:7.920%;height:10.604%"></span><span class="oh-sk" style="left:27.400%;top:73.688%;width:7.920%;height:10.604%"></span><span class="oh-sk" style="left:36.010%;top:73.688%;width:7.920%;height:10.604%"></span><span class="oh-sk" style="left:44.620%;top:73.688%;width:7.920%;height:10.604%"></span><span class="oh-sk" style="left:53.230%;top:73.688%;width:7.920%;height:10.604%"></span></span><span class="oh-skf"><span class="oh-sk" style="left:11.400%;top:93.276%;width:5.250%;height:1.756%"></span><span class="oh-sk" style="left:43.650%;top:93.276%;width:11.650%;height:1.756%"></span></span><div class="oh-ov"><span class="oh-c oh-type" style="left:27.200%;top:20.533%;width:8.000%;height:2.702%;background-image:url(../../omnisynkai/assets/hero/03-bar.jpg?v=5);background-size:1121.528% auto;background-position:20.087% 65.403%"></span><span class="oh-c oh-cat" style="left:49.000%;top:20.533%;width:4.400%;height:2.702%;background-image:url(../../omnisynkai/assets/hero/03-bar.jpg?v=5);background-size:2039.141% auto;background-position:45.610% 65.403%"></span><span class="oh-c oh-bar" style="left:8.900%;top:14.630%;width:89.500%;height:11.725%;background-image:url(../../omnisynkai/assets/hero/03-bar.jpg?v=5);background-size:100.248% auto;background-position:51.877% 64.895%"></span><span class="oh-c oh-d oh-d--1" style="left:9.500%;top:35.527%;width:65.000%;height:2.837%;background-image:url(../../omnisynkai/assets/hero/03-desc.jpg?v=5);background-size:100.641% auto;background-position:55.000% 3.528%"></span><span class="oh-c oh-d oh-d--2" style="left:9.500%;top:38.364%;width:65.000%;height:2.229%;background-image:url(../../omnisynkai/assets/hero/03-desc.jpg?v=5);background-size:100.641% auto;background-position:55.000% 34.234%"></span><span class="oh-c oh-d oh-d--3" style="left:9.500%;top:40.593%;width:65.000%;height:1.891%;background-image:url(../../omnisynkai/assets/hero/03-desc.jpg?v=5);background-size:100.641% auto;background-position:55.000% 56.463%"></span><span class="oh-c oh-d oh-d--4" style="left:9.500%;top:42.484%;width:65.000%;height:1.864%;background-image:url(../../omnisynkai/assets/hero/03-desc.jpg?v=5);background-size:100.641% auto;background-position:55.000% 76.140%"></span><span class="oh-c oh-d oh-d--5" style="left:9.500%;top:44.348%;width:65.000%;height:1.986%;background-image:url(../../omnisynkai/assets/hero/03-desc.jpg?v=5);background-size:100.641% auto;background-position:55.000% 96.930%"></span><span class="oh-hl oh-hl--t oh-d--1" style="left:9.500%;top:36.203%;width:53.200%;height:1.662%"></span><span class="oh-hl oh-hl--f oh-d--1" style="left:9.500%;top:36.203%;width:53.200%;height:1.662%"></span><span class="oh-hl oh-hl--t oh-d--2" style="left:10.900%;top:38.837%;width:43.920%;height:1.662%"></span><span class="oh-hl oh-hl--f oh-d--2" style="left:10.900%;top:38.837%;width:43.920%;height:1.662%"></span><span class="oh-hl oh-hl--t oh-d--3" style="left:10.900%;top:40.714%;width:55.830%;height:1.662%"></span><span class="oh-hl oh-hl--f oh-d--3" style="left:10.900%;top:40.714%;width:55.830%;height:1.662%"></span><span class="oh-hl oh-hl--t oh-d--4" style="left:10.900%;top:42.592%;width:63.100%;height:1.662%"></span><span class="oh-hl oh-hl--f oh-d--4" style="left:10.900%;top:42.592%;width:63.100%;height:1.662%"></span><span class="oh-hl oh-hl--t oh-d--5" style="left:10.900%;top:44.470%;width:14.440%;height:1.662%"></span><span class="oh-hl oh-hl--f oh-d--5" style="left:10.900%;top:44.470%;width:14.440%;height:1.662%"></span><span class="oh-c oh-media" style="left:9.792%;top:61.444%;width:64.028%;height:23.921%;background-image:url(../../omnisynkai/assets/hero/03-media.jpg?v=5);background-size:100.000% auto;background-position:0.000% 0.000%"></span><span class="oh-c oh-k oh-k--1" style="left:11.400%;top:93.005%;width:5.250%;height:2.296%;background-image:url(../../omnisynkai/assets/hero/03-chips.jpg?v=5);background-size:845.899% auto;background-position:0.560% 52.394%"></span><span class="oh-c oh-k oh-k--2" style="left:43.650%;top:93.005%;width:5.450%;height:2.296%;background-image:url(../../omnisynkai/assets/hero/03-chips.jpg?v=5);background-size:814.857% auto;background-position:83.341% 52.394%"></span><span class="oh-c oh-k oh-k--3" style="left:49.600%;top:93.005%;width:5.700%;height:2.296%;background-image:url(../../omnisynkai/assets/hero/03-chips.jpg?v=5);background-size:779.118% auto;background-position:99.250% 52.394%"></span></div><div class="oh-s2"><span class="oh-c oh-scr" style="left:0.000%;top:0.000%;width:100.000%;height:100.000%;background-image:url(../../omnisynkai/assets/hero/02-screen.jpg?v=5);background-size:100.000% auto;background-position:0.000% 0.000%"></span><span class="oh-c oh-patch" style="left:36.100%;top:39.445%;width:2.000%;height:2.702%;background-image:url(../../omnisynkai/assets/hero/02-screen.jpg?v=5);background-size:5000.000% auto;background-position:62.449% 40.540%"></span><span class="oh-spark" style="left:36.100%;top:39.445%;width:2.000%;height:2.702%"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><defs><linearGradient id="oh-sglb" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5B8CFF"/><stop offset=".48" stop-color="#A566FF"/><stop offset="1" stop-color="#AC6AFF"/></linearGradient></defs><g class="oh-st oh-st--b"><path d="M0 -.94C.07 -.42 .42 -.07 .94 0C.42 .07 .07 .42 0 .94C-.07 .42 -.42 .07 -.94 0C-.42 -.07 -.07 -.42 0 -.94Z" fill="url(#oh-sglb)" stroke="url(#oh-sglb)" stroke-width=".16" stroke-linejoin="round"/></g><g class="oh-st oh-st--s"><path d="M0 -.94C.07 -.42 .42 -.07 .94 0C.42 .07 .07 .42 0 .94C-.07 .42 -.42 .07 -.94 0C-.42 -.07 -.07 -.42 0 -.94Z" fill="url(#oh-sglb)" stroke="url(#oh-sglb)" stroke-width=".16" stroke-linejoin="round"/></g></svg></span></div></div><svg class="oh-cursor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 2.5 L4 19.5 L8.6 15.4 L11.4 21.6 L14.2 20.4 L11.5 14.3 L17.6 14.1 Z" fill="#FFFFFF" stroke="#111827" stroke-width="1.4" stroke-linejoin="round"/></svg></div></div><span class="od-base"></span></div></div></span></div><!--/anim--></div>
+        <div class="look__txt">
+          <div>
+            <p class="look__eyebrow caps">AI · Web</p>
+            <h2 class="look__title">OmniSynkAI</h2>
+            <p class="look__desc">AI autofill that turns a blank listing into a finished one.</p>
+          </div>
+          <div class="look__stat"><b>60%</b><span>less time per listing</span></div>
+        </div>
+      </a>
+      <!-- 04 Procense -->
+      <a class="look" id="w-procense" data-anim="procense" href="procense.html">
+        <span class="look__bg" style="background:var(--procense)"></span>
+        <div class="dev" aria-hidden="true"><!--anim:procense--><div class="cx-img" data-active="false"><span class="cx-shot__img cx-shot__img--device"><div class="ph ph--card" data-phc aria-hidden="true"><div class="ph-stage" aria-hidden="true"><div class="ph-in"><div class="ph-obj"><div class="ph-bezel"></div><div class="ph-screen"><img class="ph-base" src="../../procense/assets/screens/landscape-qc-tests.webp" width="1536" height="1152" alt="" decoding="async"><div class="ph-mc"><div class="ph-m ph-m--card" style="--pl:-8.475%;--pt:-8.875%;--pw:108.475%;--ph:121.712%;--sl:2.542%;--st:-3.803%;--sw:94.915%;--sh:103.856%"></div><div class="ph-m ph-m--title" style="--pl:24.068%;--pt:-3.398%;--pw:43.390%;--ph:7.303%;--sl:5.367%;--st:1.268%;--sw:11.088%;--sh:3.275%"><span class="ph-p ph-tp">QC Tests</span></div><div class="ph-m ph-m--button" style="--pl:77.966%;--pt:1.268%;--pw:16.808%;--ph:7.607%;--sl:77.966%;--st:1.268%;--sw:16.808%;--sh:7.607%"></div><div class="ph-m ph-m--panel" style="--pl:-3.051%;--pt:11.208%;--pw:97.627%;--ph:55.987%;--sl:5.155%;--st:13.735%;--sw:89.689%;--sh:69.519%;--d:1"></div><div class="ph-m ph-m--field" style="--pl:1.288%;--pt:20.336%;--pw:27.119%;--ph:6.694%;--sl:7.698%;--st:22.610%;--sw:26.836%;--sh:7.818%;--d:2"><span class="ph-p ph-lab">Actual yield</span></div><div class="ph-m ph-m--field" style="--pl:32.746%;--pt:20.336%;--pw:27.119%;--ph:6.694%;--sl:36.582%;--st:22.610%;--sw:26.836%;--sh:7.924%;--d:3"><span class="ph-p ph-lab">Date finished</span><span class="ph-p ph-hw ph-val" style="--i:1">4/2/24</span></div><div class="ph-m ph-m--field" style="--pl:64.203%;--pt:20.336%;--pw:26.034%;--ph:6.694%;--sl:65.466%;--st:22.610%;--sw:26.836%;--sh:7.924%;--d:4"><span class="ph-p ph-lab">Time finished</span><span class="ph-p ph-hw ph-val" style="--i:2">2:36 pm</span></div><div class="ph-m ph-m--field" style="--pl:1.288%;--pt:34.941%;--pw:43.390%;--ph:6.694%;--sl:7.698%;--st:43.212%;--sw:41.314%;--sh:7.924%;--d:5"><span class="ph-p ph-lab">Made by</span></div><div class="ph-m ph-m--field" style="--pl:46.847%;--pt:34.941%;--pw:43.390%;--ph:6.694%;--sl:50.989%;--st:43.212%;--sw:41.314%;--sh:7.924%;--d:6"><span class="ph-p ph-lab">Packaged by</span></div><div class="ph-m ph-m--field" style="--pl:1.288%;--pt:49.547%;--pw:88.949%;--ph:12.171%;--sl:7.698%;--st:59.060%;--sw:84.605%;--sh:20.602%;--d:7"><span class="ph-p ph-lab">Misc. comments</span></div><div class="ph-m ph-m--table" style="--pl:-3.051%;--pt:71.455%;--pw:97.627%;--ph:32.862%;--sl:5.226%;--st:87.058%;--sw:89.548%;--sh:12.995%;--d:8"><table class="ph-p"><colgroup><col style="width:11%"><col style="width:22%"><col style="width:41%"><col style="width:13%"><col style="width:13%"></colgroup><thead><tr><th>Test ID</th><th>Test name</th><th>Standard</th><th>Result</th><th>Initials</th></tr></thead><tbody><tr><td>QA-10</td><td>Visual inspection</td><td>Smooth surface, no bloom or air bubbles</td><td></td><td></td></tr><tr><td>QA-11</td><td>Snap test</td><td>Clean, crisp break when snapped</td><td></td><td></td></tr><tr><td>QA-12</td><td>Taste test</td><td>Balanced flavor, not overly bitter</td><td></td><td></td></tr></tbody></table><i class="ph-thead"></i></div><p class="ph-po ph-meta">Batch No. <span class="ph-hw" style="--i:-2">32000102</span><span>Product <span class="ph-hw" style="--i:-1">Dark Chocolate</span></span></p><p class="ph-po ph-foot">Reviewed by ____________ &nbsp; Date __/__/__ &nbsp; Signature ____________</p></div><div class="ph-view"><img src="../../procense/assets/screens/landscape-qc-tests-scroll.webp" width="1416" height="2337" alt="" decoding="async" style="transform:translateY(-23.1065%)"></div></div></div></div></div></div></span></div><!--/anim--></div>
+        <div class="look__txt">
+          <div>
+            <p class="look__eyebrow caps">Tablet</p>
+            <h2 class="look__title">Procense</h2>
+            <p class="look__desc">Paper batch records, rebuilt as one guided tablet flow.</p>
+          </div>
+          <div class="look__stat"><b>10%</b><span>faster batches at a Procense customer</span></div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- the designer -->
+  <section class="row about" id="about" aria-labelledby="about-h">
+    <div class="look ch-look">
+      <div class="dev dev--ch">
+        <div class="ch" aria-hidden="true">
+          <span class="ch-shadow"></span>
+          <span class="ch-l ch-back--0"></span><span class="ch-l ch-back--1"></span><span class="ch-l ch-back--2"></span><span class="ch-l ch-back--3 ch-face ch-face--back"></span>
+          <div class="ch-card">
+            <img class="ch-card__photo" src="../../assets/about/serena.jpg" alt="" loading="lazy" decoding="async">
+            <span class="ch-card__k">Product designer</span>
+            <p class="ch-card__name">Serena<br>Daswani</p>
+            <span class="ch-card__meta">San Francisco, CA<br>Designing at Deploy</span>
+            <span class="ch-card__foot"><span><i class="ch-card__dot"></i>Open to roles</span><span>Designing since 2022</span></span>
+          </div>
+          <span class="ch-l ch-pk--0 ch-l--b"></span><span class="ch-l ch-pk--1 ch-l--b"></span><span class="ch-l ch-pk--2 ch-l--b"></span><span class="ch-l ch-pk--3 ch-l--b ch-face ch-face--pk"></span>
+          <span class="ch-l ch-fr--0 ch-l--b"></span><span class="ch-l ch-fr--1 ch-l--b"></span><span class="ch-l ch-fr--2 ch-l--b"></span><span class="ch-l ch-fr--3 ch-l--b ch-face ch-face--fr"><span class="ch-name">Serena Daswani<span class="ch-name__foil">Serena Daswani</span></span></span>
+        </div>
+        <button class="ch-btn" type="button" aria-pressed="false"><span class="sr">Take Serena’s ID card out of its holder</span></button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 id="about-h">The designer</h2>
+      <div class="lede">
+        <p>I’m a <strong>product designer at Deploy</strong> with 3 years of experience building new products from 0 to 1 and redesigning established platforms across manufacturing, data analytics and e-commerce. I love questions without a straightforward answer, like when AI should step in or how a paper process becomes a screen. I’m always looking for the next challenge.</p>
+        <p><strong>I learn about people from how they use a product</strong>: where they hesitate, what they work around and what brings them back. Then I design and build until the tool feels clear, people feel confident, and it earns a lasting place in their work.</p>
+        <p>Off the clock, <strong>I’m still building</strong>: a Lego set in progress, a playlist for every mood, an itinerary planned down to the last coffee stop.</p>
+      </div>
+      <ol class="xp" aria-label="Experience">
+        <li style="--i:0"><b class="xp__org">Deploy</b><span class="xp__role">UX/UI designer</span><span class="xp__yr">2026–Present</span></li>
+        <li style="--i:1"><b class="xp__org">Apple</b><span class="xp__role">UX/UI designer, contract</span><span class="xp__yr">2024–2025</span></li>
+        <li style="--i:2"><b class="xp__org">OmniSynkAI</b><span class="xp__role">Product design intern</span><span class="xp__yr">2024</span></li>
+        <li style="--i:3"><b class="xp__org">Procense</b><span class="xp__role">Product designer, contract</span><span class="xp__yr">2022–2024</span></li>
+      </ol>
+      <div class="cta">
+        <a class="btn btn--dark" href="https://www.linkedin.com/in/serena-daswani" target="_blank" rel="noopener">LinkedIn <svg aria-hidden="true"><use href="#arr"/></svg><span class="sr"> (opens in a new tab)</span></a>
+        <a class="btn" href="../../resume/Serena-Daswani-Resume.pdf" target="_blank" rel="noopener">Resume<span class="sr"> (PDF, opens in a new tab)</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<footer class="foot">
+  <p class="colophon">Designed and built by hand in San Francisco.</p>
+  <p>© 2026</p>
+</footer>
+
+<style>/*anim-css*/
+.dev { --mist: #E2E7EE; --silver: #C5CDD8; --steel: #A4B0C0; --white: #FFFFFF; --space-3: 12px; --radius-lg: 12px;
+  --weight-medium: 500; --font-sans: "Instrument Sans", sans-serif; }
+/* the landing's media slot: 16:10, the device centred and sized from the slot's width (1.48cqw a unit) */
+.dev .cx-img { display: block; }
+.dev .cx-shot__img--device { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; container-type: size; }
+
+/* ===== Procense hero (procense_hero.py): paper elements land exactly on the shipped screen's elements ===== */
+.ph { --u: 1cqw; container-type: inline-size; background: radial-gradient(120% 90% at 90% 100%, #2483FF 0%, rgb(36 131 255 / 0%) 60%), #1B2026; }
+.ph-stage { position: absolute; left: 50%; top: 50%; width: calc(100 * var(--u)); height: calc(42.857 * var(--u)); transform: translate(-50%, -50%); }
+@container (max-width: 599px) { .ph-stage { --u: 1.25cqw; } }
+/* Final place: the whole tablet, level and centred (screen area 49.8 x calc(37.35 * var(--u)) = 4:3, like the screen image) */
+.ph-in { position: absolute; left: calc(24 * var(--u)); top: calc(1.65 * var(--u)); width: calc(52 * var(--u)); height: calc(39.55 * var(--u)); }
+.ph-obj { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.ph-bezel { position: absolute; inset: 0; border-radius: calc(2.4 * var(--u)); background: #0D1117; box-shadow: 0 0 0 calc(.12 * var(--u)) rgb(255 255 255 / 9%), 0 calc(2.6 * var(--u)) calc(7 * var(--u)) rgb(0 0 0 / 45%); }
+.ph-screen { position: absolute; inset: calc(1.1 * var(--u)); overflow: hidden; border-radius: calc(1.3 * var(--u)); background: #FFFFFF; font-family: var(--font-sans); }
+.ph-base { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The morph layer and the real slice share the content box exactly */
+.ph-mc, .ph-view { position: absolute; left: 7.8125%; top: 7.2917%; width: 92.1875%; height: 82.1615%; }
+.ph-mc { background: #F5F6F8; clip-path: inset(0); }
+.ph-view { overflow: hidden; background: #FFFFFF; }
+.ph-view img { display: block; width: 100%; height: auto; }
+/* Morph boxes: at their shipped rects, in the shipped colours (the animation brings them in from paper) */
+.ph-m { position: absolute; left: var(--sl); top: var(--st); width: var(--sw); height: var(--sh); box-sizing: border-box; }
+.ph-p { opacity: 0; }
+.ph-m--card { background: #FFFFFF; box-shadow: inset 0 0 0 calc(.049 * var(--u)) #E1E4EA; border-radius: calc(.45 * var(--u)); }
+.ph-m--title { display: grid; align-items: center; justify-items: center; overflow: visible; }
+.ph-tp { white-space: nowrap; font-size: calc(1.9 * var(--u)); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #2B2B2B; }
+.ph-m--button { border-radius: calc(.26 * var(--u)); background: #4A67E0; }
+.ph-m--panel { border-radius: calc(.45 * var(--u)); background: #F0F2F6; }
+.ph-m--field { border: calc(.049 * var(--u)) solid #848C98; border-radius: calc(.32 * var(--u)); background: #FFFFFF; }
+.ph-lab { position: absolute; left: 0; bottom: 100%; margin-bottom: calc(.45 * var(--u)); white-space: nowrap; font-size: calc(.78 * var(--u)); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #4A473F; }
+.ph-val { position: absolute; left: calc(.6 * var(--u)); bottom: calc(.1 * var(--u)); font-size: calc(2 * var(--u)); }
+.ph-m--table { overflow: hidden; border: calc(.049 * var(--u)) solid #E1E4EA; border-radius: calc(.39 * var(--u)) calc(.39 * var(--u)) 0 0; background: #FFFFFF; }
+.ph-thead { position: absolute; inset: 0 0 auto; height: calc(2.33 * var(--u)); background: #F5F6F8; border-bottom: calc(.049 * var(--u)) solid #EBEDF1; }
+.ph-m--table table { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; font-size: calc(.82 * var(--u)); color: #2B2B2B; }
+.ph-m--table th, .ph-m--table td { border: calc(.1 * var(--u)) solid #8E8A7C; padding: calc(.4 * var(--u)) calc(.6 * var(--u)); text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ph-m--table th { background: #EFEDE4; font-weight: 600; font-size: calc(.75 * var(--u)); }
+/* Paper-only parts (header line, footer), in content-box coordinates */
+.ph-po { position: absolute; margin: 0; font-size: calc(.9 * var(--u)); color: #4A473F; opacity: 0; }
+.ph-meta { left: -3%; right: 5.4%; top: 4.5%;  /* 5% paper margins on both sides of the sheet (content-box coordinates) */  display: flex; justify-content: space-between; align-items: baseline; }
+.ph-meta .ph-hw { font-size: calc(1.9 * var(--u)); margin-left: calc(.4 * var(--u)); }
+.ph-foot { left: -3%; top: 107%; }
+.ph-hw { display: inline-block; font-family: Caveat, "Bradley Hand", cursive; font-weight: 600; line-height: 1; color: #22356F; white-space: nowrap; }
+
+/* ---- Timeline: write (0.6-1.8s), settle (1.8-3.0s), morph (2.7-4.1s) with the chrome in (3.0-3.9s),
+        button (3.6-4.1s), bezel (3.2-4.2s), real text (3.95-4.5s, as the boxes settle) ---- */
+.ph--anim .ph-in { animation: ph-in .7s cubic-bezier(.2,0,0,1) .1s both; }
+.ph--anim .ph-obj { animation: ph-settle 1.2s cubic-bezier(.65,0,.35,1) 1.8s both; }
+.ph--anim .ph-hw { animation: ph-write .5s cubic-bezier(.4,0,.2,1) both; animation-delay: calc(1.0s + var(--i, 0) * 220ms); }
+.ph--anim .ph-po { animation: ph-out .5s ease-in 2.5s both; }
+.ph--anim .ph-base { animation: ph-fade-in .9s ease-in-out 3.0s both; }
+.ph--anim .ph-mc { animation: ph-mc 1.4s cubic-bezier(.65,0,.35,1) 2.7s both; }
+.ph--anim .ph-m { animation: ph-geo 1.4s cubic-bezier(.65,0,.35,1) both; animation-delay: calc(2.7s + var(--d, 0) * 25ms); }
+.ph--anim .ph-m--card { animation-name: ph-geo, ph-card; }
+.ph--anim .ph-m--panel { animation-name: ph-geo, ph-panel; }
+.ph--anim .ph-m--field { animation-name: ph-geo, ph-field; }
+.ph--anim .ph-m--table { animation-name: ph-geo, ph-table; }
+.ph--anim .ph-m--button { animation: ph-grow .5s cubic-bezier(.2,0,0,1) 3.6s both; }
+.ph--anim .ph-thead { animation: ph-fade-in .6s ease-in-out 3.4s both; }
+.ph--anim .ph-m .ph-p { animation: ph-out .55s ease-in both; animation-delay: calc(2.75s + var(--d, 0) * 25ms); }
+.ph--anim .ph-m .ph-p.ph-hw { animation: ph-write .5s cubic-bezier(.4,0,.2,1) both, ph-out .55s ease-in both;
+  animation-delay: calc(1.0s + var(--i, 0) * 220ms), calc(3.55s + var(--d, 0) * 25ms); }  /* handwriting rides along until just before landing */
+.ph--anim .ph-bezel { animation: ph-bezel 1s cubic-bezier(.2,0,0,1) 3.2s both; }
+.ph--anim .ph-view { animation: ph-fade-in .55s ease-in-out 3.95s both; }
+/* Held at the start frame until the script says go */
+.ph--anim:not(.is-play), .ph--anim:not(.is-play) * { animation-play-state: paused !important; }
+
+@keyframes ph-in { from { opacity: 0; translate: 0 calc(1.5 * var(--u)); } to { opacity: 1; translate: 0 0; } }
+@keyframes ph-settle { from { transform: translate(var(--ph-sx, calc(-15 * var(--u))), calc(1 * var(--u))) rotate(-5deg) scale(.8); } to { transform: none; } }  /* --ph-sx: where the sheet starts (the card starts it nearer) */
+@keyframes ph-write { from { clip-path: inset(-25% 100% -25% 0); } to { clip-path: inset(-25% -5% -25% 0); } }
+@keyframes ph-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ph-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ph-grow { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+/* The paper sheet is the morph layer's card: no clip and no page colour until the boxes land */
+@keyframes ph-mc { from { background-color: rgb(245 246 248 / 0%); clip-path: inset(-40% -40% -40% -40%); } to { background-color: #F5F6F8; clip-path: inset(0); } }
+@keyframes ph-geo { from { left: var(--pl); top: var(--pt); width: var(--pw); height: var(--ph); } to { left: var(--sl); top: var(--st); width: var(--sw); height: var(--sh); } }
+@keyframes ph-card { from { background: #FBFAF6; box-shadow: inset 0 0 0 calc(.049 * var(--u)) rgb(225 228 234 / 0%); border-radius: calc(.4 * var(--u)); } to { background: #FFFFFF; box-shadow: inset 0 0 0 calc(.049 * var(--u)) #E1E4EA; border-radius: calc(.45 * var(--u)); } }
+@keyframes ph-panel { from { background: rgb(240 242 246 / 0%); box-shadow: inset 0 0 0 calc(.1 * var(--u)) #8E8A7C; border-radius: 0; } to { background: #F0F2F6; box-shadow: inset 0 0 0 calc(.1 * var(--u)) rgb(142 138 124 / 0%); border-radius: calc(.45 * var(--u)); } }
+@keyframes ph-field { from { border-width: 0 0 calc(.1 * var(--u)); border-color: #8E8A7C; border-radius: 0; background: rgb(255 255 255 / 0%); } to { border-width: calc(.049 * var(--u)); border-color: #848C98; border-radius: calc(.32 * var(--u)); background: #FFFFFF; } }
+@keyframes ph-table { from { border-color: rgb(225 228 234 / 0%); background: rgb(255 255 255 / 0%); border-radius: 0; } to { border-color: #E1E4EA; background: #FFFFFF; border-radius: calc(.39 * var(--u)) calc(.39 * var(--u)) 0 0; } }
+@keyframes ph-bezel { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
+
+
+.ph.ph--card { position: absolute; inset: 0; background: none; }
+.ph--card .ph-stage { --u: 1.48cqw; --ph-sx: calc(-13 * var(--u)); }  /* tablet = 52u = 77% of the slot's width; the sheet starts 2u nearer so it stays inside the slot */
+
+
+/* ===== OmniSynkAI hero (omnisynkai_hero.py): the full listing screen on a laptop, with a camera inside the screen ===== */
+.oh-wrap { position: relative; }
+.oh { --u: .946cqw; container-type: inline-size; overflow: hidden; background: radial-gradient(90% 120% at 50% 110%, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 0%) 60%), linear-gradient(160deg, #4745B0 0%, #5B43E8 40%, #755CFB 75%, #9B94E0 100%); }
+/* Laptop, front view: the same device as the QA platform's (apple_hero.py, Serena 2026-11-30): 58 x 35.85 units, a 52-unit
+   lid with a thin black bezel and a silver aluminium rim, a 16:10 screen, and a silver base with the thumb notch (the
+   design system's --mist, --silver, --steel). The listing page (1000 x 740.28) keeps its full height inside the camera;
+   the screen is a 16:10 window onto it, and the camera stops are re-aimed so each one centres the same point; whole-page
+   views show y 94-740 (from the listing bar down, so Brand and Tags stay in view) and the Brand and Tags stop centres y 515. */
+.od { position: absolute; left: 50%; top: 50%; width: calc(58 * var(--u)); height: calc(35.85 * var(--u)); transform: translate(-50%, -50%); }
+.od-lid { position: absolute; left: calc(3 * var(--u)); top: 0; width: calc(52 * var(--u)); height: calc(34.65 * var(--u)); border-radius: calc(1.8 * var(--u)) calc(1.8 * var(--u)) calc(.3 * var(--u)) calc(.3 * var(--u)); background: #0B0D12;
+  box-shadow: 0 0 0 calc(.28 * var(--u)) var(--silver, #C5CDD8), 0 0 0 calc(.36 * var(--u)) var(--steel, #A4B0C0), 0 calc(2.4 * var(--u)) calc(6 * var(--u)) rgb(0 0 0 / 32%); }
+.od-cam-dot { position: absolute; left: 50%; top: calc(.42 * var(--u)); width: calc(.34 * var(--u)); aspect-ratio: 1; border-radius: 50%; transform: translateX(-50%); background: #23272F; }
+.od-screen { position: absolute; left: calc(.9 * var(--u)); top: calc(1.1 * var(--u)); width: calc(50.2 * var(--u)); aspect-ratio: 1000 / 646.41; overflow: hidden; border-radius: calc(.2 * var(--u)); background: #FFFFFF; }
+.od-base { position: absolute; left: 0; top: calc(34.65 * var(--u)); width: 100%; height: calc(1.2 * var(--u)); border-radius: calc(.15 * var(--u)) calc(.15 * var(--u)) calc(1.6 * var(--u)) calc(1.6 * var(--u)) / calc(.15 * var(--u)) calc(.15 * var(--u)) calc(1 * var(--u)) calc(1 * var(--u));
+  background: linear-gradient(var(--mist, #E2E7EE), var(--silver, #C5CDD8) 65%, var(--steel, #A4B0C0)); box-shadow: 0 calc(1.2 * var(--u)) calc(2.6 * var(--u)) rgb(0 0 0 / 28%); }
+/* Case-study hero: the larger laptop running off the bottom edge with its base dropped, as on the QA platform page (1.18cqw a
+   unit, 2.4cqw from the top, Serena 2026-11-30: a touch smaller so it clears the Pause control; centred, since there is no rail). Narrow stages keep the whole laptop; the card keeps its own. */
+.oh:not(.oh--card) .od { --u: 1.18cqw; top: 2.4cqw; transform: translateX(-50%); }
+.oh:not(.oh--card) .od-base { display: none; }
+@container (max-width: 700px) { .oh:not(.oh--card) .od { --u: 1.4cqw; top: 50%; transform: translate(-50%, -50%); } .oh:not(.oh--card) .od-base { display: block; } }
+.od-base::before { content: ""; position: absolute; left: 50%; top: 0; width: calc(9 * var(--u)); height: calc(.5 * var(--u)); transform: translateX(-50%); border-radius: 0 0 calc(.6 * var(--u)) calc(.6 * var(--u)); background: #A9AEB7; }
+.oh-ov, .oh-s2, .oh-skd, .oh-skm, .oh-skf { position: absolute; inset: 0; }
+.oh-cam { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1000 / 740.28; }
+.oh--anim .oh-cam { animation-timing-function: cubic-bezier(.45, 0, .25, 1) !important; }  /* the QA platform hero's camera ease */
+.oh-cam { transform-origin: 50% 43.660%; will-change: transform; }  /* the screen's centre */
+.oh-c, .oh-sk, .oh-skw, .oh-hl { position: absolute; }
+.oh-c { background-repeat: no-repeat; }
+.oh-s2, .oh-skd, .oh-skm, .oh-skf { opacity: 0; }
+.oh-skw { background: #FFFFFF; }
+.oh-sk { border-radius: .5%/.7%; background: linear-gradient(90deg, #E6E8EC 0%, #F1F2F5 45%, #E6E8EC 90%); background-size: 300% 100%; }
+.oh-hl { border-radius: 2px; }
+.oh-hl--t { background: #9447E0; mix-blend-mode: screen; }
+.oh-hl--f { background: #F0E8F7; mix-blend-mode: multiply; }
+.oh-spark { position: absolute; }
+.oh-spark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.oh-st { transform-box: view-box; transform-origin: 0 0; }
+.oh-st--b { transform: translate(6.9px, 12.2px) scale(5.4, 5.9); }
+.oh-st--s { transform: translate(15.05px, 4.9px) scale(3.1, 3.5); }
+.oh-cursor { position: absolute; left: 55.97%; top: 44.46%; width: 4.5%; aspect-ratio: 1; opacity: 0; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 25%)); pointer-events: none; transform-origin: 17% 10%; }
+
+/* Pause / Play, outside the image role */
+.oh-toggle { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 2; }
+.oh-toggle[hidden], .oh-ic[hidden] { display: none; }
+.oh-ic { display: contents; }
+
+/* ---- The timeline (16s; 14s until 2026-11-30, stretched so the camera moves are as gradual as the QA platform hero's). The rules above are the final frame (screen 03, with the highlight); with motion every
+   layer runs from its 0% frame, held paused until ready and in view. One ease-in-out throughout. ---- */
+.oh--anim * { animation-duration: 16s; animation-iteration-count: infinite; animation-fill-mode: both; animation-timing-function: cubic-bezier(.65, 0, .35, 1); animation-play-state: paused; }
+.oh--anim.is-play:not(.is-paused) * { animation-play-state: running; }
+.oh--anim .oh-cam { animation-name: oh-cam; }
+.oh--anim .oh-ov { animation-name: oh-ov; }
+.oh--anim .oh-type { animation-name: oh-type; }
+.oh--anim .oh-cat { animation-name: oh-cat; }
+.oh--anim .oh-cursor { animation-name: oh-cursor; }
+.oh--anim .oh-s2 { animation-name: oh-s2; }
+.oh--anim .oh-st--b { animation-name: oh-stb; }
+.oh--anim .oh-st--s { animation-name: oh-sts; }
+.oh--anim .oh-skd { animation-name: oh-skd; }
+.oh--anim .oh-skm { animation-name: oh-skm; }
+.oh--anim .oh-skf { animation-name: oh-skf; }
+.oh--anim .oh-sk { animation: oh-sweep 1.6s linear infinite; }
+.oh--anim .oh-bar { animation-name: oh-bar; }
+.oh--anim .oh-media { animation-name: oh-media; }
+.oh--anim .oh-d--1 { animation-name: oh-d1; } .oh--anim .oh-d--2 { animation-name: oh-d2; } .oh--anim .oh-d--3 { animation-name: oh-d3; }
+.oh--anim .oh-d--4 { animation-name: oh-d4; } .oh--anim .oh-d--5 { animation-name: oh-d5; }
+.oh--anim .oh-k--1 { animation-name: oh-k1; } .oh--anim .oh-k--2 { animation-name: oh-k2; } .oh--anim .oh-k--3 { animation-name: oh-k3; }
+
+/* Camera (scale, then the shift that centres a point of the screen): the whole page -> Title and Product category
+   (507, 200) x1.9 -> AI icon (790, 165) x2.4 -> out for loading -> Description (360, 404) x1.8 -> down to Media
+   (418, 453) x1.45 -> down to Brand and Tags (418, 488.5) x1.47 -> up to the Listing Autofilled bar (372, 218) x1.7 ->
+   the whole page. Media, Brand/Tags and the bar views keep the same left edge (x 73-80, just left of the sections at 89), so no section's left side is cut off; the
+   Description and Media views start just below the title bar (y 198), so the bar first appears once it has changed. */
+@keyframes oh-cam { 0.00%, 1.88% { transform: scale(1) translate(0.00%, -12.70%); } 9.38%, 18.44% { transform: scale(1.9) translate(-0.70%, 16.64%); } 26.25%, 30.00% { transform: scale(2.4) translate(-29.00%, 21.37%); } 37.50%, 46.88% { transform: scale(1) translate(0.00%, -12.70%); } 54.37%, 60.00% { transform: scale(1.8) translate(14.00%, -10.91%); } 66.25%, 66.56% { transform: scale(1.45) translate(8.20%, -17.53%); } 72.50%, 74.38% { transform: scale(1.47) translate(8.20%, -25.91%); } 80.62%, 83.75% { transform: scale(1.7) translate(12.79%, 14.21%); } 92.50%, 100.00% { transform: scale(1) translate(0.00%, -12.70%); } }
+/* 1. Title, then Product category, type in (one character at a time, the same way) while zoomed in; the cursor glides to the AI autofill icon and clicks it */
+@keyframes oh-type { 0%, 9.5% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(15, end); } 15%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes oh-cat { 0%, 15.5% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(8, end); } 18.5%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes oh-cursor { 0%, 22% { opacity: 0; left: 72%; top: 88.94%; transform: none; } 24% { opacity: 1; } 28.5% { opacity: 1; left: 55.97%; top: 44.46%; transform: none; }
+  29.2% { transform: scale(.85); } 30% { opacity: 1; transform: none; } 32%, 100% { opacity: 0; left: 55.97%; top: 44.46%; transform: none; } }
+/* 2. The loading screen (scrim + dialog) once the camera is back out; the icon's sparkles merge and split */
+@keyframes oh-s2 { 0%, 34.5% { opacity: 0; } 37.5%, 49% { opacity: 1; } 52%, 100% { opacity: 0; } }
+@keyframes oh-stb { 0%, 39.5% { transform: translate(6.9px, 12.2px) scale(5.4, 5.9); } 42% { transform: translate(10px, 10.4px) scale(6.3, 6.7); } 43.5% { transform: translate(10px, 10.4px) scale(6.7, 7.1); } 45% { transform: translate(10px, 10.4px) scale(6.3, 6.7); } 47.5%, 100% { transform: translate(6.9px, 12.2px) scale(5.4, 5.9); } }
+@keyframes oh-sts { 0%, 39.5% { opacity: 1; transform: translate(15.05px, 4.9px) scale(3.1, 3.5); } 41.5% { opacity: .8; } 42%, 45% { opacity: 0; transform: translate(10px, 10.4px) scale(1.2, 1.3); } 45.5% { opacity: .8; } 47.5%, 100% { opacity: 1; transform: translate(15.05px, 4.9px) scale(3.1, 3.5); } }
+/* 3-4. Skeletons (switched on only once the loading screen fully covers the page, so they first show as it lifts) in the sections autofill writes to, each giving way to its content as the camera reaches it */
+@keyframes oh-skd { 0%, 37.5% { opacity: 0; } 38%, 54.5% { opacity: 1; } 57.5%, 100% { opacity: 0; } }
+@keyframes oh-skm { 0%, 37.5% { opacity: 0; } 38%, 65% { opacity: 1; } 68%, 100% { opacity: 0; } }
+@keyframes oh-skf { 0%, 37.5% { opacity: 0; } 38%, 71.5% { opacity: 1; } 74%, 100% { opacity: 0; } }
+@keyframes oh-sweep { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+@keyframes oh-d1 { 0%, 54.5% { opacity: 0; transform: translateY(20%); } 57.5%, 100% { opacity: 1; transform: none; } }
+@keyframes oh-d2 { 0%, 55.6% { opacity: 0; transform: translateY(20%); } 58.6%, 100% { opacity: 1; transform: none; } }
+@keyframes oh-d3 { 0%, 56.7% { opacity: 0; transform: translateY(20%); } 59.7%, 100% { opacity: 1; transform: none; } }
+@keyframes oh-d4 { 0%, 57.8% { opacity: 0; transform: translateY(20%); } 60.8%, 100% { opacity: 1; transform: none; } }
+@keyframes oh-d5 { 0%, 58.9% { opacity: 0; transform: translateY(20%); } 61.9%, 100% { opacity: 1; transform: none; } }
+@keyframes oh-media { 0%, 65% { opacity: 0; } 68.5%, 100% { opacity: 1; } }
+@keyframes oh-k1 { 0%, 71.5% { opacity: 0; transform: translateY(20%); } 74.5%, 100% { opacity: 1; transform: none; } }
+@keyframes oh-k2 { 0%, 72.5% { opacity: 0; transform: translateY(20%); } 75.5%, 100% { opacity: 1; transform: none; } }
+@keyframes oh-k3 { 0%, 73.5% { opacity: 0; transform: translateY(20%); } 76.5%, 100% { opacity: 1; transform: none; } }
+@keyframes oh-bar { 0%, 80% { opacity: 0; } 83%, 100% { opacity: 1; } }
+/* Loop reset (hero only): the filled-in parts fade back to the empty listing */
+@keyframes oh-ov { 0%, 95% { opacity: 1; } 99%, 100% { opacity: 0; } }
+
+
+.oh.oh--card { --u: 1.48cqw; position: absolute; inset: 0; background: none; overflow: visible; }
+.oh--card .od-lid::after, .oh--card .od-base::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: var(--cx-tint, transparent); opacity: var(--dim, 0); pointer-events: none; }
+.oh--card.oh--anim * { animation-iteration-count: 1; }
+.oh--card.oh--anim .oh-sk { animation-iteration-count: infinite; }
+.oh--card.oh--anim .oh-ov { animation-name: none; }
+
+
+/* ===== Apple case study, public hero (apple_public_hero.py): the Apple mark on the QA platform hero's laptop ===== */
+.aq-wrap { position: relative; }
+.aq { --u: 1.12cqw; container-type: inline-size; overflow: hidden; background: radial-gradient(70% 95% at 50% 105%, #2C2C2E 0%, rgb(44 44 46 / 0%) 70%), #000; }
+.aq-lap { position: absolute; left: calc(50% - 29 * var(--u)); top: 50%; width: calc(58 * var(--u)); height: calc(35.85 * var(--u)); transform: translateY(-50%); }
+.aq-lid { position: absolute; left: calc(3 * var(--u)); top: 0; width: calc(52 * var(--u)); height: calc(34.65 * var(--u)); border-radius: calc(1.8 * var(--u)) calc(1.8 * var(--u)) calc(.3 * var(--u)) calc(.3 * var(--u)); background: #0B0D12;
+  box-shadow: 0 0 0 calc(.28 * var(--u)) var(--silver, #C5CDD8), 0 0 0 calc(.36 * var(--u)) var(--steel, #A4B0C0), 0 calc(2.4 * var(--u)) calc(6 * var(--u)) rgb(0 0 0 / 55%); }
+.aq-cam-dot { position: absolute; left: 50%; top: calc(.42 * var(--u)); width: calc(.34 * var(--u)); aspect-ratio: 1; border-radius: 50%; transform: translateX(-50%); background: #23272F; }
+.aq-screen { position: absolute; left: calc(.9 * var(--u)); top: calc(1.1 * var(--u)); width: calc(50.2 * var(--u)); aspect-ratio: 1000 / 646.41; overflow: hidden; border-radius: calc(.2 * var(--u));
+  background: radial-gradient(60% 70% at 50% 42%, #1A1C22 0%, #050608 100%); container-type: inline-size; }
+.aq-base { position: absolute; left: 0; top: calc(34.65 * var(--u)); width: 100%; height: calc(1.2 * var(--u)); border-radius: calc(.15 * var(--u)) calc(.15 * var(--u)) calc(1.6 * var(--u)) calc(1.6 * var(--u)) / calc(.15 * var(--u)) calc(.15 * var(--u)) calc(1 * var(--u)) calc(1 * var(--u));
+  background: linear-gradient(var(--mist, #E2E7EE), var(--silver, #C5CDD8) 65%, var(--steel, #A4B0C0)); box-shadow: 0 calc(1.2 * var(--u)) calc(2.6 * var(--u)) rgb(0 0 0 / 40%); }
+.aq-base::before { content: ""; position: absolute; left: 50%; top: 0; width: calc(9 * var(--u)); height: calc(.5 * var(--u)); transform: translateX(-50%); border-radius: 0 0 calc(.6 * var(--u)) calc(.6 * var(--u)); background: #A9AEB7; }
+/* Screen content, sized from the screen's width (cqw) */
+.aq-in { position: absolute; inset: 0; }
+/* Final frame: the mark (10cqw wide) and the label as one group centred on the screen (64.64cqw tall) */
+.aq-mark { position: absolute; left: 50%; top: 32.32cqw; width: 10cqw; transform: translate(-50%, -50%) translateY(-2.7cqw); color: #F5F5F7; }
+.aq-nda { position: absolute; left: 50%; top: 39.9cqw; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 1cqw; font-family: var(--font-sans, system-ui, sans-serif); font-size: 2.4cqw; line-height: 1; font-weight: 500; color: rgb(245 245 247 / 80%); white-space: nowrap; }
+.aq-nda svg { width: 2.4cqw; height: 2.4cqw; }
+/* Pause / Play, outside the image role */
+.aq-toggle { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 2; }
+.aq-toggle[hidden], .aq-ic[hidden] { display: none; }
+.aq-ic { display: contents; }
+/* Wide hero: the same larger laptop as the other case-study heroes, running off the bottom edge (base dropped) */
+.aq:not(.aq--card) .aq-lap { --u: 1.18cqw; top: 2.4cqw; transform: none; }
+.aq:not(.aq--card) .aq-base { display: none; }
+@container (max-width: 700px) { .aq:not(.aq--card) .aq-lap { --u: 1.4cqw; top: 50%; transform: translateY(-50%); } .aq:not(.aq--card) .aq-base { display: block; } }
+
+/* ---- Timeline (8s): the rules above are the final frame ---- */
+.aq--anim * { animation-duration: 7s; animation-iteration-count: infinite; animation-fill-mode: both; animation-timing-function: cubic-bezier(.4, 0, .2, 1); animation-play-state: paused; }
+.aq--anim.is-play:not(.is-paused) * { animation-play-state: running; }
+.aq--anim .aq-in { animation-name: aq-out; }
+.aq--anim .aq-mark { animation-name: aq-mark; }
+.aq--anim .aq-nda { animation-name: aq-nda; }
+
+@keyframes aq-mark { 0%, 4.29% { opacity: 0; transform: translate(-50%, -50%) scale(.94); } 22.86%, 34.29% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 48.57%, 100% { opacity: 1; transform: translate(-50%, -50%) translateY(-2.7cqw); } }
+@keyframes aq-nda { 0%, 38.57% { opacity: 0; transform: translate(-50%, -20%); } 51.43%, 100% { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes aq-out { 0%, 91.43% { opacity: 1; } 100% { opacity: 0; } }
+
+
+.aq.aq--card { --u: 1.48cqw; position: absolute; inset: 0; background: none; overflow: visible; }
+.aq--card .aq-lid::after, .aq--card .aq-base::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: var(--cx-tint, transparent); opacity: var(--dim, 0); pointer-events: none; }
+.aq--card.aq--anim * { animation-iteration-count: 1; }
+.aq--card.aq--anim .aq-in { animation-name: none; }
+
+
+/* ===== Mensio hero (mensio_hero.py): the OmniSynkAI / QA platform laptop on Mensio's blue; literal hex = project art ===== */
+.mh-wrap { position: relative; container-type: inline-size; }
+.mh-wrap .mh { --u: 1.18cqw; container-type: inline-size; overflow: hidden; border-radius: var(--radius-lg);
+  background: radial-gradient(70% 90% at 50% 110%, rgb(255 255 255 / 26%) 0%, rgb(255 255 255 / 0%) 60%), linear-gradient(160deg, #175CFF 0%, #175CFF 40%, #206CFD 62%, #3693F9 100%); }
+/* Laptop, front view (the same device as omnisynkai_hero.py / apple_hero.py, in --u units) */
+.md { position: absolute; left: 50%; top: 50%; width: calc(58 * var(--u)); height: calc(35.85 * var(--u)); transform: translate(-50%, -50%); }
+.md-lid { position: absolute; left: calc(3 * var(--u)); top: 0; width: calc(52 * var(--u)); height: calc(34.65 * var(--u)); border-radius: calc(1.8 * var(--u)) calc(1.8 * var(--u)) calc(.3 * var(--u)) calc(.3 * var(--u)); background: #0B0D12;
+  box-shadow: 0 0 0 calc(.28 * var(--u)) var(--silver, #C5CDD8), 0 0 0 calc(.36 * var(--u)) var(--steel, #A4B0C0), 0 calc(2.4 * var(--u)) calc(6 * var(--u)) rgb(0 0 0 / 32%); }
+.md-cam-dot { position: absolute; left: 50%; top: calc(.42 * var(--u)); width: calc(.34 * var(--u)); aspect-ratio: 1; border-radius: 50%; transform: translateX(-50%); background: #23272F; }
+.md-screen { position: absolute; left: calc(.9 * var(--u)); top: calc(1.1 * var(--u)); width: calc(50.2 * var(--u)); aspect-ratio: 1000 / 646.41; overflow: hidden; border-radius: calc(.2 * var(--u)); background: #F8F9FC; container-type: size; }
+.md-base { position: absolute; left: 0; top: calc(34.65 * var(--u)); width: 100%; height: calc(1.2 * var(--u)); border-radius: calc(.15 * var(--u)) calc(.15 * var(--u)) calc(1.6 * var(--u)) calc(1.6 * var(--u)) / calc(.15 * var(--u)) calc(.15 * var(--u)) calc(1 * var(--u)) calc(1 * var(--u));
+  background: linear-gradient(var(--mist, #E2E7EE), var(--silver, #C5CDD8) 65%, var(--steel, #A4B0C0)); box-shadow: 0 calc(1.2 * var(--u)) calc(2.6 * var(--u)) rgb(0 0 0 / 28%); }
+.md-base::before { content: ""; position: absolute; left: 50%; top: 0; width: calc(9 * var(--u)); height: calc(.5 * var(--u)); transform: translateX(-50%); border-radius: 0 0 calc(.6 * var(--u)) calc(.6 * var(--u)); background: #A9AEB7; }
+/* Case-study hero: the laptop runs off the bottom edge with its base dropped, as on the OmniSynkAI and QA platform pages */
+.mh:not(.mh--card) .md { top: 2.4cqw; transform: translateX(-50%); }
+.mh:not(.mh--card) .md-base { display: none; }
+@container (max-width: 767px) { .mh-wrap .mh { --pm-ratio: 4 / 3; --u: 1.5cqw; } .mh:not(.mh--card) .md { top: 6cqw; }
+  .mh:not(.mh--card) .mh-q { left: calc(-1 * var(--u)); top: calc(27 * var(--u)); width: calc(25 * var(--u)); } }
+/* Inside the screen (cqw = the screen's width): a camera over the Data Explorer page, the dim, the modal and the chart page */
+.md-cam { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.md-pg { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1440 / 1024; }
+.md-bg { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
+.md-edit { position: absolute; border-radius: .45cqw; background: rgb(8 20 60 / 24%); opacity: 0; }
+.md-dim { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1440 / 1024; background: rgb(0 0 0 / 50%); opacity: 0; }  /* the product's own backdrop (hero-start) */
+.mh-modal { will-change: transform, opacity; position: absolute; left: 14.38cqw; top: 1.74cqw; width: 71.32cqw; aspect-ratio: 1200 / 1138; opacity: 0; border-radius: .9cqw; box-shadow: 0 1cqw 3cqw rgb(0 0 0 / 30%); }
+.mh-g { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: inherit; opacity: 0; }
+.mh-mask { position: absolute; z-index: 1; background: #FFFFFF; }
+.mh-press { position: absolute; z-index: 2; border-radius: .5cqw; background: rgb(8 20 60 / 22%); opacity: 0; pointer-events: none; }
+.mh-glow { position: absolute; z-index: 2; border-radius: 999px; opacity: 0; pointer-events: none; }
+.mh-glow--m { box-shadow: 0 0 0 .16cqw rgb(31 91 255 / 12%); } .mh-glow--d { box-shadow: 0 0 0 .16cqw rgb(229 72 77 / 12%); } .mh-glow--g { box-shadow: 0 0 0 .16cqw rgb(230 140 20 / 14%); } .mh-glow--f { box-shadow: 0 0 0 .16cqw rgb(31 157 85 / 13%); }
+/* The chart page: the empty state with its chart slot cleared (page colour) and the finished trend line card set in it */
+.md-page { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1440 / 1024; opacity: 1; }
+.md-page__slot { position: absolute; left: 1.94cqw; top: 11.94cqw; width: 80.46cqw; height: 57.2cqw; background: #FCFCFF; }
+.md-page__card { position: absolute; left: 1.94cqw; top: 11.94cqw; width: 80.46cqw; height: auto; display: block; }
+/* The request, overlaid on the lid's lower-left edge */
+.mh-q { position: absolute; z-index: 3; left: calc(-10 * var(--u)); top: calc(22 * var(--u)); width: calc(20 * var(--u)); padding: calc(1.1 * var(--u)) calc(1.3 * var(--u)) calc(1.3 * var(--u));
+  border-radius: calc(.9 * var(--u)); background: var(--white); box-shadow: 0 calc(.2 * var(--u)) calc(.6 * var(--u)) rgb(0 0 0 / 12%), 0 calc(1.4 * var(--u)) calc(3.4 * var(--u)) rgb(4 30 110 / 32%); }
+.mh-q__who { margin: 0 0 calc(.45 * var(--u)); font-size: calc(.78 * var(--u)); line-height: 1.3; color: #5B6472; }
+.mh-q__t { margin: 0; font-size: calc(1.32 * var(--u)); line-height: 1.35; font-weight: var(--weight-medium); letter-spacing: -.01em; color: #0F1726; }
+.mh-c { font-style: normal; position: relative; }
+/* Caret: solid while typing, blinking once the line is done, then gone */
+.mh-c.is-caret::after { content: ""; position: absolute; right: -.08em; top: .12em; bottom: .08em; width: .09em; border-radius: 1px; background: #1F5BFF; }
+.mh-q.is-done .mh-c.is-caret::after { animation: mh-blink 1s steps(1) infinite; }
+@keyframes mh-blink { 50% { opacity: 0; } }
+/* Each phrase is marked in its chip's colours from the product: metric cobalt, date range red, filter green */
+.mh-ph { --hl: 0; border-radius: .2em; padding: 0 .12em; margin: 0 -.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(var(--line), var(--line)); background-repeat: no-repeat;
+  background-position: 0 0, 0 100%; background-size: calc(var(--hl) * 100%) 100%, calc(var(--hl) * 100%) .12em; }
+.mh-ph--m { --tint: #DDE7FF; --line: #1F5BFF; } .mh-ph--d { --tint: #FCE2E2; --line: #E5484D; } .mh-ph--f { --tint: #DAF1E2; --line: #1F9D55; }
+.mh-toggle { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 5; }
+
+
+/* Landing card (landing_carousel.py): the whole laptop at the other cards' size (1.48% of the slot per unit), centred;
+   no stage colour, the card is Mensio blue already. The request overlaps the lid less, so it stays inside the slot. */
+.mh.mh--card { --u: 1.48cqw; position: absolute; inset: 0; background: none; overflow: visible; }
+.mh--card .mh-q { left: calc(-3.5 * var(--u)); top: calc(22 * var(--u)); width: calc(19 * var(--u)); }
+/* Side cards: the lid, base and request take the carousel's tint (--cx-tint at --dim), like the other cards' media */
+.mh--card .md-lid::after, .mh--card .md-base::after, .mh--card .mh-q::after { content: ""; position: absolute; inset: 0; z-index: 6; border-radius: inherit; background: var(--cx-tint, transparent); opacity: var(--dim, 0); pointer-events: none; }
+
+
+/* ---- MacBook: brushed-aluminium edge around black glass, notch with a lens, glare, hinge, curved silver base ---- */
+.dev .od-lid, .dev .aq-lid, .dev .md-lid { background: #050506; box-shadow: inset 0 0 0 calc(.1 * var(--u)) #1C1D20, inset 0 calc(.14 * var(--u)) calc(.16 * var(--u)) rgb(255 255 255 / 6%); }
+.dev .od-lid::before, .dev .aq-lid::before, .dev .md-lid::before { content: ""; position: absolute; inset: calc(-.3 * var(--u)); z-index: -1; border-radius: calc(2.05 * var(--u)) calc(2.05 * var(--u)) calc(.5 * var(--u)) calc(.5 * var(--u));
+  background: linear-gradient(180deg, #F2F3F5 0%, #C9CCD1 6%, #A9ADB3 50%, #8D9197 100%);
+  box-shadow: 0 calc(2 * var(--u)) calc(4.4 * var(--u)) calc(-1.3 * var(--u)) rgb(0 0 0 / 55%), 0 calc(.5 * var(--u)) calc(1 * var(--u)) calc(-.3 * var(--u)) rgb(0 0 0 / 35%); }
+.dev .od-lid::after, .dev .aq-lid::after, .dev .md-lid::after { content: ""; position: absolute; inset: 0; z-index: 4; opacity: 1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(116deg, rgb(255 255 255 / 12%) 0%, rgb(255 255 255 / 4%) 22%, rgb(255 255 255 / 0) 38%, rgb(255 255 255 / 0) 70%, rgb(255 255 255 / 3%) 100%);
+  background-size: 220% 100%; background-position: calc(var(--gx, .5) * 100%) 0; }
+.dev .od-cam-dot, .dev .aq-cam-dot, .dev .md-cam-dot { top: 0; z-index: 3; width: calc(5.6 * var(--u)); height: calc(1.32 * var(--u)); aspect-ratio: auto; border-radius: 0 0 calc(.55 * var(--u)) calc(.55 * var(--u)); background: #050506; }
+.dev .od-cam-dot::after, .dev .aq-cam-dot::after, .dev .md-cam-dot::after { content: ""; position: absolute; left: 50%; top: 40%; width: calc(.36 * var(--u)); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3B4A66 0 18%, #10131A 40%, #050608 70%); box-shadow: 0 0 0 calc(.05 * var(--u)) #17191E; }
+.dev .od-base, .dev .aq-base, .dev .md-base { left: calc(-.6 * var(--u)); width: calc(100% + 1.2 * var(--u)); height: calc(1.5 * var(--u));
+  border-radius: calc(.2 * var(--u)) calc(.2 * var(--u)) calc(2.4 * var(--u)) calc(2.4 * var(--u)) / calc(.2 * var(--u)) calc(.2 * var(--u)) calc(1.35 * var(--u)) calc(1.35 * var(--u));
+  background: linear-gradient(180deg, #FBFBFC 0%, #E3E5E8 9%, #CDD0D4 30%, #B5B8BD 62%, #8A8D93 100%);
+  box-shadow: inset 0 calc(.06 * var(--u)) 0 #fff, inset 0 calc(-.15 * var(--u)) calc(.2 * var(--u)) rgb(0 0 0 / 22%), inset calc(.35 * var(--u)) 0 calc(.5 * var(--u)) calc(-.25 * var(--u)) rgb(0 0 0 / 18%), inset calc(-.35 * var(--u)) 0 calc(.5 * var(--u)) calc(-.25 * var(--u)) rgb(0 0 0 / 18%),
+    0 calc(1.2 * var(--u)) calc(1.6 * var(--u)) calc(-.6 * var(--u)) rgb(0 0 0 / 50%); }
+.dev .od-base::before, .dev .aq-base::before, .dev .md-base::before { width: calc(8.4 * var(--u)); height: calc(.6 * var(--u)); border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: linear-gradient(180deg, #9EA2A8, #C8CBD0 70%, #DADCDF); box-shadow: inset 0 calc(.13 * var(--u)) calc(.18 * var(--u)) rgb(0 0 0 / 28%); }
+.dev .od-base::after, .dev .aq-base::after, .dev .md-base::after { content: ""; position: absolute; left: 50%; top: calc(-.4 * var(--u)); width: calc(46 * var(--u)); height: calc(.42 * var(--u)); z-index: -1; opacity: 1;
+  transform: translateX(-50%); border-radius: 0 0 calc(.3 * var(--u)) calc(.3 * var(--u)); background: linear-gradient(180deg, #1A1B1E, #2E3034 45%, #0E0F11); }
+
+/* ---- iPad (Procense), front view: an iPad-sized black bezel (the frame layer grows outward, so the screen and the
+   morph that lands on it are untouched), corners concentric with the screen, a thin chamfered aluminium rim, the
+   front camera centred in the top bezel, and a faint glare on the glass ---- */
+.dev .ph-bezel { inset: calc(-1.25 * var(--u)); border: calc(.2 * var(--u)) solid transparent; border-radius: calc(3.55 * var(--u));
+  /* the rim is the frame's own border (aluminium, lit from the top left) and the glass its padding box: the frame animates
+     (scale + fade), which makes it its own layer, so a layer behind it would paint over the glass */
+  background: linear-gradient(#070708, #070708) padding-box, linear-gradient(150deg, #F1F2F4 0%, #A7ABB1 22%, #D9DCE0 48%, #8E9298 78%, #C4C7CC 100%) border-box;
+  box-shadow: inset 0 0 0 calc(.07 * var(--u)) #2A2C30, inset 0 calc(.12 * var(--u)) calc(.1 * var(--u)) rgb(255 255 255 / 7%), 0 0 0 calc(.04 * var(--u)) rgb(0 0 0 / 35%),
+    0 calc(2.2 * var(--u)) calc(4.6 * var(--u)) calc(-1.4 * var(--u)) rgb(0 0 0 / 60%), 0 calc(.6 * var(--u)) calc(1 * var(--u)) calc(-.35 * var(--u)) rgb(0 0 0 / 35%); }
+.dev .ph-bezel::after { content: ""; position: absolute; left: 50%; top: calc(.62 * var(--u)); width: calc(.4 * var(--u)); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3B4A66 0 18%, #10131A 40%, #050608 70%); box-shadow: 0 0 0 calc(.05 * var(--u)) #16181C; }
+.dev .ph-screen { border-radius: calc(1.25 * var(--u)); }
+.dev .ph-screen::after { content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(116deg, rgb(255 255 255 / 9%) 0%, rgb(255 255 255 / 3%) 22%, rgb(255 255 255 / 0) 38%, rgb(255 255 255 / 0) 70%, rgb(255 255 255 / 2.5%) 100%);
+  background-size: 220% 100%; background-position: calc(var(--gx, .5) * 100%) 0; }
+
+/*/anim-css*/</style>
+<script>
+(function () {
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches,
+      fine = matchMedia("(hover: hover) and (pointer: fine)").matches,
+      mast = document.getElementById("mast"),
+      looks = [].slice.call(document.querySelectorAll("#work .look"));
+
+  var cover = document.querySelector(".cover"), book = document.getElementById("book"), stage = book.querySelector(".book__stage"),
+      shadow = book.querySelector(".book__shadow"), firstSpread = [].slice.call(stage.querySelectorAll(".look")), open = false;
+  var sig = document.querySelector(".cover__name span");
+  sig.addEventListener("animationend", function () { sig.classList.add("is-written"); });
+  function bookMode() { return !reduce && matchMedia("(min-width: 861px)").matches; }
+  function runway() { return book.offsetHeight - stage.offsetHeight; }
+  function easeIO(t) { return .5 - Math.cos(Math.PI * t) / 2; }
+  function setOpen(v) {
+    if (v === open) return; open = v;
+    firstSpread.forEach(function (el) { if (v) play(el); else shotOf(el).setAttribute("data-active", "false"); });
+  }
+  /* The cover is an opening, not a place to fall back into: once the book has fully opened and the scroll has come to
+     rest, the cover and its runway are removed (the page shifts up by the runway in the same frame, so nothing moves on
+     screen). Scrolling up then stops at the first spread. The name in the top bar brings the cover back on purpose. */
+  var retired = false;
+  function noSmooth(fn) { var h = document.documentElement, b = h.style.scrollBehavior; h.style.scrollBehavior = "auto"; fn(); h.style.scrollBehavior = b; }
+  function retire() {
+    if (retired || !bookMode()) return;
+    var r = runway(); retired = true; book.classList.add("is-retired");
+    noSmooth(function () { scrollTo(0, Math.max(0, scrollY - r)); });
+    onScroll();
+  }
+  function unretire() {
+    if (!retired) return;
+    var y = scrollY; retired = false; book.classList.remove("is-retired");
+    noSmooth(function () { scrollTo(0, y + runway()); });
+    onScroll();
+  }
+  var homing = false, homeT = 0;  // on the way back to the cover from the name: don't retire it again mid-trip
+  function maybeRetire() { if (!retired && !homing && bookMode() && !autoRaf && scrollY >= runway()) retire(); }
+  if ("onscrollend" in window) addEventListener("scrollend", maybeRetire);
+  else { var idle = 0; addEventListener("scroll", function () { clearTimeout(idle); idle = setTimeout(maybeRetire, 180); }, { passive: true }); }
+  /* The bar's white text passes contrast on every spread's plain background (6:1 and up, measured), but not over
+     what's drawn on it: the devices, Mensio's request card, the spread titles and stats, or the light About section
+     (1:1 to 3:1). So the bar fills only while one of those is under it, with a little lead so it's filled in time. */
+  var barCovers = [].slice.call(document.querySelectorAll(".look .md, .look .mh-q, .look .aq-lap, .look .od, .look .ph-obj, .look__txt, .about"));
+  function underBar() {
+    var lim = mast.offsetHeight + 24;
+    for (var i = 0; i < barCovers.length; i++) { var r = barCovers[i].getBoundingClientRect(); if (r.height && r.top < lim && r.bottom > 0) return true; }
+    return false;
+  }
+  function onScroll() {
+    var y = scrollY;
+    if (homing && y < 4) { homing = false; clearTimeout(homeT); }
+    if (bookMode() && retired) {
+      mast.classList.remove("on-cover");
+      mast.classList.toggle("is-solid", underBar());
+      setOpen(true);
+    } else if (bookMode()) {
+      /* the cover turns on its left edge: 0 -> 100deg over the runway; the shadow it casts follows its edge */
+      /* 0 -> 90deg across the whole runway, so the cover is still moving until it is edge-on and gone */
+      var r = runway(), k = Math.max(0, Math.min(1, y / r)), e = easeIO(k), deg = e * 90;
+      cover.style.transform = "rotateY(" + (-deg).toFixed(3) + "deg)";
+      cover.style.visibility = k >= 1 ? "hidden" : "";
+      cover.style.setProperty("--dk", (e * .9).toFixed(3));
+      /* the shadow it casts starts at the cover's real on-screen edge (perspective included), is strongest mid-turn
+         and fades to nothing as the cover goes edge-on, so it never lingers once the cover has gone */
+      var edge = cover.getBoundingClientRect().right, w = stage.offsetWidth;
+      shadow.style.setProperty("--edge", Math.max(0, Math.min(1, edge / w)).toFixed(4));
+      shadow.style.setProperty("--sh", (k >= 1 || edge <= 1 ? 0 : Math.sin(e * Math.PI) * .85).toFixed(3));
+      mast.classList.toggle("on-cover", k < .45);
+      mast.classList.toggle("is-solid", k >= .45 && underBar());
+      setOpen(k > .55);
+    } else {
+      cover.style.transform = ""; cover.style.visibility = "";
+      var ch = cover.offsetHeight;
+      mast.classList.toggle("on-cover", y < ch - 64);
+      mast.classList.toggle("is-solid", y >= ch - 64 && underBar());
+      setOpen(true);
+    }
+  }
+  /* show work without waiting: once the cover has settled, if the visitor hasn't scrolled or touched anything, the
+     book opens on its own (a short eased scroll through the turn); any wheel, touch, key or click stops it, and
+     scrolling back up closes the cover again */
+  var autoRaf = 0, touched = false;
+  function stopAuto() { touched = true; if (autoRaf) cancelAnimationFrame(autoRaf); autoRaf = 0; }
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) { addEventListener(t, stopAuto, { passive: true }); });
+  /* pointing at (or tabbing into) the cover's contents means they're reading it: don't turn the page out from under them
+     (once the turn has started it finishes, so the cover is never left half-open) */
+  var contents = document.querySelector(".cover .contents");
+  ["pointerenter", "focusin"].forEach(function (t) { contents.addEventListener(t, function () { if (!autoRaf) touched = true; }); });
+  setTimeout(function () {
+    if (touched || !bookMode() || scrollY > 4) return;
+    var to = runway(), t0 = performance.now(), D = 1700;
+    document.documentElement.style.scrollBehavior = "auto";
+    (function step(now) {
+      var t = Math.min(1, (now - t0) / D), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      scrollTo(0, to * e);
+      if (t < 1 && !touched) autoRaf = requestAnimationFrame(step); else { autoRaf = 0; document.documentElement.style.scrollBehavior = ""; if (t >= 1) retire(); }
+    })(t0);
+  }, 2600);
+
+  /* links into the first spread (contents, Work) open the book rather than jumping under the cover */
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest('a[href^="#w-"], a[href="#work"]'); if (!a || !bookMode()) return;
+    var t = document.querySelector(a.getAttribute("href") === "#work" ? "#w-mensio" : a.getAttribute("href"));
+    if (t && stage.contains(t)) { ev.preventDefault(); scrollTo({ top: retired ? 0 : runway(), behavior: "smooth" }); }
+  });
+  /* the name in the top bar always goes home to the cover, from anywhere on the page; the cover closes as the page
+     scrolls up to it */
+  document.querySelector(".mast__mark").addEventListener("click", function (ev) {
+    ev.preventDefault();
+    if (bookMode()) {
+      homing = true; clearTimeout(homeT); homeT = setTimeout(function () { homing = false; }, 4000);
+      unretire();
+    }
+    scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  });
+  /* Arriving back from a case study (Back, or its "All work" link to #w-<project>) lands in the book, not on the cover */
+  var back = window.__lbBack, backY = back ? +(sessionStorage.getItem("lb3-y") || 0) : 0, backR = back && sessionStorage.getItem("lb3-r") === "1",
+      hashT = /^#(w-[a-z]+|work)$/.test(location.hash) && document.querySelector(location.hash === "#work" ? "#w-mensio" : location.hash);
+  function landY() {
+    if (back && (backR || backY > 4)) return backY;
+    if (retired) return hashT.getBoundingClientRect().top + scrollY;
+    return bookMode() && stage.contains(hashT) ? runway() + 4 : hashT.getBoundingClientRect().top + scrollY;
+  }
+  function land() { noSmooth(function () { scrollTo(0, landY()); }); }
+  if ((back && (backR || backY > 4)) || hashT) {
+    touched = true; sig.classList.add("is-written");
+    window.__lbHold = Date.now() + 1200;  // the panels rest on their final frames while the page turns back
+    if ((back && backR) || (!back && hashT)) retire();  // coming back to an opened book: no cover to fall back into
+    land();
+    addEventListener("load", function () { if (Math.abs(scrollY - landY()) > 4) land(); onScroll(); });  // after the browser's own jump to the anchor
+  }
+  addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); onScroll();
+
+  /* Each panel's device plays the live landing's animation when the panel comes into view, using the landing's own
+     switch (data-active on .cx-img), and rests on its final frame. Hovering a panel whose run has finished replays it. */
+  var LEN = { mensio: 13000, apple: 9000, omni: 16500, procense: 5000 }; // ms, about one run of each card
+  function shotOf(el) { return el.querySelector(".cx-img"); }
+  function play(el) {
+    var shot = shotOf(el); if (!shot || reduce) return;
+    if (Date.now() < (window.__lbHold || 0)) { el.dataset.t0 = 0; return; }  // just back from a case study: stay on the final frame
+    shot.setAttribute("data-active", "false");
+    requestAnimationFrame(function () { shot.setAttribute("data-active", "true"); el.dataset.t0 = Date.now(); });
+  }
+  var io = "IntersectionObserver" in window && new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var shot = shotOf(e.target);
+      if (e.isIntersecting) { if (firstSpread.indexOf(e.target) > -1 && !open) return; if (shot.getAttribute("data-active") !== "true") play(e.target); }
+      else shot.setAttribute("data-active", "false");
+    });
+  }, { threshold: .55 });
+
+  /* tilt: the device eases toward the cursor (up to 7deg across, 4deg up and down) and the glare slides across the glass;
+     wide screens with a mouse only, and never with reduced motion */
+  var canTilt = fine && !reduce && matchMedia("(min-width: 861px)").matches;
+  /* real depth (prototype): extra layers for the Mensio laptop and the Procense tablet, only where the tilt runs */
+  if (canTilt) {
+    var D3 = function (cls, kids) { var e = document.createElement("span"); e.className = cls; e.setAttribute("aria-hidden", "true"); (kids || []).forEach(function (k) { e.appendChild(k); }); return e; };
+    [].forEach.call(document.querySelectorAll(".look .dev :is(.md, .od, .aq-lap)"), function (md) {
+      var lid = md.querySelector(":scope > :is(.md-lid, .od-lid, .aq-lid)"), look = md.closest(".look");
+      if (!lid) return;
+      look.classList.add("d3", "d3-lap");
+      /* MacBook Pro 16": lid back and edges, then the deck with its hinge, keyboard, speakers, trackpad, thumb notch,
+         and the base's sides (with ports, in mm from the hinge) and front (sizes: make_macbook.py) */
+      var P = function (cls, top) { var e = D3("d3-port " + cls); e.style.top = "calc(" + top + " * var(--mm))"; return e; };
+      ["d3-lidback", "d3-lidedge d3-lidedge--l", "d3-lidedge d3-lidedge--r", "d3-lidtop"].forEach(function (c) { md.insertBefore(D3(c), lid); });
+      md.insertBefore(D3("d3-floor"), lid);
+      md.insertBefore(D3("d3-deck", [D3("d3-cham d3-cham--l"), D3("d3-cham d3-cham--r"),
+        D3("d3-side d3-side--l", [D3("d3-port d3-port--ms"), P("d3-port--tb", 46), P("d3-port--tb", 64), P("d3-port--hp", 118)]),
+        D3("d3-side d3-side--r", [P("d3-port--hdmi", 30), P("d3-port--tb", 58), P("d3-port--sd", 80)]),
+        D3("d3-front"), D3("d3-hinge"), D3("d3-spk d3-spk--l"), D3("d3-keys"), D3("d3-spk d3-spk--r"), D3("d3-pad"), D3("d3-notch")]), lid);
+    });
+    /* the camera's eye level = the hinge: the perspective origin sits on it, so at rest the deck is edge-on */
+    var eyeLevel = function () {
+      [].forEach.call(document.querySelectorAll(".look.d3-lap .dev"), function (d) {
+        var hinge = d.querySelector(".d3-hinge"); if (!hinge) return;
+        d.style.transformOrigin = "";
+        var a = d.getBoundingClientRect(), h = hinge.getBoundingClientRect();
+        d.style.transformOrigin = "50% " + ((h.top - a.top) / a.height * 100).toFixed(2) + "%";
+      });
+    };
+    eyeLevel(); addEventListener("resize", eyeLevel); addEventListener("load", eyeLevel);
+    var po = document.querySelector('#w-procense .ph-obj');
+    if (po) {
+      document.getElementById("w-procense").classList.add("d3");
+      /* Surface Pro: its shadow, then the aluminium edge as body-shaped slices from the back to the glass (make_surface.py) */
+      po.insertBefore(D3("d3-shadow"), po.firstChild);
+      for (var i = 9; i >= 1; i--) po.insertBefore(D3("sp-slice sp-slice--" + i), po.querySelector(".ph-bezel"));
+    }
+  }
+  function tilt(el, x, y) {
+    if (!canTilt) return;
+    var d = el.querySelector(".dev"), st = el._tilt || (el._tilt = { x: 0, y: el.classList.contains("d3-lap") ? -.5 : 0, tx: 0, ty: 0, raf: 0 });
+    st.tx = x; st.ty = y;
+    if (st.raf) return;
+    (function step() {
+      st.x += (st.tx - st.x) * .08; st.y += (st.ty - st.y) * .08;
+      var k = el.classList.contains("d3-lap") ? 1.3 : el.classList.contains("d3") ? 1.6 : 1;  /* the 3D devices turn further, so their depth shows (up and down stays within 6.4deg, so the camera never drops below the open laptop's deck) */
+      d.style.setProperty("--ry", (st.x * 14 * k).toFixed(3) + "deg");
+      d.style.setProperty("--rx", (el.classList.contains("d3-lap") ? -(st.y + .5) * 10 : -st.y * 8 * k).toFixed(3) + "deg");  /* laptops only ever look down onto the deck, from level at rest */
+      d.style.setProperty("--tx", st.x.toFixed(4)); d.style.setProperty("--ty", st.y.toFixed(4));
+      d.style.setProperty("--gx", (.5 - st.x * .9).toFixed(3));
+      st.raf = Math.abs(st.tx - st.x) + Math.abs(st.ty - st.y) > .001 ? requestAnimationFrame(step) : 0;
+    })();
+  }
+
+  /* About: the card holder tilts like the devices; hovering the spread slides the ID card out, the button toggles it */
+  var chLook = document.querySelector(".ch-look"), ch = chLook && chLook.querySelector(".ch"), chBtn = chLook && chLook.querySelector(".ch-btn");
+  if (ch) {
+    var chOut = false, chLabel = chBtn.querySelector(".sr");
+    var setOut = function (v) {
+      if (v === chOut) return; chOut = v;
+      ch.classList.toggle("is-out", v); ch.classList.toggle("is-in", !v);
+      chBtn.setAttribute("aria-pressed", String(v));
+      chLabel.textContent = v ? "Put Serena’s ID card back in its holder" : "Take Serena’s ID card out of its holder";
+    };
+    chBtn.addEventListener("click", function () { setOut(!chOut); });
+    if (canTilt) chLook.classList.add("d3");
+    if (fine) {
+      chLook.addEventListener("mouseenter", function () { setOut(true); });
+      chLook.addEventListener("mouseleave", function () { setOut(false); tilt(chLook, 0, 0); });
+      chLook.addEventListener("mousemove", function (e) { var r = chLook.getBoundingClientRect(); tilt(chLook, (e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5); });
+    }
+  }
+
+  looks.forEach(function (el) {
+    if (io) io.observe(el);
+    if (!fine) return;
+    el.addEventListener("mouseenter", function () {
+      if (Date.now() - (+el.dataset.t0 || 0) > (LEN[el.dataset.anim] || 10000)) play(el);
+    });
+    el.addEventListener("mouseleave", function () { tilt(el, 0, el.classList.contains("d3-lap") ? -.5 : 0); });
+    el.addEventListener("mousemove", function (e) {
+      var r = el.getBoundingClientRect();
+      tilt(el, (e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5);
+    });
+  });
+})();
+</script>
+<script>/*anim-js*/
+
+  // Procense card: rest on the final frame; replay the hero animation whenever the card becomes the active card
+  (function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('[data-phc]').forEach(function (ph) {
+      var shot = ph.closest('[data-active], .cx-img'); if (!shot) return;
+      var imgs = [].slice.call(ph.querySelectorAll('img')).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; });
+      var ready = Promise.race([Promise.all(imgs.concat([document.fonts ? document.fonts.ready : 0])), new Promise(function (r) { setTimeout(r, 1500); })]);
+      function active() { return shot.getAttribute('data-active') === 'true'; }
+      function play() {
+        ph.classList.remove('ph--anim', 'is-play'); void ph.offsetWidth; ph.classList.add('ph--anim');
+        ready.then(function () { requestAnimationFrame(function () { if (active()) ph.classList.add('is-play'); }); });
+      }
+      function rest() { ph.classList.remove('ph--anim', 'is-play'); }
+      new MutationObserver(function () { if (active()) { if (!ph.classList.contains('ph--anim')) play(); } else rest(); })
+        .observe(shot, { attributes: true, attributeFilter: ['data-active'] });
+      if (active()) play();
+    });
+  })();
+
+  // OmniSynkAI card: rest on the final frame; play the hero animation once whenever the card becomes the active card
+  (function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('[data-ohc]').forEach(function (oh) {
+      var shot = oh.closest('.cx-img'); if (!shot) return;
+      var srcs = {}; [].forEach.call(oh.querySelectorAll('.oh-c'), function (e) { var m = e.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/); if (m) srcs[m[1]] = 1; });
+      var ready;
+      function load() { return ready || (ready = Promise.race([Promise.all(Object.keys(srcs).map(function (s) { var i = new Image(); i.src = s; return i.decode ? i.decode().catch(function () {}) : 0; })), new Promise(function (r) { setTimeout(r, 2500); })])); }
+      function active() { return shot.getAttribute('data-active') === 'true'; }
+      function play() {
+        oh.classList.remove('oh--anim', 'is-play'); void oh.offsetWidth; oh.classList.add('oh--anim');
+        load().then(function () { requestAnimationFrame(function () { if (active()) oh.classList.add('is-play'); }); });
+      }
+      function rest() { oh.classList.remove('oh--anim', 'is-play'); }
+      new MutationObserver(function () { if (active()) { if (!oh.classList.contains('oh--anim')) play(); } else rest(); })
+        .observe(shot, { attributes: true, attributeFilter: ['data-active'] });
+      if (active()) play();
+    });
+  })();
+
+  // Apple card: rest on the final frame; play once whenever the card becomes the active card
+  (function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('[data-aqc]').forEach(function (aq) {
+      var shot = aq.closest('.cx-img'); if (!shot) return;
+      function active() { return shot.getAttribute('data-active') === 'true'; }
+      function play() { aq.classList.remove('aq--anim', 'is-play'); void aq.offsetWidth; aq.classList.add('aq--anim'); requestAnimationFrame(function () { if (active()) aq.classList.add('is-play'); }); }
+      function rest() { aq.classList.remove('aq--anim', 'is-play'); }
+      new MutationObserver(function () { if (active()) { if (!aq.classList.contains('aq--anim')) play(); } else rest(); })
+        .observe(shot, { attributes: true, attributeFilter: ['data-active'] });
+      if (active()) play();
+    });
+  })();
+
+  // Mensio animation rig: one 13.6s clock; render(t) sets every element, so pausing holds the exact frame
+  window.mhRig = function (hero) {
+    var T = 13600, FINAL = 12000;
+    var chars = [].slice.call(hero.querySelectorAll('.mh-c')), card = hero.querySelector('.mh-q'), line = hero.querySelector('.mh-q__t'), caret = null;
+    var cam = hero.querySelector('[data-cam]'), dim = hero.querySelector('[data-dim]'), modal = hero.querySelector('[data-modal]'), page = hero.querySelector('[data-page]'), press = hero.querySelector('[data-press]'), edit = hero.querySelector('[data-edit]');
+    var g = {}; [].forEach.call(hero.querySelectorAll('.mh-g'), function (e) { g[e.dataset.f] = e; });
+    var ph = {}, glow = {}, mask = {};
+    ['m', 'd', 'g', 'f'].forEach(function (k) { ph[k] = hero.querySelector('[data-ph="' + k + '"]'); glow[k] = hero.querySelector('[data-glow="' + k + '"]'); mask[k] = hero.querySelector('[data-mask="' + k + '"]'); });
+    // Each phrase is marked (a 380ms sweep) once its step is in view; its chip fades in 380ms later. Grouping has no phrase.
+    var HL = { m: 2750, d: 4150, g: 5550, f: 6950 }, CHIPIN = 380;
+    var STEPS = ['metrics-empty', 'metrics', 'date-range', 'data-grouping', 'filters', 'review'], IN = { 'metrics-empty': 1900, 'metrics': 2550, 'date-range': 3900, 'data-grouping': 5300, 'filters': 6700, 'review': 8150 };
+    // Camera (screen units: cqw of the screen, 64.641 tall; the page runs to 71.1): zoom 1 -> 1.35 on the modal's top (chips and step), pan to its footer, back to 1
+    var SH = 64.641, PH = 71.111, S1 = 1.35, MT = 1.74, MB = 1.74 + 71.32 * 1138 / 1200;
+    function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    function ease(v) { return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; }
+    function render(t) {
+      // Typing: a character every 30ms from 0.3s, each fading in over 45ms; the caret sits on the last settled one, blinks, then goes
+      var CH = 30, T0 = 300, n = chars.length, done = T0 + n * CH, out = t >= 13300, endF = 1 - cl((t - 12900) / 400);
+      chars.forEach(function (c, i) { c.style.opacity = out ? 0 : cl((t - T0 - i * CH) / 45); });
+      var ci = Math.max(0, Math.min(n - 1, Math.floor((t - T0) / CH) - 1)), cn = t >= T0 && t < 2600 && !out ? chars[ci] : null;
+      if (cn !== caret) { if (caret) caret.classList.remove('is-caret'); if (cn) cn.classList.add('is-caret'); caret = cn; }
+      card.classList.toggle('is-done', t >= done); line.style.opacity = endF;
+      ['m', 'd', 'f'].forEach(function (k) { ph[k].style.setProperty('--hl', ease(cl((t - HL[k]) / 380)).toFixed(3)); });
+      // Guided Setup opens over the dimmed page; it closes (with the dim) as the chart page appears
+      var min = ease(cl((t - 1900) / 420)), mout = ease(cl((t - 9850) / 400)), mo = t < 1900 || t >= 10250 ? 0 : min * (1 - mout);
+      modal.style.opacity = mo; modal.style.transform = 'translateY(' + ((1 - min) * 1.2).toFixed(2) + 'cqw) scale(' + (1 - .03 * mout).toFixed(4) + ')';
+      dim.style.opacity = (min * (1 - mout)).toFixed(3);
+      page.style.opacity = (ease(cl((t - 9950) / 450)) * (1 - cl((t - 12900) / 400))).toFixed(3);
+      // Steps: the next fades in on top while the current stays fully opaque underneath
+      STEPS.forEach(function (s, i) {
+        var a = IN[s], next = STEPS[i + 1], gone = next ? IN[next] + 260 : Infinity;
+        g[s].style.opacity = i === 0 ? (t < gone ? 1 : 0) : (t < a || t >= gone ? 0 : ease(cl((t - a) / 260)));
+      });
+      ['m', 'd', 'g', 'f'].forEach(function (k) {
+        var c = HL[k] + CHIPIN, v = ease(cl((t - c) / 350));
+        mask[k].style.opacity = 1 - v;
+        var gl = t < c ? 0 : .8 * Math.min(cl((t - c) / 250), 1 - cl((t - c - 250) / 600));
+        glow[k].style.opacity = gl; glow[k].style.transform = 'scale(' + (1.03 - .03 * v) + ')';
+      });
+      edit.style.opacity = t < 1500 ? 0 : Math.min(cl((t - 1500) / 90), 1 - cl((t - 1660) / 160));
+      press.style.opacity = t < 9350 ? 0 : Math.min(cl((t - 9350) / 90), 1 - cl((t - 9510) / 160));
+      // Camera: in on the modal's top, down to its footer on Review, back out as the chart page appears
+      var zin = ease(cl((t - 2250) / 600)), zout = ease(cl((t - 9850) / 550)), S = 1 + (S1 - 1) * zin * (1 - zout);
+      var pan = ease(cl((t - 8650) / 600));
+      var yTop = -(MT - 1) * S, yBot = SH - (MB + 1) * S, ty = yTop + (yBot - yTop) * pan;
+      ty = Math.max(SH - PH * S, Math.min(0, ty)) * zin * (1 - zout); var tx = 50 * (1 - S);  // still before the zoom, back to the top on the pull-back: first and last frames match
+      cam.style.transform = 'translate(' + tx.toFixed(3) + 'cqw,' + ty.toFixed(3) + 'cqw) scale(' + S.toFixed(4) + ')';
+    }
+    hero.mhRender = render;  // lets a frame be checked by hand
+    return { render: render, T: T, FINAL: FINAL };
+  };
+
+  // Mensio landing card: rest on the final frame; play the animation once whenever the card becomes the active card
+  (function () {
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('[data-mhc]').forEach(function (el) {
+      var rig = window.mhRig(el), shot = el.closest('.cx-img'), raf = 0, ready;
+      rig.render(rig.FINAL);
+      if (still || !shot) return;
+      function load() { return ready || (ready = Promise.race([Promise.all([].map.call(el.querySelectorAll('img'), function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })), new Promise(function (r) { setTimeout(r, 2500); })])); }
+      function active() { return shot.getAttribute('data-active') === 'true'; }
+      function rest() { if (raf) cancelAnimationFrame(raf); raf = 0; rig.render(rig.FINAL); }
+      function play() {
+        rest();
+        load().then(function () {
+          if (!active()) return;
+          // Begin where the loop ends (the chart page fading back to the empty state), so there is no cut, then play to the final frame
+          var start = null, LEAD = rig.T - 12900;
+          (function frame(now) { if (start === null) start = now; var e = now - start, t = e < LEAD ? 12900 + e : e - LEAD;
+            if (e >= LEAD && t >= rig.FINAL) { raf = 0; rig.render(rig.FINAL); return; }
+            rig.render(t); raf = requestAnimationFrame(frame); })(performance.now());
+        });
+      }
+      new MutationObserver(function () { if (active()) { if (!raf) play(); } else rest(); }).observe(shot, { attributes: true, attributeFilter: ['data-active'] });
+      if (active()) play();
+    });
+  })();
+
+/*/anim-js*/</script>
+</html>

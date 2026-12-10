@@ -201,7 +201,7 @@ def flow():
 def before_v4():
     """The v3 page against the launch version, in the design-system before/after slider (as in Procense's Tablet-first)."""
     n = _num()
-    ba = before_after(f'assets/screens/00-v3-listing-page-match.jpg{V}',
+    ba = before_after(f'assets/screens/00-v3-listing-page-fit.jpg{V}',
                       'The v3 listing page: a small Autofill link above the title, an AI icon in the description toolbar and an AI Generator button under the images; AI text looks like typed text.',
                       f'assets/screens/{SHOTS["filled"][0]}{V}', SHOTS['filled'][1],
                       'v3: AI in three places, and nothing marks what it wrote.',
@@ -297,7 +297,7 @@ def tldr_story():
         f'<p class="pm-card__summary" id="tl-ann-{i}">{d}</p></div></div></li>'
         for i, (k, t, d, x, y) in enumerate(shots))
     screens = f'<div class="pr-sfig om-tlsfig" data-ann-fig><ol class="pr-tlsc om-tlsc">{rows}</ol></div>'
-    compare = before_after(f'assets/screens/00-v3-listing-page-match.jpg{V}',
+    compare = before_after(f'assets/screens/00-v3-listing-page-fit.jpg{V}',
                            'The v3 listing page: a small Autofill link, AI tools scattered across the page, and AI text that looks typed.',
                            f'assets/screens/{SHOTS["filled"][0]}{V}', SHOTS['filled'][1],
                            'v3: AI in three places, nothing marked.', 'Launch: one entry point, marked AI content, one menu.', w=2000, h=1480)
@@ -334,7 +334,7 @@ TLS_CSS = """
 """
 
 # ---------- content ----------
-SECTIONS = [('overview', 'Overview'), ('problem', 'The problem'), ('role', 'My role'), ('discover', 'Research'), ('concept', 'Concept'),
+SECTIONS = [('overview', 'Overview'), ('problem', 'The problem'), ('discover', 'Research'), ('concept', 'Concept'),
             ('solution', 'The solution'), ('impact', 'Impact &amp; reflection')]
 
 BODY = ''.join([
@@ -351,10 +351,9 @@ BODY = ''.join([
         + '<p class="pm-meta-text om-source">From the team’s seller survey (456 responses), led by UX research.</p>'
         + callout('What the data showed', 'The manual listing process was slow, error-prone and inconsistent, leaving listings hard to discover.')
         + f'<section class="om-ns pm-panel pm-panel--accent" aria-labelledby="om-ns-h"><p class="om-ns__label" id="om-ns-h">{_l("sparkles")}The opportunity</p>'
-          '<p class="om-ns__text">Design an autofill feature that brings AI into the listing flow, helping sellers quickly create compelling, search-friendly listings and raising listing quality across the platform.</p></section>'),
-
-    section('role', 'My role', 'I made autofill findable, clear and easy to steer.',
-        lede('The team had already explored three versions of the listing flow. The same three gaps came up in all of them, and closing them became my focus.')
+          '<p class="om-ns__text">Design an autofill feature that brings AI into the listing flow, helping sellers quickly create compelling, search-friendly listings and raising listing quality across the platform.</p></section>'
+        + '<h3 class="cs-h3" id="role">I made autofill findable, clear and easy to steer.</h3>'
+        + lede('The team had already explored three versions of the listing flow. The same three gaps came up in all of them, and closing them became my focus.')
         + versions()
         + callout('Three gaps', 'Sellers missed autofill, couldn’t tell what it wrote, and wanted more say in the result.')
         + focus()
@@ -399,8 +398,7 @@ BODY = ''.join([
               shot('retoned', 'After a tone change: the new tags are highlighted, and the status invites edits.', [(69.6, 94.0), (22.6, 19.6), (43.0, 94.0)],
                    [('Purple highlights', 'Mark what AI just wrote.'),
                     ('A clear status', 'Invites edits, not blind trust.'),
-                    ('Only what’s new', 'Earlier content returns to plain text.')])
-              + pair(shot('filled', 'Right after autofill, everything AI wrote is highlighted.', size=' om-fig--sm'), ''))
+                    ('Only what’s new', 'Earlier content returns to plain text.')]))
         + sub('control', 'Control', 'I fit the feedback loop to what the AI could do.',
               'Feedback on every field was more than the AI could support, so I narrowed it to three actions in one menu.',
               shot('menu', 'More options in the title bar: regenerate, change tone or clear fields.', [(85.6, 25.5), (86.0, 32.7), (71.4, 29.1)],

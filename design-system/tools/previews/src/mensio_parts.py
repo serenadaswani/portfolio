@@ -63,9 +63,12 @@ def stickies():
             '<div id="ms-board-view"><ul class="ms-board__raw" data-raw hidden aria-label="Raw notes"></ul>'
             f'<div class="ms-board__groups" data-groups><div class="ms-ins" role="group" aria-label="Choose a finding" hidden>{picks}</div>{clusters}</div></div></div>')
 
-def callout(label, text):
-    """Key statement callout (Panel --tonal --callout): a small label over an h4-size line. Used for the Insight and the Design goal."""
-    return f'<aside class="pm-panel pm-panel--tonal pm-panel--callout ms-qi"><p class="ms-qi__k">{label}</p><p class="ms-qi__t">{text}</p></aside>'
+def callout(label, text=None):
+    """Key statement callout (Panel --tonal --callout): a small label over an h4-size line. Used for the Insight and the Design goal.
+    Pass a list of (label, text) pairs to stack several statements in one callout."""
+    rows = label if text is None else [(label, text)]
+    return ('<aside class="pm-panel pm-panel--tonal pm-panel--callout ms-qi">'
+            + ''.join(f'<p class="ms-qi__k">{k}</p><p class="ms-qi__t">{t}</p>' for k, t in rows) + '</aside>')
 
 def annotated(img, w, h, alt, notes, caption, pid, start=0):
     """An annotated screen, as on Procense's final screens: note cards (three across from a 720px stage) above the image,
@@ -183,11 +186,16 @@ TURNS = [('paths', 'Three separate flows', 'Three paths became two', 'Presets, G
          ('six', 'Six-step flow', 'Six steps became five', 'We moved scheduling to the nav bar to keep the modal focused on building a chart.', _scene_six,
           'A six-step wizard in a modal; the Schedule step lifts out and moves up into the page header as Schedule Report, and Review becomes step 5.')]
 
+EX_TABS = ['Two paths', 'A modal', 'Five steps']  # tab labels for the three key turns
+
 def explore(n0):
     """Three rows: an animated, reconstructed wireframe (explored → final) and the key turn beside it. n0 = first figure number."""
-    out = '<div class="ms-exs" data-exs>'
+    tabs = ''.join(f'<button type="button" class="pm-tabs__tab" aria-pressed="{"true" if i == 0 else "false"}" data-at="{i}"><span class="pm-meta-text">{i + 1}</span>{EX_TABS[i]}</button>'
+                   for i in range(len(TURNS)))
+    out = ('<div class="ms-exs ms-at" data-exs data-at><div class="pm-tabs pm-tabs--segmented ms-seg2 ms-at__tabs"><div class="pm-tabs__list" role="group" aria-label="Key turn">'
+           + tabs + '</div></div>')
     for i, (key, label, t, d, scene, alt) in enumerate(TURNS):
-        out += (f'<figure class="ms-ex"><div class="ms-ex__fig"><div class="pm-frame__stage ms-ex__stage">'
+        out += (f'<figure class="ms-ex ms-at__p" data-at-p="{i}"{"" if i == 0 else " hidden"}><div class="ms-ex__fig"><div class="pm-frame__stage ms-ex__stage">'
                 f'<div class="ms-ex__top"><span class="ms-ex__state" aria-hidden="true"><span class="ms-ex__s1">Explored</span><span class="ms-ex__s2">Final</span></span>'
                 f'<span class="pm-badge pm-badge--meta">Reconstructed</span></div>'
                 f'<div class="ms-ex__wf"><div class="ms-wf ms-wf--{key}" role="img" aria-label="{alt}">{scene()}</div></div></div>'
@@ -422,6 +430,8 @@ MP_CSS = r"""
 
 /* Navigating the mess: animated wireframes (explored → final), the key turn beside each from 768px */
 .ms-exs { display: grid; gap: var(--space-8); }
+.ms-exs.ms-at { gap: 0; }
+.ms-qi__t + .ms-qi__k { margin-top: var(--space-5); }
 .ms-ex { margin: 0; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: center; }
 @container (min-width: 768px) { .ms-ex { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-8); } }
 .ms-ex__txt p { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); color: var(--color-text-secondary); text-wrap: pretty; }

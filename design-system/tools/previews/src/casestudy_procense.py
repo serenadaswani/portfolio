@@ -185,10 +185,14 @@ PORTRAIT = ['portrait-batch-information', 'portrait-sop-step', 'portrait-all-ste
 
 def portrait(n):
     """The four key screens on a portrait tablet, two by two (stacked on phones). Each opens in the lightbox."""
-    cells = ''.join(f'<div class="pr-pt" data-lb-item data-lb-caption="Fig. {n:02d}. {TS.screen(sid)["label"]} on a portrait tablet.">'
-                    f'<p class="pr-slabel">{TS.screen(sid)["label"]}</p>' + TS.render(sid, frame=True)
-                    + expand(f'{TS.screen(sid)["label"]}, portrait') + '</div>' for sid in PORTRAIT)
-    return (f'<figure class="pm-frame"><div class="pm-frame__stage pr-stage pr-pts">{cells}</div>'
+    tabs = ''.join(f'<button type="button" class="pm-tabs__tab" aria-pressed="{"true" if i == 0 else "false"}" data-ptab="{i}">{TS.screen(sid)["label"]}</button>'
+                   for i, sid in enumerate(PORTRAIT))
+    cells = ''.join(f'<div class="pr-pt" data-ptab-p="{i}" data-lb-item data-lb-caption="Fig. {n:02d}. {TS.screen(sid)["label"]} on a portrait tablet."{"" if i == 0 else " hidden"}>'
+                    + TS.render(sid, frame=True)
+                    + expand(f'{TS.screen(sid)["label"]}, portrait') + '</div>' for i, sid in enumerate(PORTRAIT))
+    return ('<figure class="pm-frame"><div class="pm-frame__stage pr-stage pr-pts" data-ptabs>'
+            '<div class="pm-tabs pm-tabs--segmented pr-ptabs"><div class="pm-tabs__list" role="group" aria-label="Portrait screen">' + tabs + '</div></div>'
+            f'{cells}</div>'
             f'<figcaption class="pm-frame__caption"><span class="pm-frame__index">Fig. {n:02d}</span>'
             '<span>The same flow on a portrait tablet. Navigation moves behind a menu, the stepper names only the current step, the All steps drawer widens to fill the screen, and fields reflow into fewer columns.</span></figcaption></figure>')
 
@@ -205,14 +209,27 @@ def web_vs_tablet(n):
             f'<figcaption class="pm-frame__caption"><span class="pm-frame__index">Fig. {n:02d}</span>'
             '<span>Batch information on the web and on a tablet. Drag the divider, or use Before and After, to compare.</span></figcaption></figure>')
 
-def screen_rows(start):
+FULL = ['landscape-forms-dashboard', 'landscape-sop-step', 'landscape-qc-tests']  # annotated, full width
+GROUPED = ['landscape-batch-information', 'landscape-special-precautions', 'landscape-all-steps-drawer']  # side by side
+
+def grouped(n):
+    """The supporting screens side by side in one figure (stacked in a narrow column); each opens in the lightbox."""
+    caps = {sid: cap for sid, cap, _ in SCREENS}
+    cells = ''.join(f'<div class="pr-pt pr-gp__c" data-lb-item data-lb-caption="Fig. {n:02d}. {caps[sid]}">'
+                    f'<p class="pr-slabel">{TS.screen(sid)["label"]}</p>' + TS.render(sid, frame=True)
+                    + expand(TS.screen(sid)['label']) + f'<p class="pr-gp__cap">{caps[sid]}</p></div>' for sid in GROUPED)
+    return (f'<figure class="pm-frame"><div class="pm-frame__stage pr-stage pr-gp">{cells}</div>'
+            f'<figcaption class="pm-frame__caption"><span class="pm-frame__index">Fig. {n:02d}</span>'
+            '<span>Around the core flow: the first two steps, and the All steps drawer, which opens over any step.</span></figcaption></figure>')
+
+def screen_rows(start, ids=None):
     """Each final screen full width in its figure stage: label, tablet frame with numbered annotation buttons, then the
     three pattern cards inside the same stage (across on wide screens, stacked on narrow ones). The screen is a
     TabletScreen (tablet_screen.py): its middle scrolls, and badges inside the scroll area move with the content.
     Hovering or focusing a badge lifts its card; hovering or focusing a card shows its badge's hover state; clicking a
     card's title scrolls its badge into view and flashes it. No selected state."""
     out = ''
-    for k, (sid, cap, notes) in enumerate(SCREENS):
+    for k, (sid, cap, notes) in enumerate([x for x in SCREENS if ids is None or x[0] in ids]):
         n = start + k
         label = TS.screen(sid)['label']
         slug = sid
@@ -239,7 +256,7 @@ def shot(art, cap, n, zoom=False):
 
 # ---------- content ----------
 SECTIONS = [('overview', 'Overview'), ('problem', 'The problem'), ('discovery', 'Approach'), ('goals', 'Design goals'), ('ideation', 'Ideation'),
-            ('tablet', 'Tablet-first'), ('solution', 'The solution'), ('portrait', 'Portrait'), ('feedback', 'User feedback'), ('reflection', 'Impact &amp; reflection')]
+            ('tablet', 'Tablet-first'), ('solution', 'The solution'), ('reflection', 'Impact &amp; reflection')]
 
 # Results Procense reported at Dr. Squatch (procense.ai/case-study/dr-squatch, read 2026-11-17): 30 minutes saved per batch
 # (10% faster batch execution), 100% automated traceability, 100% data accuracy. They cover the whole platform, so the page
@@ -295,14 +312,12 @@ BODY = ''.join([
 
     section('solution', 'The solution', 'Two paper forms became one guided flow.',
         lede('The final design starts from a forms dashboard, then merges both paper forms into one guided flow of four steps: batch information, special precautions, the manufacturing steps, then the quality tests. Each screen shows only what that step needs, so operators can keep their attention on the batch.')
-        + screen_rows(5)),
-
-    section('portrait', 'Portrait', 'It works however the tablet is held.',
-        lede('Operators flip tablets between landscape and portrait as they move around the line, so every screen reflows. Navigation tucks behind a menu, the stepper names only the current step, and fields wrap into fewer columns without losing any controls.')
-        + portrait(11)),
-
-    section('feedback', 'User feedback', 'A quality manager’s review cut even more typing.',
-        lede('We reviewed the first design of the quality test form with a quality manager, section by section, and their feedback led to two changes.')
+        + screen_rows(5, FULL[:1]) + grouped(6) + screen_rows(7, FULL[1:])
+        + '<h3 class="cs-h3">It works however the tablet is held.</h3>'
+        + lede('Operators flip tablets between landscape and portrait as they move around the line, so every screen reflows. Navigation tucks behind a menu, the stepper names only the current step, and fields wrap into fewer columns without losing any controls.')
+        + portrait(9)
+        + '<h3 class="cs-h3">A quality manager’s review cut even more typing.</h3>'
+        + lede('We reviewed the first design of the quality test form with a quality manager, section by section, and their feedback led to two changes.')
         + '<div class="cs-pair">'
         + panel('What we heard', '<p>Operators still typed too much, and choosing batch and order numbers from a list added unnecessary steps.</p>', ' pm-panel--tonal', 'p-heard')
         + panel('What we changed', '<p>More fields now fill in automatically from the sample type, and batch and order numbers come straight from Procense instead of a list.</p>', '', 'p-changed')
@@ -541,6 +556,13 @@ JS = r"""
     else offscreen = false;
     window.addEventListener('resize', function () { layout(); line(cur, 0); tick(); });
     layout(); show(0, 0); syncBtn(); tick();
+  });
+
+  // Portrait: segmented tabs show one portrait screen at a time
+  document.querySelectorAll('[data-ptabs]').forEach(function (w) {
+    var bs = [].slice.call(w.querySelectorAll('[data-ptab]')), ps = [].slice.call(w.querySelectorAll('[data-ptab-p]'));
+    bs.forEach(function (b, i) { b.addEventListener('click', function () {
+      bs.forEach(function (x, k) { x.setAttribute('aria-pressed', String(k === i)); }); ps.forEach(function (p, k) { p.hidden = k !== i; }); }); });
   });
 
   // Fig. 1 pain points: hover, focus or tap a number to show its note under the form and highlight that part of the form
@@ -889,6 +911,17 @@ PT_CSS = """
 .pr-tls__cta { margin: 0; }
 
 /* Portrait screens: two by two from a 600px stage, stacked below; each cell opens in the lightbox */
+/* the supporting screens, side by side from a 720px stage */
+.pr-gp { container-type: inline-size; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+@container (min-width: 720px) { .pr-gp { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); } }
+.pr-gp__cap { margin: var(--space-3) 0 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
+@container (max-width: 719px) { .pr-gp .ts { max-width: 520px; } }
+/* portrait: one screen at a time */
+.pr-pts[data-ptabs] { display: flex; flex-direction: column; align-items: center; gap: var(--space-6); }
+.pr-pts[data-ptabs] .pr-pt { max-width: 420px; align-self: center; }
+.pr-pts[data-ptabs] .pr-pt[hidden] { display: none; }
+.pr-ptabs { max-width: 100%; overflow-x: auto; }
+.pr-ptabs .pm-tabs__tab[aria-pressed="true"] { background: var(--color-bg-elevated); box-shadow: var(--shadow-xs); color: var(--color-text-primary); }
 .pr-pts { container-type: inline-size; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 @container (min-width: 600px) { .pr-pts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-5); } }
 .pr-pt { position: relative; min-width: 0; width: 100%; align-self: start; }

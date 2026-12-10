@@ -47,8 +47,8 @@ def panel(title, body, cls='', pid=''):
 
 SECTIONS = [  # id, TOC label (the older Mensio page's structure and labels, 2026-11-30)
     ('overview', 'Overview'), ('assumption', 'Starting assumption'), ('problem', 'The problem'), ('oldbuilder', 'The old builder'), ('interviews', 'Analyst interviews'),
-    ('insight', 'The insight'), ('roadmap', 'Wishlist to roadmap'), ('exploration', 'Navigating the mess'),
-    ('solution', 'The solution'), ('engineering', 'Design × engineering'), ('reflection', 'Impact &amp; reflection')]
+    ('roadmap', 'Wishlist to roadmap'), ('exploration', 'Navigating the mess'),
+    ('solution', 'The solution'), ('reflection', 'Impact &amp; reflection')]
 
 def section(sid, eyebrow, title, body):
     return (f'<section class="cs-section" id="{sid}" aria-labelledby="h-{sid}">'
@@ -83,8 +83,8 @@ QA_COLS = [('To fix', [('P0', 'Save &amp; Fetch stays enabled with no date range
            ('Done', [('P2', 'Stepper spacing differs between steps', 'Guided Setup'), ('P3', 'Preset tags use the wrong text style', 'Presets'), ('P4', 'Icon size in the chart bar', 'Chart bar')])]
 
 BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview artifact C1XbodJG, mensio.html), 2026-11-30
-    section('overview', 'Overview', 'Mensio is a powerful tool that tracks brand exposure across TV and social…',
-        lede('Brands, teams and networks use it for sponsorship and ad intelligence.')
+    section('overview', 'Overview', 'We let customers build their own charts, without an analyst.',
+        lede('Mensio tracks brand exposure across TV and social. Brands, teams and networks use it for sponsorship and ad intelligence…')
         + stats([('185', 'TV networks, every second'), ('2,000+', 'Social handles'), ('13,000+', 'Brand logos'), ('99%+', 'Detection accuracy')], ' pm-stats--sm cs-reach')
         + '<h3 class="cs-h3">…but customers couldn’t get the data out on their own.</h3>'
         + lede('Data Explorer showed every option at once, so customers asked Mensio’s analysts to pull data for them.',
@@ -137,12 +137,11 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
     section('interviews', 'Analyst interviews', 'We studied the analyst workflow to rebuild it for customers.',
         lede('We used Mensio daily and interviewed the two analysts who handled customer requests.')
         + vis(MP.stickies(), 'What analysts told us')
-        # the checklist quote lives in finding 3 on the board; the insight stands alone (Serena, 2026-11-30)
-        + MP.callout('Insight', 'The analysts’ follow-up questions became the structure of the wizard.')),
-
-    section('insight', 'The insight', 'The process lived in analysts’ heads.',
-        lede('Accurate pulls depend on knowing which filters go together, like adding home, neutral and non-game filters with teams. None of it was written down.')
-        + MP.callout('Design goal', 'Have the product ask the questions an analyst would.')),
+        # the checklist quote lives in finding 3 on the board; The insight closes this section (was its own section)
+        + '<h3 class="cs-h3">The process lived in analysts’ heads.</h3>'
+        + lede('Accurate pulls depend on knowing which filters go together, like adding home, neutral and non-game filters with teams. None of it was written down.')
+        + MP.callout([('Insight', 'The analysts’ follow-up questions became the structure of the wizard.'),
+                      ('Design goal', 'Have the product ask the questions an analyst would.')])),
 
     section('roadmap', 'Wishlist to roadmap', 'We merged stakeholder requests and research findings into one roadmap.',
         lede('Stakeholders brought a wishlist. We kept what the interviews backed up.')
@@ -159,10 +158,9 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
     section('solution', 'The solution', 'Six design decisions shaped Guided Setup.',
         vis(MP.bento())
         + sub('Step by step', 'Building a chart, from first click to the finished table.')
-        + vis(MP.guided_steps(), 'Guided Setup, step by step: watch the prototype, or explore each screen')),
-
-    section('engineering', 'Design × engineering', 'We designed within the backend’s rules.',
-        lede('We worked within the backend’s rules for valid chart combinations, asked for a Seasons API, and surfaced features nobody knew existed, like multiple date ranges. With no PM, we ran the roadmap and triaged QA by priority across 14 weeks.')
+        + vis(MP.guided_steps(), 'Guided Setup, step by step: watch the prototype, or explore each screen')
+        + sub('Design × engineering', 'We designed within the backend’s rules.')
+        + lede('We worked within the backend’s rules for valid chart combinations, asked for a Seasons API, and surfaced features nobody knew existed, like multiple date ranges. With no PM, we ran the roadmap and triaged QA by priority across 14 weeks.')
         + CS.qa_board(QA_COLS, compact=True)),
 
     section('reflection', 'Impact &amp; reflection', 'Customers now build their own charts.',
