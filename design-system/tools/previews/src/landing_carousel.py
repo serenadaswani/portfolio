@@ -564,6 +564,6 @@ page = f'''<!doctype html>
 
 <script>{SCRIPT}{PH.CARD_JS}{OH.CARD_JS}{AH.CARD_JS}{MH.RIG_JS}{MH.CARD_JS}</script>
 '''
-out = os.path.join(L.REPO, 'index.html')  # the landing is the site's root page
+out = os.path.join(L.REPO, 'design-system', 'tools', 'previews', '.local', 'landing-carousel.html')  # retired 2026-12-10: the lookbook is the site root now (design-system/tools/lookbook/)
 open(out, 'w').write(page)
 print(len(page))

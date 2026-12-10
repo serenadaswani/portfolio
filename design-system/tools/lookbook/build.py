@@ -1,20 +1,21 @@
-"""Lookbook III (prototype): put the live landing's device animations into the four project panels.
+"""The lookbook (the site's landing, index.html at the root): put the device animations into the four project panels.
 
 Pulls card(), CSS and JS straight from the landing's own hero builders (the same code landing_carousel.py uses),
-so the prototype always shows the real animations. Rerun after changing a hero builder:
+so the landing always shows the real animations. Rerun after changing a hero builder:
 
-    python3 prototypes/lookbook-3/build.py
+    python3 design-system/tools/lookbook/build.py
 
-It rewrites only what sits between the <!--anim:...--> / /*anim*/ markers in index.html.
+It rewrites only what sits between the <!--anim:...--> / /*anim*/ markers in the root index.html (hand-authored otherwise).
 """
 import os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, '..', '..', 'design-system', 'tools', 'previews', 'src')
+ROOT = os.path.join(HERE, '..', '..', '..')
+SRC = os.path.join(ROOT, 'design-system', 'tools', 'previews', 'src')
 sys.path.insert(0, SRC)
 import procense_hero as PH, omnisynkai_hero as OH, apple_public_hero as AH, mensio_hero as MH  # noqa: E402
 
-R = '../../'  # the prototype sits two folders below the site root
+R = ''  # the landing is the site root
 ART = {
     'mensio': MH.card(R + 'mensio/assets/screens/'),
     'apple': AH.card(uid='lb'),
@@ -75,7 +76,7 @@ REAL = f"""
 CSS = '\n'.join([TOKENS, PH.CSS, PH.CARD_CSS, OH.CSS, OH.CARD_CSS, AH.CSS, AH.CARD_CSS, MH.CSS, MH.CARD_CSS, REAL])
 JS = PH.CARD_JS + OH.CARD_JS + AH.CARD_JS + MH.RIG_JS + MH.CARD_JS
 
-p = os.path.join(HERE, 'index.html')
+p = os.path.join(ROOT, 'index.html')
 s = open(p, encoding='utf-8').read()
 for pid, art in ART.items():
     s, n = re.subn(r'(<!--anim:%s-->).*?(<!--/anim-->)' % pid,
@@ -86,4 +87,4 @@ s, n = re.subn(r'(/\*anim-css\*/).*?(/\*/anim-css\*/)', lambda m: m.group(1) + '
 s, n = re.subn(r'(/\*anim-js\*/).*?(/\*/anim-js\*/)', lambda m: m.group(1) + '\n' + JS + '\n' + m.group(2), s, flags=re.S); assert n == 1
 s, n = re.subn(r'(<!--anim-head-->).*?(<!--/anim-head-->)', lambda m: m.group(1) + PH.HEAD + m.group(2), s, flags=re.S); assert n == 1
 open(p, 'w', encoding='utf-8').write(s)
-print('ok: lookbook-3/index.html')
+print('ok: index.html (lookbook animations)')

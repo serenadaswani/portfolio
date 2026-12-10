@@ -1,18 +1,21 @@
-"""Lookbook III (prototype): copy the four built case studies next to the lookbook, with the page-turn transition.
+"""The published case studies: the lookbook's voice over the builders' pages, with the page-turn transition.
 
-The real pages (mensio/, procense/, omnisynkai/, apple/index.html) are untouched. This writes mensio.html,
-procense.html, omnisynkai.html and apple.html into this folder: each the same page with its paths re-pointed from
-here, "All work" and the next-read cards leading to the lookbook's copies, and the cross-document view transition
-(VT, below) that the lookbook's panel opens into. Rerun after rebuilding a case study:
+The case-study builders (casestudy.py, casestudy_procense.py, casestudy_omnisynkai.py, casestudy_apple_public.py) write
+<project>/base.html (git-ignored). This reads each one, restyles it (editorial type, colour plates, play-once motion,
+the cross-document view transition (VT, below) that the landing's panels open into) and writes the published
+<project>/index.html. The unlocked Apple page is encrypted into apple/locked/. Rerun after rebuilding a case study:
 
-    python3 prototypes/lookbook-3/make_cases.py
+    python3 design-system/tools/lookbook/make_cases.py
+
+(Promoted from prototypes/lookbook-3 on 2026-12-10: the pages were first built there, two folders below the root, and
+are still assembled with those paths; to_site() re-points them for <project>/index.html at the end.)
 """
 import json
 import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.join(HERE, '..', '..')
+ROOT = os.path.join(HERE, '..', '..', '..')
 PROJECTS = ['mensio', 'procense', 'omnisynkai', 'apple']
 LOOK_ID = {'mensio': 'w-mensio', 'procense': 'w-procense', 'omnisynkai': 'w-omni', 'apple': 'w-apple'}
 BACK_ID = {'mensio': 'work-mensio', 'procense': 'work-procense', 'omnisynkai': 'work-omni', 'apple': 'work-apple'}
@@ -40,12 +43,13 @@ html.vt-on %(device)s { view-transition-name: vt-device; }%(req)s
 <script>
 /* name the hero's stage and device only for a transition to or from the lookbook */
 (function () {
-  var LB = /lookbook-3\\/(index\\.html)?(#|\\?|$| )/;
+  var CSX = /\\/(mensio|procense|omnisynkai|apple)\\/(index\\.html)?([#?]|$)/;
+  function isLB(u) { return !!u && /\\/(index\\.html)?([#?]|$)/.test(u) && !CSX.test(u); }  /* the landing: the site root */
   function fromOrTo(e) { var a = e.activation || (window.navigation && navigation.activation); if (!a) return false;
-    return LB.test([a.from && a.from.url, a.entry && a.entry.url].join(" ") + " "); }
+    return isLB(a.from && a.from.url) || isLB(a.entry && a.entry.url); }
   /* arriving from the lookbook: the hero starts on the frame the panel left on */
   var a = window.navigation && navigation.activation;
-  window.__fromLb = !!(a && a.from && LB.test(a.from.url + " "));
+  window.__fromLb = !!(a && a.from && isLB(a.from.url));
   addEventListener("pagereveal", function (e) { if (e.viewTransition && fromOrTo(e)) { document.documentElement.classList.add("vt-on"); e.viewTransition.finished.then(function () { document.documentElement.classList.remove("vt-on"); }); } });
   /* arrived from the lookbook: once the page has turned, tell the hero it may play (see REPLAY) */
   addEventListener("pagereveal", function (e) { if (!window.__fromLb) return; var go = function () { window.__lbArrived ? window.__lbArrived() : (window.__lbArrivedPending = true); };
@@ -53,7 +57,7 @@ html.vt-on %(device)s { view-transition-name: vt-device; }%(req)s
   /* leaving for the lookbook, the hero flies into its panel only when the book opens on that panel (Back, Work);
      the name opens the cover, so the page simply turns */
   function toPanel(e) { var a = e.activation; if (!a || !a.entry) return true;
-    return a.navigationType === "traverse" || /#(w-[a-z]+|work)$/.test(a.entry.url) || !LB.test(a.entry.url + " "); }
+    return a.navigationType === "traverse" || /#(w-[a-z]+|work)$/.test(a.entry.url) || !isLB(a.entry.url); }
   addEventListener("pageswap", function (e) {
     if (!e.viewTransition || !fromOrTo(e) || !toPanel(e)) return;
     document.documentElement.classList.add("vt-on");
@@ -103,8 +107,18 @@ for p, k in ANIM.items():
 MENSIO_PATCH = [('    function frame(now) { if (start === null) start = now - at;', '    function frame(now) { if (hero.__hold) { render(rig.FINAL); raf = 0; return; } if (start === null) start = now - at;'), ('      var run = ready && inView && !user && !document.hidden;', '      var run = ready && !hero.__wait && inView && !user && !document.hidden;'), ("    render(0);\n    Promise.all([].map.call(hero.querySelectorAll('img')", "    var fromLb = !!window.__fromLb;\n    if (fromLb && !still) { at = rig.FINAL; ready = false; setTimeout(function () { hero.__wait = false; sync(); }, 900); hero.__wait = true; }\n    render(at);\n    Promise.all([].map.call(hero.querySelectorAll('img')")]
 
 
+def to_site(s):
+    """Re-point a page assembled for prototypes/lookbook-3/<project>.html to its home, <project>/index.html: one folder
+    up instead of two, the landing at the root, and the other case studies in their own folders."""
+    s = s.replace('"../../', '"../').replace("'../../", "'../").replace('(../../', '(../')
+    s = re.sub(r'href="index\.html', 'href="../index.html', s)
+    s = re.sub(r'href="(%s)\.html' % '|'.join(PROJECTS), r'href="../\1/index.html', s)
+    assert 'lookbook-3' not in s and '"../../' not in s
+    return s
+
+
 def build(p):
-    s = open(os.path.join(ROOT, p, 'index.html'), encoding='utf-8').read()
+    s = open(os.path.join(ROOT, p, 'base.html'), encoding='utf-8').read()
     s = s.replace('"../index.html#' + BACK_ID[p], '"index.html#' + LOOK_ID[p])  # All work -> the lookbook, open on this spread
     s = s.replace('"../index.html', '"index.html')
     for q in PROJECTS:
@@ -132,8 +146,9 @@ def build(p):
     if p in ANIM:  # the one-shot heroes: after the page turn lands on the final frame, fade the device and play from the start
         s = s.rstrip() + '\n' + REPLAY.replace('%(k)s', ANIM[p]).replace('%(dev)s', DEVICE[p])
     s = editorial(p, s)
-    open(os.path.join(HERE, p + '.html'), 'w', encoding='utf-8').write(s)
-    print('ok: lookbook-3/%s.html' % p)
+    s = to_site(s)
+    open(os.path.join(ROOT, p, 'index.html'), 'w', encoding='utf-8').write(s)
+    print('ok: %s/index.html' % p)
     return s
 
 
@@ -162,7 +177,8 @@ BACK_ANCHOR = {'mensio': 'w-mensio', 'procense': 'w-procense', 'omnisynkai': 'w-
 
 ED_CSS = """<script>/* arriving from another case study's Next spread: the hero starts on its final frame, as from the book */
 (function () { var a = window.navigation && navigation.activation, f = a && a.from && a.from.url || "", here = location.pathname.split("/").pop();
-  if (/lookbook-3\\/(mensio|procense|omnisynkai|apple)\\.html/.test(f) && f.indexOf(here) < 0 && a.navigationType === "push") window.__fromLb = window.__fromCs = true; })();
+  var CSX = /\\/(mensio|procense|omnisynkai|apple)\\/(index\\.html)?([#?]|$)/, m = CSX.exec(f), h = CSX.exec(location.href);
+  if (m && (!h || m[1] !== h[1]) && a.navigationType === "push") window.__fromLb = window.__fromCs = true; })();
 </script>
 <style>/* lookbook voice: masthead, opening and ending (prototype; make_cases.py) */
 html { overflow-x: clip; scroll-padding-top: 80px; }
@@ -460,7 +476,6 @@ html.vt-next .cs-next__dev :is(.md, .ph-obj, .od) { view-transition-name: vt-dev
 # turning from one case study to the next: name the spread (old page) and the hero (new page), as the lookbook does
 ED_JS = """<script>
 (function () {
-  var CS = /lookbook-3\\/(mensio|procense|omnisynkai|apple)\\.html/;
   var a = window.navigation && navigation.activation, from = a && a.from && a.from.url || "";
   addEventListener("pagereveal", function (e) {
     if (!e.viewTransition || !window.__fromCs) return;
@@ -651,7 +666,7 @@ def plate(p, spec=None):
             '<figcaption>%s</figcaption></figure>\n    ' % (kind, INFO[p][6], img, w, h, alt, cap))
 
 def editorial(p, s, more_from=None):
-    lb = open(os.path.join(HERE, 'index.html'), encoding='utf-8').read()
+    lb = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     wm = re.search(r'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wordmark".*?</symbol></svg>', lb, re.S).group(0)
     name, kinds, year = INFO[p][:3]
 
@@ -745,7 +760,7 @@ def editorial(p, s, more_from=None):
 
 
 
-APPLE_OUT = os.path.join(HERE, 'apple-locked')
+APPLE_OUT = os.path.join(ROOT, 'apple', 'locked')  # replaces apple_lock.py's copy: same password and salt, so saved unlocks still work
 
 
 def build_apple_full(public):
@@ -779,7 +794,7 @@ def build_apple_full(public):
     s = editorial('apple', s, more_from=public)
     anchor = '<span class="pm-tooltip-anchor">'
     assert anchor in s
-    s = s.replace(anchor, AL.LOCK_BTN + anchor, 1) + AL.LOCK_JS
+    s = to_site(s.replace(anchor, AL.LOCK_BTN + anchor, 1) + AL.LOCK_JS)
     paths = sorted(set(re.findall(r'(?<![/\w.-])assets/[A-Za-z0-9_./-]+\.(?:jpg|jpeg|png|webp|mp4|svg|gif)', s)))
     s = re.sub(r'(?<![/\w.-])(assets/[A-Za-z0-9_./-]+\.(?:jpg|jpeg|png|webp|mp4|svg|gif))\?v=\d+', r'\1', s)
     datas = [open(os.path.join(ROOT, 'apple', q), 'rb').read() for q in paths]
@@ -799,14 +814,11 @@ def build_apple_full(public):
     page = json.dumps({'html': s, 'files': files}, ensure_ascii=False).encode('utf-8')
     blob = AL.seal(page, kb); AL._unseal_check(blob, kb, page)
     open(os.path.join(APPLE_OUT, 'page.bin'), 'wb').write(salt + blob)
-    print('ok: lookbook-3/apple-locked/ (unlocked Apple page, encrypted; %d assets)' % len(files))
+    print('ok: apple/locked/ (unlocked Apple page, encrypted; %d assets)' % len(files))
     return True
 
 
 pages = {}
 for p in PROJECTS:
     pages[p] = build(p)
-if build_apple_full(pages['apple']):   # apple.html's unlock opens the lookbook's styled copy
-    f = os.path.join(HERE, 'apple.html'); a = open(f, encoding='utf-8').read()
-    assert a.count("'../../apple/locked/'") == 1
-    open(f, 'w', encoding='utf-8').write(a.replace("'../../apple/locked/'", "'apple-locked/'"))
+build_apple_full(pages['apple'])   # apple/index.html's owner unlock opens the styled copy in apple/locked/

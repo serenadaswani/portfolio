@@ -20,3 +20,10 @@ mensio/Figma/**/*.zip
 
 # Full-size personal photos (only the cropped portrait in assets/about/ is published)
 /IMG_*
+
+# Intermediate case-study pages (built by the casestudy*.py builders, read by design-system/tools/lookbook/make_cases.py,
+# which writes the published <project>/index.html)
+/mensio/base.html
+/procense/base.html
+/omnisynkai/base.html
+/apple/base.html

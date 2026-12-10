@@ -544,7 +544,7 @@ def render(p):
     open(os.path.join(REPO, p['out']), 'w').write(page)
     return page
 
-MENSIO = dict(page_title='Mensio Case Study', out='mensio/index.html', sections=SECTIONS, body=BODY,
+MENSIO = dict(page_title='Mensio Case Study', out='mensio/base.html', sections=SECTIONS, body=BODY,
     header=f'''  <header class="cs-head">
     <p class="pm-card__eyebrow"><span class="pm-meta-text">2026</span> · Mensio</p>
     <h1 class="cs-title">Redesigning Mensio’s custom chart builder for <span class="cs-nowrap">self-serve</span> data analysis</h1>

@@ -624,7 +624,7 @@ CSS = r"""
 @keyframes om-land { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(2.2); } }
 """
 
-OMNI = dict(page_title='OmniSynkAI Case Study', out='omnisynkai/index.html', sections=SECTIONS, body=BODY, header=HEADER, tldr=TLDR,
+OMNI = dict(page_title='OmniSynkAI Case Study', out='omnisynkai/base.html', sections=SECTIONS, body=BODY, header=HEADER, tldr=TLDR,
             css=FLOW_CSS + MK_CSS + LB_CSS + BA_CSS + CSS + CP.PT_CSS + TLS_CSS + OH.CSS, js=FLOW_JS + ANN_JS + LB_JS + BA_JS + VIDEO_JS + TL_JS + OH.JS,
             hero=OH.html(I=I), tldr_after=tldr_story())
 

@@ -8,12 +8,12 @@ and its bottom 4.15u is cropped (the action bar, which sits below the cut), and 
 the paper form keeps its full sheet while it plays. The device is moved down by half the crop so it stays centred.
 The page script adds the depth layers (.sp-slice, .d3-shadow) only where the tilt runs. Rerun after changing anything:
 
-    python3 prototypes/lookbook-3/make_surface.py
+    python3 design-system/tools/lookbook/make_surface.py
 """
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PAGE = os.path.join(HERE, 'index.html')
+PAGE = os.path.join(HERE, '..', '..', '..', 'index.html')  # the lookbook landing at the site root
 
 SCR_MM = (274.0, 182.7)            # display, active area
 BODY_MM = (287.0, 208.7, 9.3)      # width, height, thickness

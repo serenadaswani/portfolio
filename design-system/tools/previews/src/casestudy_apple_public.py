@@ -176,7 +176,7 @@ NDA_JS = r"""
   })();
 """.replace('__STORE__', STORE).replace('__IT__', str(ITERATIONS))
 
-PAGE = dict(page_title='QA Reporting Case Study', out='apple/index.html', sections=[('overview', 'Overview')], body=BODY, header=HEADER, tldr=TLDR,
+PAGE = dict(page_title='QA Reporting Case Study', out='apple/base.html', sections=[('overview', 'Overview')], body=BODY, header=HEADER, tldr=TLDR,
             css=AQ.CSS + CSS, js=AQ.JS + NDA_JS, hero=AQ.html(I=I), head_extra=HEAD, tldr_after=VEIL)
 
 if __name__ == '__main__':

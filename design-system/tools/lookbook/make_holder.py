@@ -11,13 +11,13 @@ the page's main script). Sizes are millimetres (--mm is set from the panel's wid
   then forward and down to lie over the holder, centred on it; it goes back the same way.
 Rerun after changing anything here:
 
-    python3 prototypes/lookbook-3/make_holder.py
+    python3 design-system/tools/lookbook/make_holder.py
 """
 import os
 from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PAGE = os.path.join(HERE, 'index.html')
+PAGE = os.path.join(HERE, '..', '..', '..', 'index.html')  # the lookbook landing at the site root
 
 W, H, R = 100.0, 76.0, 4.5
 LIP_A, LIP_B = 10.6, 21.3

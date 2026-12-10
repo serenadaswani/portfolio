@@ -6,13 +6,13 @@ published dimensions and scaled from the lid: the flat art's lid (rim included) 
 the deck, hinge, base sides, ports, front edge, keyboard, speakers and trackpad are added around it by the page script
 (.d3-* elements). Rerun after changing anything here:
 
-    python3 prototypes/lookbook-3/make_macbook.py
+    python3 design-system/tools/lookbook/make_macbook.py
 """
 import os
 from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PAGE = os.path.join(HERE, 'index.html')
+PAGE = os.path.join(HERE, '..', '..', '..', 'index.html')  # the lookbook landing at the site root
 
 W, D, T_BASE, T_LID = 355.7, 248.1, 10.5, 6.3  # body width and depth, base and lid thickness (16.8 mm closed)
 OPEN = 90       # lid opening in degrees (the deck turns 180 - OPEN about the hinge). At rest the camera is level with

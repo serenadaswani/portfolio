@@ -932,7 +932,7 @@ PT_CSS = """
 .pr-stage .cs-ba__side p { max-width: 30ch; }
 """
 
-PROCENSE = dict(page_title='Procense Case Study', out='procense/index.html', sections=SECTIONS, body=BODY, header=HEADER, tldr=TLDR,
+PROCENSE = dict(page_title='Procense Case Study', out='procense/base.html', sections=SECTIONS, body=BODY, header=HEADER, tldr=TLDR,
                 css=TS.CSS + CSS + BA_CSS + PT_CSS + PH.CSS, js=TS.JS + JS + BA_JS + PH.JS,
                 hero=PH.html(), head_extra=PH.HEAD, tldr_after=tldr_story())
 
