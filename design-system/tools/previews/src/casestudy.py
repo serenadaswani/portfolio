@@ -84,11 +84,9 @@ QA_COLS = [('To fix', [('P0', 'Save &amp; Fetch stays enabled with no date range
 
 BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview artifact C1XbodJG, mensio.html), 2026-11-30
     section('overview', 'Overview', 'We let customers build their own charts, without an analyst.',
-        lede('Mensio tracks brand exposure across TV and social. Brands, teams and networks use it for sponsorship and ad intelligence…')
-        + stats([('185', 'TV networks, every second'), ('2,000+', 'Social handles'), ('13,000+', 'Brand logos'), ('99%+', 'Detection accuracy')], ' pm-stats--sm cs-reach')
-        + '<h3 class="cs-h3">…but customers couldn’t get the data out on their own.</h3>'
-        + lede('Data Explorer showed every option at once, so customers asked Mensio’s analysts to pull data for them.',
-               'Another product designer and I co-led the redesign: Guided Setup, a step-by-step wizard with presets, shipped in 14 weeks.')
+        # cut plan (Serena, 2026-12-10): the reach stats fold into one lede; the "…but customers couldn't" h3 goes
+        lede('Mensio tracks brand exposure across 185 TV networks and 2,000+ social handles. Customers couldn’t get the data out on their own, so they asked Mensio’s analysts to pull it.',
+             'Another product designer and I co-led the redesign: Guided Setup, a step-by-step wizard with presets, shipped in 14 weeks.')
         + vis(CS.before_after(f'{A}screens/old-builder-add-metric.webp', 'Before: the Add Metric dialog listing every metric at once',
                               f'{A}screens/new-metrics.webp', 'After: Guided Setup on the Metrics step, with a metric group chosen and its usual metrics pre-selected',
                               'Every metric in one dialog, with no order and no guidance.', 'Five steps in a fixed order, with the usual metrics pre-selected.', w=1440, h=821))),
@@ -101,9 +99,9 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
         # Each panel holds its evidence (Serena, 2026-11-30): the emails customers sent analysts in What we assumed,
         # a customer's session in What we found; both wells 16:10, aligned to the panels' bottoms
         + '<div class="cs-pair cs-pair--ev">'
-        + panel('What we assumed', '<p>Customers built their own charts, and their pain points would show us what to fix.</p>'
-                + CS.email_well('Customers asked analysts to check their own pulls'), ' pm-panel--tonal', 'p-assumed')
-        + panel('What we found', '<p>There were no documented customer pain points. Analysts were doing the work, so their workflow was what we needed to study.</p>'
+        + panel('What we assumed', '<p>Customers built their own charts.</p>'
+                + CS.email_well('A customer asked an analyst to check their own pull', only='brand', fit=380), ' pm-panel--tonal', 'p-assumed')
+        + panel('What we found', '<p>Analysts built them, so we studied their workflow.</p>'
                 + CS.clip(f'{A}analyst-session.mp4', f'{A}screens/analyst-session-poster.webp', 'Screen recording: an analyst picks creatives and asset types in the old builder, then hits a vague “Invalid selection combinations” error', 1908, 932, 'An analyst’s session in the old builder',
                           [(0, 'An analyst picks two groupings: Asset Types and Creative Groups'),
                            (3.7, 'No warning: every requirement shows as met'),
@@ -116,9 +114,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
         + sub('Impact on analysts', 'Analysts spent most of their day fulfilling requests.')
         + stats([('~1 day', 'End to end, per request'), ('85%', 'Of an analyst’s day on requests, exports and cleanup'), ('1 in 3', 'Requests came back for rework')], ' pm-stats--sm')
         + sub('Impact on the business', 'Customers couldn’t see Mensio’s value or potential unless they used it themselves.')
-        + CS.icon_cards([('trending-down', 'Low adoption', 'Customers stopped using Mensio or relied on analysts.'),
-                         ('calendar-x', 'Weak renewals', 'Buyers rarely used the product after the demo, so they couldn’t speak to its value at renewal.'),
-                         ('lock', 'Capped value', 'Mensio’s full value was only reachable through the analytics team.')])),
+        + lede('Customers rarely used Mensio after the demo, so buyers couldn’t speak to its value at renewal. Its full value was only reachable through the analytics team.')),
 
     # Draft callouts on the only old screen we have (Serena will name 3–5 issues and send exports)
     section('oldbuilder', 'The old builder', 'The old builder showed every option and explained none.',
@@ -136,20 +132,15 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
 
     section('interviews', 'Analyst interviews', 'We studied the analyst workflow to rebuild it for customers.',
         lede('We used Mensio daily and interviewed the two analysts who handled customer requests.')
-        + vis(MP.stickies(), 'What analysts told us')
-        # the checklist quote lives in finding 3 on the board; The insight closes this section (was its own section)
+        + vis(MP.finding_map(), 'What analysts told us: four findings and the figure behind each')
+        # The insight closes this section (was its own section)
         + '<h3 class="cs-h3">The process lived in analysts’ heads.</h3>'
         + lede('Accurate pulls depend on knowing which filters go together, like adding home, neutral and non-game filters with teams. None of it was written down.')
-        + MP.callout([('Insight', 'The analysts’ follow-up questions became the structure of the wizard.'),
-                      ('Design goal', 'Have the product ask the questions an analyst would.')])),
+        + MP.callout('Design goal', 'Have the product ask the questions an analyst would.')),
 
     section('roadmap', 'Wishlist to roadmap', 'We merged stakeholder requests and research findings into one roadmap.',
-        lede('Stakeholders brought a wishlist. We kept what the interviews backed up.')
-        + vis(MP.wizard(), 'The stakeholders’ left-to-right vision: one decision at a time')
-        + CS.roadmap([('Streamlined left-to-right flow', 'Build a chart in sequence, not all at once', 'Same questions, every request', 'Analysts asked the same follow-ups, in the same order', 'Guided Setup', 'Five sequential steps, from metrics to review'),
-                      ('Show only what’s relevant', 'Guide customers through filter choices', 'Hidden nuances in data', 'Filters confused customers; 1 in 3 requests needed rework', 'Progressive options', 'Each step shows only what fits, with tooltips and guardrails'),
-                      ('Offer pre-set views', 'Answers to the questions customers ask most', 'Repeated requests', 'Most were a metric plus a brand or program', 'Six presets', 'Based on the most common use cases')])
-        + lede('A wizard matched the stakeholders’ vision and how analysts already worked. Presets serve recurring questions; Guided Setup handles the rest.')),
+        lede('Stakeholders brought a wishlist. We kept what the interviews backed up: Guided Setup, options that only appear when they fit, and six presets for the most common questions.')
+        + vis(MP.wizard(), 'The stakeholders’ left-to-right vision: one decision at a time')),
 
     section('exploration', 'Navigating the mess', 'Three flow variations led to our final wizard.',
         lede('Feedback from analysts, engineers and stakeholders shaped each version.')
@@ -160,8 +151,7 @@ BODY = ''.join([  # copy matches Serena's latest Mensio build (landing preview a
         + sub('Step by step', 'Building a chart, from first click to the finished table.')
         + vis(MP.guided_steps(), 'Guided Setup, step by step: watch the prototype, or explore each screen')
         + sub('Design × engineering', 'We designed within the backend’s rules.')
-        + lede('We worked within the backend’s rules for valid chart combinations, asked for a Seasons API, and surfaced features nobody knew existed, like multiple date ranges. With no PM, we ran the roadmap and triaged QA by priority across 14 weeks.')
-        + CS.qa_board(QA_COLS, compact=True)),
+        + lede('We designed within the backend’s rules for valid chart combinations and asked for a Seasons API. With no PM, we ran the roadmap and triaged QA by priority for 14 weeks.')),
 
     section('reflection', 'Impact &amp; reflection', 'Customers now build their own charts.',
         stats([('−40%', 'Custom requests to analysts'), ('3×', 'Charts built by customers'), ('~60%', 'Less analyst time per custom request')], ' pm-stats--sm')
@@ -552,10 +542,10 @@ MENSIO = dict(page_title='Mensio Case Study', out='mensio/base.html', sections=S
   </header>
 
   <section class="cs-facts" aria-label="Project details"><dl class="cs-facts__list">
-    <div><dt>Role</dt><dd>Product designer</dd><dd>Co-led every design decision</dd><dd>Acting PM</dd></div>
+    <div><dt>Role</dt><dd>Product Designer</dd></div>
     <div><dt>Team</dt><dd>2 designers</dd><dd>2 engineers</dd></div>
     <div><dt>Timeline</dt><dd>June – September 2026</dd></div>
-    <div><dt>Skills</dt><dd>User research</dd><dd>Product design</dd><dd>Design QA</dd></div>
+    <div class="cs-facts__skills"><dt>Skills</dt><dd><ul class="cs-skill-list"><li class="cs-skill">User research</li><li class="cs-skill">Product design</li><li class="cs-skill">Design QA</li></ul></dd></div>
   </dl></section>''',
     tldr=f'''      <dl class="cs-tldr__rows">
         <div class="cs-tldr__row"><dt>Background</dt><dd>Mensio tracks brand exposure across 185 TV networks and 2,000+ social handles.</dd></div>
@@ -725,7 +715,7 @@ if __name__ == '__main__':
     import casestudy_procense as CP
     LB_CSS = CP._between(CP.CSS, '/* Expand control (ImageFrame)', '/* Fig. 3 sketches')
     LB_JS = (CP._between(CP.JS, '  // Lightbox:', '  // Solution card animations')
-             .replace("} else if (img) {", "} else if (it.querySelector('video')) { var sv = it.querySelector('video'), lv = document.createElement('video'); lv.src = sv.currentSrc; lv.poster = sv.poster; lv.muted = lv.loop = lv.controls = lv.playsInline = true; lv.setAttribute('aria-label', sv.getAttribute('aria-label')); lv.currentTime = sv.currentTime; sv.pause(); if (!reduce) lv.play().catch(function () {}); node = document.createElement('div'); node.className = 'cs-cliplb'; node.appendChild(lv); if (sv.dataset.caps) { lv.dataset.caps = sv.dataset.caps; var lc = document.createElement('p'); lc.className = 'cs-clip__cap'; lc.setAttribute('aria-hidden', 'true'); node.appendChild(lc); window.csCaps(lv, lc); }\n      } else if (it.querySelector('[data-fit]')) { node = it.querySelector('[data-fit]').cloneNode(true); node.removeAttribute('style');\n      } else if (img) {")
+             .replace("} else if (img) {", "} else if (it.querySelector('video')) { var sv = it.querySelector('video'), lv = document.createElement('video'); lv.src = sv.currentSrc; lv.poster = sv.poster; lv.muted = lv.loop = lv.controls = lv.playsInline = true; lv.setAttribute('aria-label', sv.getAttribute('aria-label')); lv.currentTime = sv.currentTime; sv.pause(); if (!reduce) lv.play().catch(function () {}); node = document.createElement('div'); node.className = 'cs-cliplb'; node.appendChild(lv); if (sv.dataset.caps) { lv.dataset.caps = sv.dataset.caps; var lc = document.createElement('p'); lc.className = 'cs-clip__cap'; lc.setAttribute('aria-hidden', 'true'); node.appendChild(lc); window.csCaps(lv, lc); }\n      } else if (it.querySelector('[data-fit]')) { var src = it.querySelector('[data-fit]'), cs = getComputedStyle(src); node = src.cloneNode(true); node.removeAttribute('style'); /* the lightbox is dark; an HTML illustration keeps the page's own colours (light or dark), not the lightbox's */ for (var ci = 0; ci < cs.length; ci++) { if (cs[ci].indexOf('--') === 0) node.style.setProperty(cs[ci], cs.getPropertyValue(cs[ci])); } node.style.colorScheme = cs.colorScheme; node.style.color = cs.color;\n      } else if (img) {")
              .replace("dlg.querySelector('[data-lb-total]').textContent = items.length;",
                       "dlg.querySelector('[data-lb-total]').textContent = items.length;\n    if (items.length < 2) dlg.querySelectorAll('[data-lb-prev], [data-lb-next], .pm-lightbox__count').forEach(function (e) { e.hidden = true; });"))
     _mh, _mc = more_cards(MORE_MENSIO)

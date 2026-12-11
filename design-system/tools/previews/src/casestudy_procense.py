@@ -68,7 +68,7 @@ def feature_cards(rows, cols=3):
         f'<li><article class="pm-card pm-card--outlined pr-card">'
         + (f'<div class="pr-card__thumb" aria-hidden="true">{THUMBS[ic]}</div>' if ic else '')
         + f'<h4 class="pm-card__title">{t}</h4><p class="pm-card__summary">{d}</p></article></li>' for ic, t, d in rows) + '</ul>'
-        + (f'<button type="button" class="pm-btn pm-btn--ghost pm-btn--xs pr-anim-btn" aria-pressed="false" data-anim-toggle>{I["pause"]}<span>Pause animations</span></button>' if anim else '')
+        + (f'<button type="button" class="pm-btn pm-btn--ghost pm-btn--xs pr-anim-btn" aria-pressed="false" data-anim-toggle>{I["pause"]}<span>Pause</span></button>' if anim else '')
         + '</div>')
 
 def items(rows, grid=False):
@@ -341,10 +341,10 @@ HEADER = f'''  <header class="cs-head">
   </header>
 
   <section class="cs-facts" aria-label="Project details"><dl class="cs-facts__list">
-    <div><dt>Role</dt><dd>Product designer</dd></div>
+    <div><dt>Role</dt><dd>Product Designer</dd></div>
     <div><dt>Team</dt><dd>1 PM</dd><dd>1 designer</dd><dd>3 engineers</dd></div>
     <div><dt>Timeline</dt><dd>2023</dd></div>
-    <div><dt>Skills</dt><dd>User research</dd><dd>Product design</dd><dd>Prototyping</dd></div>
+    <div class="cs-facts__skills"><dt>Skills</dt><dd><ul class="cs-skill-list"><li class="cs-skill">User research</li><li class="cs-skill">Product design</li><li class="cs-skill">Prototyping</li></ul></dd></div>
   </dl></section>'''
 
 
@@ -472,7 +472,7 @@ JS = r"""
   // Solution card animations loop; the button pauses them (WCAG 2.2.2), and they also rest while off screen
   document.querySelectorAll('[data-anim]').forEach(function (w) {
     var btn = w.querySelector('[data-anim-toggle]'), user = false, PAUSE = '<svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>', PLAY = '<svg class="pm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
-    function sync() { btn.setAttribute('aria-pressed', String(user)); btn.innerHTML = (user ? PLAY : PAUSE) + '<span>' + (user ? 'Play animations' : 'Pause animations') + '</span>'; }
+    function sync() { btn.setAttribute('aria-pressed', String(user)); btn.innerHTML = (user ? PLAY : PAUSE) + '<span>' + (user ? 'Play' : 'Pause') + '</span>'; }
     btn.addEventListener('click', function () { user = !user; w.classList.toggle('is-paused', user); sync(); });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (!user) w.classList.toggle('is-paused', !es[0].isIntersecting); }).observe(w);
     sync();
@@ -588,7 +588,7 @@ JS = r"""
 CSS = r"""
 /* Final screens: screen left, its patterns right (side by side from a 700px column); label inside the stage above the image */
 /* Final screens: full width in the stage; pattern cards inside the stage under the screen */
-.cs-main { max-width: none; }  /* this page: let figures use the whole content column (prose keeps its reading width) */
+/* figures share the 760px reading column, like the other case studies (2026-12-10; was max-width: none) */
 .pr-sfig + .pr-sfig { margin-top: var(--space-6); }
 .pr-sfig .pm-frame__stage { container: pr-sfig / inline-size; }
 .pr-slabel { margin: 0 0 var(--space-4); font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); }
@@ -604,7 +604,7 @@ CSS = r"""
 @media (hover: hover) { .pr-mk--btn:hover { transform: translate(-50%, -50%) scale(1.25); box-shadow: 0 0 0 2px var(--paper), 0 2px 6px rgb(11 18 32 / 30%); } }
 .pr-mk--btn:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 3px; }
 .pr-notes { list-style: none; margin: 0 0 var(--space-5); padding: 0; display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); }
-@container pr-sfig (min-width: 720px) { .pr-notes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container pr-sfig (min-width: 600px) { .pr-notes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .pr-note-card.pm-card--outlined, .pr-note-card.pm-card--outlined:hover { flex-direction: row; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); cursor: default;
   box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-xs); }
 /* .pr-sfig raises these above the later .pr-card rule, which pins a resting shadow on :hover for the feature cards */
@@ -666,8 +666,8 @@ CSS = r"""
 .pr-flow__n { --ring: var(--color-bg-surface); }
 /* Feature cards: Card --outlined in the lean set's Default style (subtle ring + shadow-xs, v1.11); static, so no hover change */
 .pr-cards { container-type: inline-size; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
-@container pr-cards (min-width: 700px) { .pr-cards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@container pr-cards (min-width: 700px) { .pr-cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container pr-cards (min-width: 600px) { .pr-cards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container pr-cards (min-width: 600px) { .pr-cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pr-cards > li { display: flex; }
 .pr-card.pm-card--outlined, .pr-card.pm-card--outlined:hover { flex: 1; padding: var(--space-5); gap: var(--space-2); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-xs); }
 .pr-card .pm-card__title { font-size: var(--type-body-md); line-height: var(--line-body-md); letter-spacing: 0; }
@@ -697,7 +697,7 @@ CSS = r"""
 .pr-th__f { display: flex; align-items: center; gap: 2cqw; min-height: 9cqw; padding: 0 3cqw; border-radius: 1.6cqw; background: var(--color-bg-elevated); box-shadow: inset 0 0 0 1px var(--color-border-default); white-space: nowrap; overflow: hidden; }
 .pr-th__f em { margin-left: auto; font-style: normal; font-size: 3.8cqw; padding: .4cqw 2cqw; border-radius: 1.2cqw; background: var(--color-action-selected-bg); color: var(--color-action-selected-text); }
 /* SOP checklist */
-.pr-th--sop { display: grid; gap: 2.2cqw; padding: 4cqw; border-radius: 2cqw; background: var(--color-action-selected-bg); border-left: 1.4cqw solid var(--color-action-primary); }
+.pr-th--sop { display: grid; gap: 2.2cqw; padding: 4cqw; border-radius: 2cqw; background: var(--color-bg-elevated); border-left: 1.4cqw solid var(--color-action-primary); }
 .pr-th--sop p { margin: 0 0 .6cqw; font-weight: 600; color: var(--color-action-selected-text); }
 .pr-ck { display: flex; align-items: center; gap: 2.4cqw; }
 .pr-ck b { font-weight: 600; }
@@ -822,7 +822,7 @@ CSS = r"""
 .pr-ig__k { margin: 0 0 var(--space-1); font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
 .pr-ig__arrow { color: var(--color-text-tertiary); transform: rotate(90deg); }
 .pr-ig__arrow .pm-icon { width: 20px; height: 20px; }
-@container pr-ig (min-width: 700px) {
+@container pr-ig (min-width: 600px) {
   .pr-ig__head { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); font-family: var(--font-meta); font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-tertiary); }
   .pr-ig__row { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); align-items: stretch; gap: 0; }
   .pr-ig__arrow { align-self: center; transform: none; }
@@ -913,9 +913,9 @@ PT_CSS = """
 /* Portrait screens: two by two from a 600px stage, stacked below; each cell opens in the lightbox */
 /* the supporting screens, side by side from a 720px stage */
 .pr-gp { container-type: inline-size; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
-@container (min-width: 720px) { .pr-gp { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); } }
+@container (min-width: 600px) { .pr-gp { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); } }
 .pr-gp__cap { margin: var(--space-3) 0 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
-@container (max-width: 719px) { .pr-gp .ts { max-width: 520px; } }
+@container (max-width: 599px) { .pr-gp .ts { max-width: 520px; } }
 /* portrait: one screen at a time */
 .pr-pts[data-ptabs] { display: flex; flex-direction: column; align-items: center; gap: var(--space-6); }
 .pr-pts[data-ptabs] .pr-pt { max-width: 420px; align-self: center; }

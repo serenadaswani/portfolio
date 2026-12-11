@@ -23,11 +23,11 @@ HEADER = f'''  <header class="cs-head">
   </header>
 
   <section class="cs-facts ap-facts" aria-label="Project details"><dl class="cs-facts__list">
-    <div><dt>Role</dt><dd>Sole product designer</dd></div>
+    <div><dt>Role</dt><dd>Product Designer</dd></div>
     <div><dt>Team</dt><dd>1 PM</dd><dd>Front-end and back-end engineers</dd><dd>1 QA tester</dd></div>
     <div><dt>Company</dt><dd>Apple</dd></div>
     <div><dt>Timeline</dt><dd>September 2024 – November 2025</dd></div>
-    <div><dt>Scope</dt><dd>Research</dd><dd>Flows and UI design</dd><dd>Handoff and build QA</dd><dd>Documentation</dd></div>
+    <div class="cs-facts__skills"><dt>Scope</dt><dd><ul class="cs-skill-list"><li class="cs-skill">Research</li><li class="cs-skill">Flows and UI design</li><li class="cs-skill">Handoff and build QA</li><li class="cs-skill">Documentation</li></ul></dd></div>
   </dl></section>'''
 
 TLDR = f'''      <dl class="cs-tldr__rows">

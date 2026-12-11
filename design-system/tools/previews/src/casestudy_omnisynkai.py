@@ -379,7 +379,7 @@ BODY = ''.join([
         + lede('I built my first layout within OmniSynkAI’s design system:')
         + items([('A sidebar card', 'Invited sellers to “Try listing with Autofill,” with per-platform publishing toggles below it.'),
                  ('Feedback on every field', 'Each AI-written field had controls to browse versions, rate them and regenerate.'),
-                 ('A compare message', 'After autofill, a message invited sellers to compare versions.')])
+                 ('A compare message', 'After autofill, a message invited sellers to compare versions.')], grid=True)
         + first_concept()
         + lede('Reviewing it against my priorities, the AI’s limits and the team’s plans, I took three lessons into the final design, one for each gap.')),
 
@@ -432,10 +432,10 @@ HEADER = '''  <header class="cs-head">
   </header>
 
   <section class="cs-facts" aria-label="Project details"><dl class="cs-facts__list">
-    <div><dt>Role</dt><dd>Product design intern</dd></div>
+    <div><dt>Role</dt><dd>Product Design Intern</dd></div>
     <div><dt>Team</dt><dd>3 product designers</dd><dd>1 UX researcher</dd><dd>1 PM</dd><dd>3 engineers</dd></div>
     <div><dt>Timeline</dt><dd>July – September 2024</dd></div>
-    <div><dt>Skills</dt><dd>AI interaction design</dd><dd>Competitive analysis</dd><dd>Prototyping</dd></div>
+    <div class="cs-facts__skills"><dt>Skills</dt><dd><ul class="cs-skill-list"><li class="cs-skill">AI interaction design</li><li class="cs-skill">Competitive analysis</li><li class="cs-skill">Prototyping</li></ul></dd></div>
   </dl></section>'''
 
 TLDR = f'''      <dl class="cs-tldr__rows">
@@ -480,7 +480,6 @@ CSS = r"""
 @container (min-width: 560px) { .om-impact .pm-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .om-impact .pm-stats__item { justify-content: flex-end; gap: var(--space-2); padding: var(--space-5); }
 .om-impact .pm-stats__value { color: var(--color-text-link); }
-.om-impact .pm-stats__label { font-family: var(--font-sans); font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); }
 .om-impact .om-source { margin-top: var(--space-3); }
 /* Key insight: large text on a surface panel with a cobalt rule */
 .om-callout { margin: var(--space-2) 0; padding: var(--space-5) var(--space-6); display: grid; gap: var(--space-2); }

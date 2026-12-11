@@ -63,6 +63,60 @@ def stickies():
             '<div id="ms-board-view"><ul class="ms-board__raw" data-raw hidden aria-label="Raw notes"></ul>'
             f'<div class="ms-board__groups" data-groups><div class="ms-ins" role="group" aria-label="Choose a finding" hidden>{picks}</div>{clusters}</div></div></div>')
 
+# ---------- What analysts told us, as a finding map (2026-12-10, Serena approved the sketch): the four findings side by side,
+# each with its number, one key figure in the accent, and two trimmed quotes on paper-coloured notes (no outlines, square).
+# "Raw notes" swaps in all twelve notes in full. Who said it = a small A / B on each note. Works without JS (grouped). ----------
+FM = [  # (figure, what it counts, [(speaker, trimmed quote)])
+    ('1 line', 'was all a typical request said', [
+        ('a', '“One sentence that usually just included the metric and TV program or brand.”'),
+        ('a', '“Too many questions, so we have to hop on a call to clarify.”')]),
+    ('35%', 'of the day spent exporting and cleaning', [
+        ('a', '“We pull way more data than we need because we are afraid to miss something.”'),
+        ('a', '“We manually filter out what we don’t need in Excel.”')]),
+    ('1 in 3', 'requests came back for rework', [
+        ('a', '“We have to go back and add a metric about a month later.”'),
+        ('a', '“Finding the metric that we forgot… often around 1 hour.”')]),
+    ('6', 'data groupings to learn first', [
+        ('b', '“Users often don’t understand how to interpret the data when segmented in different ways.”'),
+        ('a', '“Clients only get the Excel because they don’t know how to modify the chart.”')])]
+
+def _fm_note(who, txt):
+    return (f'<li class="ms-fm__n"><span class="ms-fm__q">{txt}</span>'
+            f'<span class="ms-fm__who" aria-label="{dict(SPEAKERS)[who]}" title="{dict(SPEAKERS)[who]}">{who.upper()}</span></li>')
+
+def finding_map():
+    cols = ''
+    for k, ((t, _d, _notes, _qt), (fig, lab, picks)) in enumerate(zip(CLUSTERS, FM)):
+        cols += (f'<li class="ms-fm__col" id="ms-cl-{k}" tabindex="-1"><h4 class="ms-fm__t">{t}</h4>'
+                 f'<p class="ms-fm__stat"><span class="ms-fm__fig">{fig}</span><span class="ms-fm__lab">{lab}</span></p></li>')  # quotes live in Raw notes only (cut plan, 2026-12-10)
+    allnotes = [n for c in CLUSTERS for n in c[2]]
+    raw = ''.join(_fm_note(*allnotes[i]) for i in RAW_ORDER)
+    toggle = ('<div class="ms-fm__tabs" role="group" aria-label="Board view" hidden>'
+              '<button type="button" aria-pressed="true" data-fm-view="grouped">Grouped</button>'
+              '<button type="button" aria-pressed="false" data-fm-view="raw">Raw notes</button></div>')
+    return (f'<div class="ms-fm" data-fm><div class="ms-fm__bar"><p class="ms-fm__key">A, B: the two analysts</p>{toggle}</div>'
+            f'<ol class="ms-fm__cols" data-fm-grouped>{cols}</ol>'
+            f'<ul class="ms-fm__raw" data-fm-raw hidden aria-label="All twelve notes">{raw}</ul>'
+            f'<button type="button" class="ms-fm__more" data-fm-more hidden>See all {len(allnotes)} notes →</button></div>')
+
+# ---------- Related items, editorial (2026-12-10): columns under a rule, no icon tiles, no numbers ----------
+def numbered(items):
+    return ('<ul class="ms-nc">' + ''.join(f'<li><h4 class="ms-nc__t">{t}</h4><p class="ms-nc__d">{d}</p></li>' for t, d in items) + '</ul>')
+
+# ---------- What we built, and why: each row is a short sequence on one thread, asked, then found, then built. Hollow stops
+# for what came before, a filled accent stop and the largest type for what was built. Stop names show once, on the first row. ----------
+BUILT_STEPS = ['Stakeholders asked', 'Interviews found', 'We built']
+def built(rows):
+    out = ''
+    for t, d, asked, found in rows:
+        stops = [(asked, ''), (found, ''), (t, d)]
+        out += ('<li class="ms-br__row">' + ''.join(
+            f'<div class="ms-br__s{" ms-br__s--built" if k == 2 else ""}" style="--k:{k}"><span class="ms-br__dot" aria-hidden="true"></span>'
+            f'<p class="ms-br__k">{BUILT_STEPS[k]}</p>'
+            + (f'<h4 class="ms-br__t">{txt}</h4><p class="ms-br__d">{dd}</p>' if k == 2 else f'<p class="ms-br__x">{txt}</p>') + '</div>'
+            for k, (txt, dd) in enumerate(stops)) + '</li>')
+    return f'<ol class="ms-br" aria-label="What we built, and why">{out}</ol>'
+
 def callout(label, text=None):
     """Key statement callout (Panel --tonal --callout): a small label over an h4-size line. Used for the Insight and the Design goal.
     Pass a list of (label, text) pairs to stack several statements in one callout."""
@@ -179,11 +233,11 @@ def _scene_six():
     fly = f'<span class="ms-wf__flybox"><span class="ms-wf__fly ms-a-fly" data-fly>{_l("calendar")}<span>Schedule Report</span></span></span>'
     return page + dlg + fly
 
-TURNS = [('paths', 'Three separate flows', 'Three paths became two', 'Presets, Guided and Custom confused the analytics team. We folded Custom into Guided Setup as “Frequently Selected Options.”', _scene_paths,
+TURNS = [('paths', 'Three separate flows', 'Three paths became two', 'Custom folded into Guided Setup as “Frequently Selected Options.”', _scene_paths,
           'Create New Chart with three options, Guided Setup, Preset Templates and Custom Build; Custom Build fades away, leaving two.'),
-         ('modal', 'Full-page wizard', 'A full-page wizard became a modal', 'Backend constraints required a modal, so we redesigned the micro-interactions to avoid modal-on-modal.', _scene_modal,
+         ('modal', 'Full-page wizard', 'A full-page wizard became a modal', 'Creating and editing a chart now happen in one continuous flow, without leaving the chart.', _scene_modal,
           'A full-page chart wizard clears to its header, the page dims, and the same five steps open in a modal.'),
-         ('six', 'Six-step flow', 'Six steps became five', 'We moved scheduling to the nav bar to keep the modal focused on building a chart.', _scene_six,
+         ('six', 'Six-step flow', 'Six steps became five', 'Scheduling moved to the nav bar, so the modal stays on building a chart.', _scene_six,
           'A six-step wizard in a modal; the Schedule step lifts out and moves up into the page header as Schedule Report, and Review becomes step 5.')]
 
 EX_TABS = ['Two paths', 'A modal', 'Five steps']  # tab labels for the three key turns
@@ -226,15 +280,14 @@ def _from(ns):
     if not ns: return ''
     return ('<p class="ms-bc__from"><span class="pm-meta-text">From</span>'
             + ''.join(f'<a class="pm-badge ms-bc__chip" href="#interviews" data-goto-ins="{n - 1}">Finding {n}</a>' for n in ns) + '</p>')
-def _top(num, ns): return f'<div class="ms-bc__top"><span class="pm-meta-text">{num}</span>{_from(ns)}</div>'
+def _top(num, ns): return ''  # cut plan (2026-12-10): no numbers or 'From Finding' chips; title and screen only
 
 def bento():
     seg = ('<ol class="ms-seg-steps" aria-label="Six steps: ' + ', '.join(s.replace('&amp;', '&') for s in SEG) + '">'
            + ''.join(f'<li><span class="ms-seg-steps__bar"><i></i></span><span class="ms-seg-steps__lab">{s}</span></li>' for s in SEG) + '</ol>')
-    cells = (f'<article class="pm-panel ms-bc ms-bc--wide"><header>{_top("01", [1])}<h4>One path from question to chart</h4>'
-             f'<p>Every chart follows the same six steps, in the order analysts asked their follow-ups, ending in one review before the data is fetched.</p></header>{seg}</article>')
+    cells = (f'<article class="pm-panel ms-bc ms-bc--wide"><header>{_top("01", [1])}<h4>One path from question to chart</h4></header>{seg}</article>')
     for k, (area, t, d, (img, cw, ch), alt, ns) in enumerate(BENTO):
-        cells += (f'<article class="pm-panel ms-bc ms-bc--{area}"><header>{_top(f"{k + 2:02d}", ns)}<h4>{t}</h4><p>{d}</p></header>'
+        cells += (f'<article class="pm-panel ms-bc ms-bc--{area}"><header>{_top(f"{k + 2:02d}", ns)}<h4>{t}</h4></header>'
                   f'<div class="ms-bc__fr"><img src="{A}{img}" alt="{alt}" loading="lazy" decoding="async" width="{cw}" height="{ch}" '
                   f'style="width:{round(cw * CROP_K)}px"></div></article>')
     return f'<div class="ms-bento-wrap"><div class="ms-bento" data-bento>{cells}</div></div>' + _pause('bento')
@@ -306,6 +359,36 @@ MP_CSS = r"""
 .ms-ctl { display: flex; justify-content: flex-end; margin-top: var(--space-3); }
 .ms-ctl .pm-icon { width: 14px; height: 14px; }
 
+/* Finding map (replaces the sticky board on the page): four findings side by side, a rule over each, one figure in the
+   accent, notes on the paper-plate colour with square corners and no outline; Raw notes shows all twelve, three across. */
+.ms-fm { container: msfm / inline-size; --fm-note: var(--lb-plate, #F0EEE9); }
+.ms-fm__bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3) var(--space-6); margin-bottom: var(--space-6); }
+.ms-fm__key, .ms-fm__k, .ms-fm__tabs button, .ms-fm__more { font: 400 11px/1.5 "Instrument Sans", var(--font-body), sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-secondary); }
+.ms-fm__key { margin: 0; }
+.ms-fm__tabs { display: flex; gap: var(--space-8); margin-left: auto; } .ms-fm__tabs[hidden] { display: none; }
+.ms-fm__tabs button, .ms-fm__more { all: unset; box-sizing: border-box; cursor: pointer; font: 400 11px/1.5 "Instrument Sans", var(--font-body), sans-serif; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--color-text-secondary); padding-bottom: var(--space-1); min-height: 32px; display: inline-flex; align-items: flex-end; border-bottom: 1px solid transparent; }
+.ms-fm__tabs button[aria-pressed="true"] { color: var(--color-text-primary); border-bottom-color: var(--color-text-primary); }
+@media (hover: hover) { .ms-fm__tabs button:hover, .ms-fm__more:hover { color: var(--color-text-primary); } }
+.ms-fm__tabs button:focus-visible, .ms-fm__more:focus-visible, .ms-fm__col:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
+.ms-fm__cols, .ms-fm__notes, .ms-fm__raw { list-style: none; margin: 0; padding: 0; }
+.ms-fm__cols { display: grid; gap: var(--space-8) var(--space-5); grid-template-columns: minmax(0, 1fr); }
+@container msfm (min-width: 520px) { .ms-fm__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container msfm (min-width: 840px) { .ms-fm__cols { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ms-fm__col { display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 0; align-content: start; border-top: 1px solid var(--color-border-strong); padding-top: var(--space-3); }
+.ms-fm__t { margin: var(--space-2) 0 var(--space-5); font: 500 16px/1.35 "Instrument Sans", var(--font-body), sans-serif; letter-spacing: 0; color: var(--color-text-primary); text-wrap: balance; }
+.ms-fm__stat { margin: 0 0 var(--space-5); display: grid; gap: var(--space-1); align-content: start; }
+.ms-fm__fig { font-family: var(--font-display, "Instrument Serif"), serif; font-size: 40px; line-height: 1; color: var(--lb-acc, var(--color-text-primary)); }
+.ms-fm__lab { font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
+.ms-fm__notes { display: grid; gap: var(--space-2); align-content: start; }
+.ms-fm__raw { display: grid; gap: var(--space-2); grid-template-columns: minmax(0, 1fr); }
+@container msfm (min-width: 520px) { .ms-fm__raw { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container msfm (min-width: 820px) { .ms-fm__raw { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ms-fm__raw[hidden], .ms-fm__cols[hidden], .ms-fm__more[hidden] { display: none; }
+.ms-fm__n { position: relative; background: var(--fm-note); padding: var(--space-3) var(--space-8) var(--space-3) var(--space-3); border-radius: 0; }
+.ms-fm__q { display: block; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-primary); text-wrap: pretty; }
+.ms-fm__who { position: absolute; top: var(--space-3); right: var(--space-3); font: 400 11px/1.5 "Instrument Sans", var(--font-body), sans-serif; letter-spacing: .08em; color: var(--color-text-secondary); }
+.ms-fm__more { margin-top: var(--space-5); }
 /* Analyst board (after the Apple case study's Round 1 board): classic sticky colours by speaker (illustration: exempt from
    token-only colour, pinned light in both themes so the ink stays dark), a segmented Raw notes | Grouped toggle with the
    page's selected state, a picker of the four findings, one cluster at a time; notes three across from a 480px stage. */
@@ -622,6 +705,20 @@ MP_JS = r"""
   // re-check when the Detailed tab is shown or hidden
   document.querySelectorAll('[data-views] > [role="tablist"] > [role="tab"]').forEach(function (t) { t.addEventListener('click', function () { setTimeout(function () { for (var k in msLoops) msLoops[k](); }, 0); }); });
 
+  // Finding map: Grouped (default) | Raw notes; "See all 12 notes" opens Raw notes. A short fade, none with reduced motion.
+  document.querySelectorAll('[data-fm]').forEach(function (fm) {
+    var tabs = fm.querySelector('.ms-fm__tabs'), btns = [].slice.call(tabs.querySelectorAll('[data-fm-view]')), more = fm.querySelector('[data-fm-more]');
+    var views = { grouped: fm.querySelector('[data-fm-grouped]'), raw: fm.querySelector('[data-fm-raw]') };
+    tabs.hidden = false; more.hidden = false;
+    fm.setView = function (v) {
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.fmView === v)); });
+      views.grouped.hidden = v !== 'grouped'; views.raw.hidden = v !== 'raw'; more.hidden = v !== 'grouped';
+      if (!reduce && views[v].animate) views[v].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+    };
+    btns.forEach(function (b) { b.addEventListener('click', function () { if (b.getAttribute('aria-pressed') !== 'true') fm.setView(b.dataset.fmView); }); });
+    more.addEventListener('click', function () { fm.setView('raw'); btns[1].focus({ preventScroll: true }); });
+  });
+
   // Analyst board: Raw notes | Grouped. The same note elements move between the views and glide (FLIP); the picker shows
   // one finding at a time. Without JS every cluster shows (grouped). No motion with reduced motion.
   document.querySelectorAll('.ms-board[data-board]').forEach(function (bd) {
@@ -714,6 +811,9 @@ MP_JS = r"""
   // 'From Finding n' chips: open that finding on the analyst board (grouped view) and scroll to it
   document.querySelectorAll('[data-goto-ins]').forEach(function (a) {
     a.addEventListener('click', function (e) {
+      var fm = document.querySelector('[data-fm]');
+      if (fm) { e.preventDefault(); if (fm.setView) fm.setView('grouped'); var col = document.getElementById('ms-cl-' + a.dataset.gotoIns);
+        if (col) { col.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); setTimeout(function () { col.focus({ preventScroll: true }); }, reduce ? 0 : 450); } return; }
       var bd = document.querySelector('.ms-board[data-board]'); if (!bd) return; e.preventDefault();
       var g = bd.querySelector('[data-view="grouped"]'); if (g && g.getAttribute('aria-pressed') !== 'true') g.click();
       var b = bd.querySelector('[data-ins="' + a.dataset.gotoIns + '"]'); if (b) b.click();

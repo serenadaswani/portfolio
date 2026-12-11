@@ -50,9 +50,19 @@ addEventListener("DOMContentLoaded", function () {
   function look(e) { var a = e.activation || (window.navigation && navigation.activation); if (!a) return null;
     var m = /\/(mensio|procense|omnisynkai|apple)\/(index\.html)?(?=[#? ]|$)/.exec([a.from && a.from.url, a.entry && a.entry.url].join(" "));
     var l = m && document.getElementById(IDS[m[1]]); if (!l) return null;
-    var r = l.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight ? l : null; }  /* on screen only: from the cover's contents the page simply turns */
+    var r = l.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight ? l : null; }  /* on screen only */
+  /* from the cover's contents the chosen panel may sit on a later spread, off screen (OmniSynkAI, Procense): it stands in
+     for the on-screen panel in its own column, as Mensio's and Apple's already are, so every project opens with the same morph */
+  function standIn(u) {
+    var m = /\/(mensio|procense|omnisynkai|apple)\/(index\.html)?(?=[#? ]|$)/.exec(u || "");
+    var l = m && document.getElementById(IDS[m[1]]); if (!l) return null;
+    var r = l.getBoundingClientRect();
+    var ref = [].filter.call(document.querySelectorAll(".look"), function (o) { var q = o.getBoundingClientRect();
+      return o !== l && Math.abs(q.left - r.left) < 2 && q.bottom > 0 && q.top < innerHeight; })[0];
+    if (!ref) return null;
+    l.style.translate = "0 " + (ref.getBoundingClientRect().top - r.top) + "px"; return l; }
   addEventListener("pageswap", function (e) {
-    var l = e.viewTransition && look(e); if (!l) return;
+    var l = e.viewTransition && (look(e) || standIn(e.activation && e.activation.entry && e.activation.entry.url)); if (!l) return;
     l.classList.add("is-vt");
     /* the device leaves on its final frame, the frame the case study's hero arrives on */
     var shot = l.querySelector(".cx-img"); if (shot) shot.setAttribute("data-active", "false");
@@ -62,13 +72,14 @@ addEventListener("DOMContentLoaded", function () {
      links home open on the cover, where the panel isn't the page */
   function toPanel(e) { var a = e.activation || (window.navigation && navigation.activation);
     return !!a && (a.navigationType === "traverse" || /#(w-[a-z]+|work)$/.test(a.entry && a.entry.url || "")); }
-  addEventListener("pagereveal", function (e) { var l = e.viewTransition && toPanel(e) && look(e); if (!l) return;
-    l.classList.add("is-vt"); e.viewTransition.finished.then(function () { l.classList.remove("is-vt"); }); });
+  addEventListener("pagereveal", function (e) { var a = e.activation || (window.navigation && navigation.activation);
+    var l = e.viewTransition && toPanel(e) && (look(e) || standIn(a && a.from && a.from.url)); if (!l) return;
+    l.classList.add("is-vt"); e.viewTransition.finished.then(function () { l.classList.remove("is-vt"); l.style.translate = ""; }); });
   /* coming back, the browser hands focus back to the panel that was clicked and may draw the keyboard ring on it:
      let go of it (Tab still continues from that panel) */
   function letGo() { var f = document.activeElement; if (f && f.classList && f.classList.contains("look")) f.blur(); }
   addEventListener("pagehide", letGo);
-  addEventListener("pageshow", function (e) { letGo(); if (e.persisted) [].forEach.call(document.querySelectorAll(".look.is-vt"), function (l) { l.classList.remove("is-vt"); }); });
+  addEventListener("pageshow", function (e) { letGo(); if (e.persisted) [].forEach.call(document.querySelectorAll(".look.is-vt"), function (l) { l.classList.remove("is-vt"); l.style.translate = ""; }); });
   /* Back from a case study returns to the same place in the book, not the cover: the page keeps its own scroll
      position (the browser's restore can land before the book is laid out) */
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";

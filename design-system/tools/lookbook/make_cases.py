@@ -202,6 +202,8 @@ html { overflow-x: clip; scroll-padding-top: 80px; }
 /* under 1024px the page nav is a bar: dock it flush under the masthead, its paper running edge to edge */
 @media (max-width: 1023px) { .cs-toc { top: 64px !important; z-index: 39 !important; background: var(--color-bg-canvas) !important;
   box-shadow: 0 0 0 100vmax var(--color-bg-canvas) !important; clip-path: inset(0 -100vmax) !important; } }
+/* the stuck section nav on narrower screens sits on the paper, not white (the canvas token resolves to white inside the page) */
+@media (max-width: 1023px) { html:not([data-theme="dark"]) body .cs-toc.cs-toc { background: #FAFAF9 !important; box-shadow: 0 0 0 100vmax #FAFAF9 !important; } }
 /* opening: the hero runs edge to edge under the masthead, square, like the spread it grew from */
 .cs-wrap { padding-top: 0 !important; }
 .cs-hero-well { width: 100vw; max-width: none; margin-left: calc(50% - 50vw) !important; border-radius: 0; }
@@ -247,7 +249,7 @@ html { overflow-x: clip; scroll-padding-top: 80px; }
 @media (max-width: 600px) { .cs-contents { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; } }
 .cs-foot { text-align: center; padding: 72px 0 48px; }
 .cs-foot p { margin: 4px 0; font-size: 13px; color: var(--color-text-tertiary); }
-.cs-foot .cs-foot__line { margin: 0 0 14px; font: italic 400 18px/1.4 "Instrument Serif", Georgia, serif; color: var(--color-text-secondary); }
+.cs-foot .cs-foot__line { margin: 0 0 14px; font: 400 14px/1.5 "Instrument Sans", sans-serif; color: var(--color-text-secondary); }
 @media (prefers-reduced-motion: reduce) { .cs-next__bg, .cs-next__dev, .cs-next__go svg { transition: none; } }
 /* Back to top: solid so figures and screens don't show through it */
 html .pm-btn.cs-top { background: var(--color-bg-elevated); }
@@ -283,7 +285,7 @@ html .cs-h3 { font: 400 clamp(24px, 2vw, 30px)/1.15 "Instrument Serif", Georgia,
 /* one reading measure on every page: Procense's column runs wider for its tablet screens, but its text stays at 760px */
 html .cs-main > .cs-section > :is(.cs-eyebrow, .cs-h2, .cs-h3, .cs-prose, p, ul, ol) { max-width: 760px; }
 /* Mensio's analyst board: the open finding's title in the serif, like every other heading */
-html .cs-view .ms-cl__t { font: 400 clamp(24px, 2vw, 28px)/1.15 "Instrument Serif", Georgia, serif; letter-spacing: 0; }
+html .cs-view .ms-cl__t { font: 500 18px/1.35 "Instrument Sans", sans-serif; letter-spacing: 0; }
 /* a page with one section (the public Apple page) has nothing to navigate: the side nav keeps its place but shows nothing */
 @media (min-width: 1024px) { html .cs-toc:not(:has(li + li)) { visibility: hidden; } }
 @media (max-width: 1023px) { html .cs-toc:not(:has(li + li)) { display: none !important; } }
@@ -333,7 +335,7 @@ html body .cs-view .om-fp .om-fp__row .om-fp__goal.om-fp__goal { border-top: 0 !
 }
 /* Procense's learned -> goal table, set the same way: quiet insights, goals in the serif on the warm band */
 html body .cs-view .pr-ig .pr-ig__row .pr-ig__goal.pr-ig__goal { border-top: 0 !important; background: var(--lb-plate) !important; padding: var(--space-5) var(--space-6) !important; gap: var(--space-1); justify-content: center; }
-html body .cs-view .pr-ig .pr-ig__row .pr-ig__goal.pr-ig__goal.pr-ig__goal .pm-card__title { font-size: clamp(24px, 2vw, 28px) !important; line-height: 1.1 !important; }
+html body .cs-view .pr-ig .pr-ig__row .pr-ig__goal.pr-ig__goal.pr-ig__goal .pm-card__title { font: 500 16px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; }
 html body .cs-view .pr-ig .pr-ig__row .pr-ig__in.pr-ig__in.pr-ig__in h4 { font: 500 16px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; color: var(--color-text-primary); }
 @container pr-ig (min-width: 700px) {
   html body .cs-view .pr-ig .pr-ig__list { gap: 0 !important; border-top: 1px solid var(--lb-hair); }
@@ -342,23 +344,78 @@ html body .cs-view .pr-ig .pr-ig__row .pr-ig__in.pr-ig__in.pr-ig__in h4 { font: 
   html body .cs-view .pr-ig .pr-ig__row .pr-ig__goal.pr-ig__goal { border-top: 0 !important; align-self: stretch; margin-block: calc(var(--space-6) * -1) !important; padding-block: var(--space-6) !important; }
   html body .cs-view .pr-ig .pr-ig__head > span:last-child { padding-left: var(--space-6); }
 }
-html body .cs-view .om-fp .om-fp__row .om-fp__goal h4 { font-size: clamp(24px, 2vw, 28px) !important; line-height: 1.1 !important; }
+html body .cs-view .om-fp .om-fp__row .om-fp__goal h4 { font: 500 16px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; color: var(--color-text-primary); }
 html body .cs-view .om-fp .om-fp__row .om-fp__c.om-fp__c:not(.om-fp__goal) h4 { font: 500 16px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; color: var(--color-text-primary); }
-html body .cs-view .om-fp .om-fp__row .om-fp__c:not(.om-fp__goal) .om-fd__h .pm-badge { font-size: 15px !important; }
+
 html body .cs-view .om-fp .om-fp__head > span:last-child { padding-left: var(--space-6); }
 :root { --lb-plate: #F0EEE9; }
 html[data-theme="dark"] { --lb-plate: var(--color-bg-surface); }
 @media (prefers-color-scheme: dark) { html:not([data-theme]) { --lb-plate: var(--color-bg-surface); } }  /* the row rule already separates them */
 .cs-view .cs-pair > .pm-panel > :is(.pm-panel__header, .pm-panel__body) { padding-inline: 0 !important; }
 .cs-view .cs-pair > .pm-panel > .pm-panel__header { padding-top: 0 !important; }
+/* serif is for headings, big numbers and one key statement per section; titles inside tables, grids and figures are sans */
 .cs-view :is(.pr-ig__in h4, .pr-ig__goal .pm-card__title, .cs-pair .pm-panel__title, .cs-rm__t, .om-fp__c h4, .cs-icard h4, .pr-cards .pr-card:not(.pr-note-card) .pm-card__title, .pr-tlg .pm-card__title) {
-  font: 400 22px/1.2 "Instrument Serif", Georgia, serif !important; letter-spacing: 0; }
+  font: 500 16px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; color: var(--color-text-primary); }
 .cs-section .pr-cards .pr-card:not(.pr-note-card) .pr-card__thumb { border-radius: 0 !important; box-shadow: none !important; }
 html:not([data-theme="dark"]) .cs-section .pr-cards .pr-card:not(.pr-note-card) .pr-card__thumb { background: #F0EEE9 !important; }
 /* figures are plates: square, on a warm tone a step below the paper */
 html:not([data-theme="dark"]) :is(.pm-frame__stage, .pr-tl__vis, .cs-section .cs-pair .pm-media) { background-color: #F0EEE9 !important; }
 .pm-frame__stage, .pr-tl__vis, .cs-section .pm-media { border-radius: 0 !important; }
 .pm-frame__caption { margin-top: var(--space-3) !important; }
+/* figure system: diagrams are drawn on the page itself, ink on paper under a hairline, with no plate; only screenshots and video keep a plate */
+html:not(#lb-x) body .cs-view.cs-view :is(.pm-frame__stage, .pr-tl__vis):not(:has(img, video)) { background: none !important; box-shadow: none !important; border: 0 !important; padding: var(--space-4) 0 0 !important; }
+html:not(#lb-x) body .cs-view.cs-view :is(.om-swot__grid, .cs-qa) { background: none !important; border: 0 !important; padding-inline: 0 !important; }
+/* inside a diagram: no panels, tints or shadows. Cards become ruled sections, lanes become hairlines, notes become text,
+   and colour is ink plus one accent (the project's, for what the figure is about); coral stays for problems */
+html body .cs-view.cs-view :is(.cs-tl__detail, .ms-cl, .pr-flow__note, .pr-pain .pr-note, .cs-qa__col, .om-swot__paper, .ms-st) {
+  background: none !important; box-shadow: none !important; border: 0 !important; border-top: 1px solid var(--lb-hair) !important; border-radius: 0 !important; transform: none !important; }
+html body .cs-view.cs-view :is(.cs-tl__detail, .ms-cl, .pr-flow__note, .pr-pain .pr-note, .cs-qa__col) { padding-inline: 0 !important; }
+html body .cs-view.cs-view :is(.om-swot__paper, .ms-st) { padding: var(--space-3) 0 0 !important; }
+html body .cs-view.cs-view .ms-st .ms-st__t { font: 400 var(--type-body-md)/var(--line-body-md) "Instrument Sans", sans-serif !important; color: var(--color-text-primary) !important; }
+html body .cs-view.cs-view .ms-st .ms-st__k { font: 400 11px/1.5 "Instrument Sans", sans-serif !important; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-secondary) !important; }
+html body .cs-view.cs-view .ms-map__plot { background: none !important; box-shadow: none !important; border-radius: 0 !important; border: 1px solid var(--lb-hair) !important; }
+html body .cs-view.cs-view .ms-cl__q { background: none !important; border-radius: 0 !important; border-left: 1px solid var(--color-text-primary) !important; }
+html body .cs-view.cs-view :is(.cs-tl__sum, .cs-tla__band) { background: none !important; border-radius: 0 !important; }
+html body .cs-view.cs-view .cs-tla__band { border-block: 1px solid var(--lb-hair) !important; }
+html body .cs-view.cs-view .cs-tl__band { fill: none !important; stroke: var(--lb-hair); stroke-width: 1px; stroke-dasharray: 680 120; rx: 0; ry: 0; }
+html body .cs-view.cs-view .ms-wf { background: none !important; box-shadow: inset 0 0 0 1px var(--lb-hair) !important; border-radius: 0 !important; }
+/* choices inside a figure (findings, journey steps) read as ruled entries: the chosen one gets an ink rule */
+html body .cs-view.cs-view .ms-ins__b { background: none !important; box-shadow: none !important; border: 0 !important; border-top: 1px solid var(--lb-hair) !important; border-radius: 0 !important; padding-inline: 0 !important; }
+html body .cs-view.cs-view .ms-ins__b[aria-pressed="true"] { border-top: 2px solid var(--color-text-primary) !important; }
+html body .cs-view.cs-view .ms-ins__b[aria-pressed="false"] .ms-ins__t { color: var(--color-text-secondary); }
+html body .cs-view.cs-view .ms-lr__seg:not(.is-current) { background: none !important; box-shadow: none !important; }
+/* legend chips and tags: ink, not swatches */
+html body .cs-view.cs-view .ms-st__chip.ms-st--a { background: var(--color-text-primary) !important; box-shadow: none !important; }
+html body .cs-view.cs-view .ms-st__chip.ms-st--b { background: none !important; box-shadow: inset 0 0 0 1px var(--color-text-primary) !important; }
+html body .cs-view.cs-view :is(.cs-qa, .ms-ex, .cs-tl, .pr-flow) .pm-badge { background: none !important; box-shadow: none !important; border: 0 !important; padding-inline: 0 !important;
+  font: 400 11px/1.5 "Instrument Sans", sans-serif !important; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-secondary) !important; }
+html body .cs-view.cs-view .cs-qa .cs-qa__col .pm-panel { box-shadow: none !important; border: 1px solid var(--lb-hair) !important; border-radius: 0 !important; }
+/* a risk is a problem: coral text under a coral rule, no amber box */
+html body .cs-view.cs-view .pr-flow__risk { background: none !important; box-shadow: none !important; border: 0 !important; border-top: 1px solid #C0533A !important; border-radius: 0 !important; padding-inline: 0 !important; color: #A8442E !important; }
+html body .cs-view.cs-view .pr-flow__risk * { color: inherit !important; }
+/* ---- lines have three jobs (2026-12-10) ----
+   1. one hairline opens a block of page structure (section breaks, stat rows, sub-sections); figures don't get one, their caption marks them
+   2. tables get one hairline per row across all columns, never one per cell
+   3. an ink rule marks the chosen thing (tab, open finding, current step)
+   plus one vertical rule, only for key statements (North Star, Insight and Problem callouts). Everything else is space and caps labels. */
+html:not(#lb-x) body .cs-view.cs-view :is(.cs-tl__detail, .ms-cl, .pr-flow__note, .pr-pain .pr-note, .cs-qa__col, .om-swot__paper, .ms-st) { border-top: 0 !important; }
+html:not(#lb-x) body .cs-view.cs-view .ms-ins__b { border-top: 2px solid transparent !important; }
+html:not(#lb-x) body .cs-view.cs-view .ms-ins__b[aria-pressed="true"] { border-top-color: var(--color-text-primary) !important; }
+html:not(#lb-x) body .cs-view.cs-view .pm-stats__item { border: 0 !important; }
+html:not(#lb-x) body .cs-view.cs-view :is(.cs-pair > .pm-panel, .cs-icards > .pm-panel, .pr-cards .pr-card.pm-card--outlined, .cs-points--grid > li, .cs-points > li) { border: 0 !important; box-shadow: none !important; }
+html:not(#lb-x) body .cs-view.cs-view .cs-rm__cell { border: 0 !important; box-shadow: none !important; }
+html:not(#lb-x) body .cs-view.cs-view .cs-rm__list > .cs-rm__row { border-top: 1px solid var(--lb-hair) !important; }
+html:not(#lb-x) body .cs-view.cs-view .ms-map__plot { border: 0 !important; border-left: 1px solid var(--color-border-strong) !important; border-bottom: 1px solid var(--color-border-strong) !important; }
+/* single screens and recordings sit straight on the paper, like photographs on a page (they carry their own hairline edge);
+   only compositions, several snippets arranged together, keep the warm plate (Mensio's bento and prototype viewer, Procense's arranged screens) */
+html:not(#lb-x) body .cs-view.cs-view :is(.pm-frame__stage:has(img, video):not(:has(.ms-bento-wrap, .pr-pt, .ms-sg)), .cs-pair .pm-media) {
+  background: none !important; padding: 0 !important; }
+/* numbered notes above a screen are text, not cards: the coral number carries them */
+html:not(#lb-x) body .cs-view.cs-view :is(.pr-notes > li, .pr-note-card) { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding-inline: 0 !important; }
+/* OmniSynkAI uses the same note for a design decision, not a problem: the project colour */
+html body .cs-view.cs-view .om-stage .pr-flow__risk { border-top-color: var(--lb-acc) !important; color: var(--lb-acc) !important; }
+html body .cs-view.cs-view :is(.ms-ex__s1, .ms-ex__s2) { background: none !important; box-shadow: none !important; border: 0 !important; padding-inline: 0 !important;
+  font: 400 11px/1.5 "Instrument Sans", sans-serif !important; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-secondary) !important; }
 /* stats sit plain, like the opening's (no tinted boxes) */
 .cs-section .pm-stats__item.pm-panel { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 var(--space-6) 0 0 !important; }
 /* how to read it: two serif choices with their reading times, on one hairline; the chosen one in ink with a 1px underline */
@@ -419,17 +476,17 @@ html[data-theme="light"] [data-views], html:not([data-theme]) [data-views] {
 .om-tl .om-tl__l span::after { content: none; }
 .om-tl .om-tl__v.is-mine .om-tl__l { color: var(--color-text-primary) !important; }
 .om-tl .om-tl__v.is-mine .om-tl__l span { color: var(--color-action-primary); }
-/* feedback is the sellers' reaction: italic serif in ink, so it reads as a response, not a footnote */
-.om-tl .om-tl__v:not(.is-mine) .om-tl__l { font: italic 400 clamp(20px, 1.7vw, 24px)/1.25 "Instrument Serif", Georgia, serif !important; color: var(--color-text-primary) !important; letter-spacing: 0; }
+/* feedback: body sans in ink under its caps label (serif is kept for headings, numbers and key statements) */
+.om-tl .om-tl__v:not(.is-mine) .om-tl__l { font: 400 var(--type-body-md)/var(--line-body-md) "Instrument Sans", sans-serif !important; color: var(--color-text-primary) !important; letter-spacing: 0; }
 .om-tl .om-tl__v:not(.is-mine) .om-tl__l span { font-style: normal; margin-bottom: 6px; }
 .om-tl .om-tl__me { background: none !important; box-shadow: none !important; padding: 0 !important; min-height: 0 !important; height: auto !important; align-self: start; align-items: flex-start !important; font: 400 11px/1.5 "Instrument Sans", sans-serif !important;
   letter-spacing: .16em; text-transform: uppercase; color: var(--color-action-primary) !important; }
 .om-tl .om-tl__v::before { width: 1px !important; background: var(--lb-hair) !important; margin-left: .5px; }
 /* audit fixes: point lists and minor heads in the serif; source tags as caps notes */
-.cs-view :is(.cs-points h4, .cs-h4) { font: 400 22px/1.2 "Instrument Serif", Georgia, serif !important; letter-spacing: 0 !important; }
+.cs-view :is(.cs-points h4, .cs-h4) { font: 500 16px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; color: var(--color-text-primary); }
 .cs-view .cs-points--grid > li { border-top: 1px solid var(--lb-hair); padding-top: var(--space-4); }
 .cs-view .om-fd__h .pm-badge { background: none !important; box-shadow: none !important; padding: 0 !important; min-height: 0; height: auto !important;
-  font: italic 400 18px/1.2 "Instrument Serif", Georgia, serif !important; letter-spacing: 0; text-transform: none; color: var(--color-text-tertiary) !important; white-space: nowrap; }
+  font: 400 11px/1.5 "Instrument Sans", sans-serif !important; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-secondary) !important; white-space: nowrap; }
 .cs-view .om-fd__h { align-items: baseline !important; }
 .cs-view .ms-ex__txt > .pm-meta-text { font: 400 11px/1.5 "Instrument Sans", sans-serif !important; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-secondary) !important; }
 /* the QA board is an illustration: it sits on a plate like every figure */
@@ -621,6 +678,204 @@ PLATE_CSS = """<style>/* phase 4: colour plates */
 .lb-plate figcaption { margin-top: var(--space-6); font: 400 11px/1.5 "Instrument Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: rgb(255 255 255 / 78%); }
 </style>
 """
+# ---- targeted refinements, one page at a time (Serena reviews each before it is carried to the other pages) ----
+_P = 'html:not(#lb-x) body .cs-view.cs-view'
+# tab sets in figures, one style on every case study (started on Mensio, carried over 2026-12-10)
+TABS_CSS = '<style>' + '''
+/* every tab set in a figure matches the slider's Before / After: caps text, no track line, an ink rule under the chosen one only */
+%(P)s .pm-tabs .pm-tabs__list { border-bottom: 0 !important; gap: var(--space-8) !important; height: auto !important; min-height: 0 !important; padding: 0 0 2px !important; overflow-y: visible !important; }
+%(P)s .pm-tabs .pm-tabs__tab { font: 400 11px/1.5 "Instrument Sans", sans-serif !important; letter-spacing: .16em !important; text-transform: uppercase;
+  color: var(--color-text-secondary) !important; padding: 0 0 var(--space-1) !important; min-height: 32px; }
+%(P)s .pm-tabs .pm-tabs__tab:is([aria-selected="true"], [aria-pressed="true"]) { color: var(--color-text-primary) !important; border-bottom-color: var(--color-text-primary) !important; }
+%(P)s .pm-tabs .pm-tabs__tab { background: none !important; box-shadow: none !important; border-radius: 0 !important; border-top: 0 !important; border-inline: 0 !important; border-bottom: 1px solid transparent !important; gap: 6px; }
+%(P)s .pm-tabs .pm-tabs__tab .pm-meta-text { font: inherit !important; letter-spacing: inherit !important; color: inherit !important; }
+@media (hover: hover) { %(P)s .pm-tabs .pm-tabs__tab:hover { color: var(--color-text-primary) !important; } }
+/* the Before / After slider's two buttons: the same caps text and ink rule */
+%(P)s :is(.cs-ba__side .pm-btn, .pm-tabs .pm-tabs__tab) { transition: none !important; }
+%(P)s .cs-ba__side .pm-btn { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 0 var(--space-1) !important;
+  height: auto !important; min-height: 32px; border-bottom: 1px solid transparent !important; font: 400 11px/1.5 "Instrument Sans", sans-serif !important; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--color-text-secondary) !important; gap: 6px !important; }
+%(P)s .cs-ba__side .pm-btn svg { width: 12px !important; height: 12px !important; }
+%(P)s .cs-ba__side .pm-btn[aria-pressed="true"] { color: var(--color-text-primary) !important; border-bottom-color: var(--color-text-primary) !important; }
+@media (hover: hover) { %(P)s .cs-ba__side .pm-btn:hover { color: var(--color-text-primary) !important; } }
+''' % {'P': _P} + '</style>'
+SHARED_CSS = """<style>/* Case-study refinements first made on Mensio (2026-12-10), shared by every case study */
+%(P)s [data-lb-item]:has(:is(.cs-expand, .pr-expand)) img { cursor: zoom-in; }
+%(P)s .pm-btn--on-image:is(.cs-expand, .pr-expand) { opacity: 0; transition: opacity .2s; }
+%(P)s [data-lb-item]:hover .pm-btn--on-image:is(.cs-expand, .pr-expand), %(P)s .pm-btn--on-image:is(.cs-expand, .pr-expand):focus-visible { opacity: 1; }
+@media (hover: none) { %(P)s .pm-btn--on-image:is(.cs-expand, .pr-expand) { opacity: 1; } }
+/* hovering the icon itself: a solid ink square (the stock hover goes transparent with a white outline, which vanishes on the paper) */
+@media (hover: hover) { %(P)s .pm-btn--on-image:is(.cs-expand, .pr-expand):hover { background: rgb(11, 18, 32) !important; border-color: transparent !important; } }
+/* Labels, the editorial way: small, sentence case, no tracking. Section labels keep the tracked caps; every other label is
+   sentence case. Caps also stay on figure numbers, tabs and the Before/After buttons. */
+html:not(#lb-x):not(#lb-y) body :is(.cs-eyebrow, .pm-toc__heading, .cs-sub__k, .ms-br__k, .ms-fm__key, .ms-fm__more, .ms-fm__tabs button, .ms-ex__s1, .ms-ex__s2, .pm-badge, .lb-plate figcaption, .pm-frame__stage .pm-btn > span, .ms-ex__txt .pm-meta-text) {
+  text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important; line-height: 1.5 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-section > .cs-eyebrow { text-transform: uppercase !important; letter-spacing: .16em !important; font-size: 11px !important; font-weight: 400 !important; color: var(--color-text-secondary) !important; }  /* section labels keep the tracked caps */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-sub__k { font-size: 14px !important; font-weight: 500 !important; color: var(--color-text-primary) !important; }
+/* One type scale: 40 serif heading and stat, 28 serif subheading and callout, 18 / 16 / 14 / 13 / 12 sans */
+html:not(#lb-x):not(#lb-y) body .cs-view .pm-stats__value { font-size: clamp(30px, 2.7vw, 40px) !important; }
+html:not(#lb-x):not(#lb-y) body .cs-view :is(.cs-h3, .ms-qi__t, .ms-fm__fig) { font-size: clamp(24px, 2vw, 28px) !important; }
+html:not(#lb-x):not(#lb-y) body .cs-view .cs-quote blockquote p { font-size: clamp(24px, 2vw, 28px) !important; }
+html:not(#lb-x):not(#lb-y) body .cs-view :is(.ms-fm__t, .cs-facts dd, .cs-tl__facts dd) { font-size: 16px !important; }
+html:not(#lb-x):not(#lb-y) body .cs-facts dd { font-size: 16px !important; }
+html:not(#lb-x):not(#lb-y) body .cs-view .ms-fm__who { font-size: 12px !important; }
+/* TL;DR / Detailed: the same pattern as every other tab set here, an ink line under the selected view only, no full-width rule */
+html:not(#lb-x):not(#lb-y) body .cs-views > [role="tablist"] { border-bottom: 0 !important; overflow: visible !important; padding-bottom: 2px !important; }
+html:not(#lb-x):not(#lb-y) body .cs-views > [role="tablist"] > [role="tab"] { margin-bottom: 0 !important; }
+html:not(#lb-x):not(#lb-y) body .cs-views > [role="tablist"] > [role="tab"][aria-selected="true"] { border-bottom: 1px solid var(--color-text-primary) !important; }
+/* Design QA cards take the 8px corners of the page's other rounded containers */
+html:not(#lb-x):not(#lb-y) body .cs-view .cs-qa .pm-panel--sm { border-radius: 8px !important; }
+/* Asset plates: a cool light grey instead of the beige (light mode only; dark mode keeps its surface colour) */
+html[data-theme="light"] { --lb-plate: #EDEFF2; }
+@media (prefers-color-scheme: light) { html:not([data-theme]) { --lb-plate: #EDEFF2; } }
+/* the same selectors as the shared beige rules, so anything those leave bare (finding map, compact Design QA) stays bare */
+html:not([data-theme="dark"]) :is(.pm-frame__stage, .pr-tl__vis, .cs-section .cs-pair .pm-media) { background-color: var(--lb-plate) !important; }
+html:not([data-theme="dark"]) .cs-view .cs-qa { background: var(--lb-plate) !important; }
+html:not([data-theme="dark"]) .cs-view .cs-qa__col { background: color-mix(in srgb, var(--lb-plate) 88%%, #000) !important; }
+/* Run-in labels in prose ("What's next:") use the system's medium weight, never bold */
+html:not(#lb-x):not(#lb-y) body .cs-view .cs-section p strong { font-weight: 500 !important; }
+/* Facts row: the role in one line; skills as filled grey chips */
+html:not(#lb-x) body .cs-facts .cs-skill-list { list-style: none !important; margin: 0 !important; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 6px; }
+html:not(#lb-x) body .cs-facts .cs-skill { list-style: none; margin: 0; font: 400 13px/1 "Instrument Sans", sans-serif; color: var(--color-text-secondary); padding: 6px 10px; border: 0; border-radius: 6px; background: var(--lb-plate); }  /* filled chips, no outline */
+html:not([data-theme="dark"]) .cs-section .pr-cards .pr-card:not(.pr-note-card) .pr-card__thumb { background: var(--lb-plate) !important; }
+/* one radius rule for every grey container: 8px, like Mensio's plates (stages, thumbs, goal cells, QA board, notes) */
+html:not(#lb-x):not(#lb-y) body .cs-view.cs-view :is(.pm-frame__stage, .pr-tl__vis, .cs-section .pm-media, .pr-card__thumb, .pr-ig__goal, .om-fp__goal, .cs-qa, .ms-wf--paths, .lb-plate) { border-radius: 8px !important; }
+/* title + description lists in a row, Mensio's finding-map style: a strong rule over each item, then the title and its line */
+html:not(#lb-x):not(#lb-y) body .cs-view.cs-view .cs-points--grid > li { border: 0 !important; border-top: 1px solid var(--color-border-strong) !important; padding-top: var(--space-5) !important; }
+/* step-note labels (Error risk, Delay risk, Design decision) and the TL;DR risk badges sit in the light grey container, no rule;
+   their text keeps its colour (coral #A8442E for risks, 5.1:1 on the grey; the project accent for decisions) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view.cs-view .pr-flow__risk { background: var(--lb-plate) !important; border: 0 !important; border-radius: 8px !important; padding: var(--space-3) var(--space-4) !important; box-shadow: none !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view.cs-view .pr-tlf__r { background: var(--lb-plate) !important; box-shadow: none !important; border-radius: 6px !important; padding: 3px 8px !important; color: #A8442E !important; }
+/* one caps label: section labels, key-statement labels (Design goal, Our North Star, The opportunity, What I learned) and the facts row
+   all share 11px tracked caps in the secondary grey (2026-12-10) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body :is(.ms-qi__k, .pr-ns__label, .om-ns__label, .om-callout__k, .cs-facts__list dt) { text-transform: uppercase !important; letter-spacing: .16em !important; font-size: 11px !important; line-height: 1.5 !important; font-weight: 400 !important; color: var(--color-text-secondary) !important; }
+/* before/after sliders fill their figure on every page (a centring stage had shrunk Procense's to its caption width) */
+html:not(#lb-x) body .cs-view.cs-view .cs-ba { justify-self: stretch; width: 100%%; }
+/* SWOT: each note sits on the grey plate as a small card (the grid itself stays on the paper) */
+html:not(#lb-x):not(#lb-y) body .cs-view.cs-view .om-swot__paper { background: var(--lb-plate) !important; border-top: 0 !important; border-radius: 8px !important; padding: var(--space-3) !important; aspect-ratio: auto; height: 100%%; }
+html:not(#lb-x) body .cs-view.cs-view .om-swot__note { transform: none !important; }
+html:not(#lb-x) body .cs-view.cs-view .om-swot__notes { align-items: stretch; padding-inline: 0 !important; }
+</style>
+<script>/* Clicking a screenshot opens it larger, as its (now quiet) View larger button does */
+document.addEventListener("click", function (e) { var img = e.target.closest && e.target.closest(".cs-view [data-lb-item] img"); if (!img) return;
+  var b = img.closest("[data-lb-item]").querySelector("[data-lb-open]"); if (b) b.click(); });
+</script>
+""" % {'P': _P}
+
+PAGE_CSS = {
+    'mensio': """<style>/* Mensio: figure controls are one quiet family. Switches are underlined text, playback and labels are caps text,
+   and "View larger" is the picture itself (zoom cursor); its icon only appears on hover or keyboard focus */
+%(P)s .ms-bc__chip { background: none !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; min-height: 0; height: auto !important;
+  font: 400 11px/1.5 "Instrument Sans", sans-serif !important; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-secondary) !important;
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; }
+@media (hover: hover) { %(P)s .ms-bc__chip:hover { color: var(--color-text-primary) !important; text-decoration-color: currentColor; } }
+/* Journey diagram (Fig. 02): numbers in the dots, never checks (they tie to the step card); lane names are caps row headers;
+   step labels are small and grey, only the current one in ink; the facts row is quieter, with no dividers */
+%(P)s .cs-tl .cs-tl__ck { display: none !important; }
+%(P)s .cs-tl .cs-tl__dot.is-done .cs-tl__dn { opacity: 1 !important; }
+%(P)s .cs-tl .cs-tl__lane { font: 400 10px "Instrument Sans", sans-serif !important; letter-spacing: .16em; text-transform: uppercase; fill: var(--color-text-secondary) !important; }
+%(P)s .cs-tl .cs-tla__lane { font: 400 11px/1.5 "Instrument Sans", sans-serif !important; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-secondary) !important; }
+%(P)s .cs-tl .cs-tl__lbl { font-family: "Instrument Sans", sans-serif !important; font-size: 11.5px !important; fill: var(--color-text-tertiary) !important; font-weight: 400 !important; }
+%(P)s .cs-tl .cs-tl__lbl.is-on { fill: var(--color-text-primary) !important; font-weight: 500 !important; }
+%(P)s .cs-tl .cs-tl__loop-t { font-family: "Instrument Sans", sans-serif !important; font-size: 11px !important; fill: var(--color-text-tertiary) !important; }
+%(P)s .cs-tl .cs-tl__facts { gap: var(--space-1) var(--space-5) !important; }
+%(P)s .cs-tl .cs-tl__facts > div { border-left: 0 !important; padding: 0 !important; }
+%(P)s .cs-tl .cs-tl__facts dd { font: 500 15px/1.4 "Instrument Sans", sans-serif !important; }
+%(P)s .cs-tl .cs-tl__facts dt { font: 400 13px/1.4 "Instrument Sans", sans-serif !important; color: var(--color-text-tertiary) !important; }
+%(P)s .cs-tl .cs-tl__num { background: var(--color-action-primary) !important; color: var(--color-text-on-accent) !important; }
+/* Related items as columns under a rule (impact on the business), and "What we built, and why" as a three-stop sequence */
+%(P)s .ms-nc, %(P)s .ms-br { list-style: none; margin: var(--space-6) 0 0; padding: 0; }
+%(P)s .ms-nc { display: grid; gap: var(--space-6) var(--space-5); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { %(P)s .ms-nc { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+%(P)s .ms-nc > li { border-top: 1px solid var(--color-border-strong); padding-top: var(--space-3); }
+%(P)s .ms-nc .ms-nc__t { font: 500 16px/1.35 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; color: var(--color-text-primary) !important; margin: 0 0 var(--space-1) !important; }
+%(P)s .ms-nc .ms-nc__d { font: 400 14px/1.5 "Instrument Sans", sans-serif !important; color: var(--color-text-secondary) !important; margin: 0 !important; }
+%(P)s .ms-br { display: grid; gap: var(--space-8); }
+%(P)s .ms-br__row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding-left: var(--space-6); }
+%(P)s .ms-br__row::before { content: ""; position: absolute; left: 3.5px; top: 8px; bottom: 8px; width: 1px; background: var(--color-border-strong); }
+%(P)s .ms-br__s { position: relative; }
+%(P)s .ms-br__dot { position: absolute; left: calc(-1 * var(--space-6)); top: 4px; width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%%; border: 1px solid var(--color-text-tertiary); background: var(--color-bg-canvas); }
+%(P)s .ms-br__s--built .ms-br__dot { border: 0; background: var(--lb-acc, var(--color-text-primary)); }
+%(P)s .ms-br .ms-br__k { font: 400 11px/1.5 "Instrument Sans", sans-serif !important; letter-spacing: .16em !important; text-transform: uppercase; color: var(--color-text-tertiary) !important; margin: 0 0 var(--space-1) !important; }
+%(P)s .ms-br .ms-br__x { font: 400 14px/1.5 "Instrument Sans", sans-serif !important; color: var(--color-text-secondary) !important; margin: 0 !important; }
+%(P)s .ms-br .ms-br__t { font: 500 18px/1.35 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; color: var(--color-text-primary) !important; margin: 0 !important; }
+%(P)s .ms-br .ms-br__d { font: 400 14px/1.5 "Instrument Sans", sans-serif !important; color: var(--color-text-secondary) !important; margin: 2px 0 0 !important; }
+@media (min-width: 640px) {
+  %(P)s .ms-br { gap: var(--space-6); }
+  %(P)s .ms-br__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--space-5); padding-left: 0; }
+  %(P)s .ms-br__row::before { display: none; }
+  %(P)s .ms-br__s:not(.ms-br__s--built)::after { content: ""; position: absolute; top: 3.5px; left: 12px; right: calc(4px - var(--space-5)); height: 1px; background: var(--color-border-strong); }
+  %(P)s .ms-br__dot { left: 0; top: 0; }
+  %(P)s .ms-br__s { padding-top: var(--space-4); }
+  %(P)s .ms-br__row:not(:first-child) .ms-br__k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* The built rows draw in like OmniSynkAI's version timeline, left to right: each stop's dot pops, the thread grows to the
+   next stop, the text fades up as the line reaches it, and the built dot pulses on arrival. Each row plays as it scrolls in. */
+%(P)s .ms-br { --seg: 480ms; max-width: none !important; }
+html.ms-br-anim:not(#lb-x) body .cs-view.cs-view .ms-br__dot { transform: scale(0); }
+html.ms-br-anim:not(#lb-x) body .cs-view.cs-view .ms-br__s:not(.ms-br__s--built)::after { transform: scaleX(0); transform-origin: left; }
+html.ms-br-anim:not(#lb-x) body .cs-view.cs-view .ms-br__s > :not(.ms-br__dot) { opacity: 0; transform: translateY(var(--space-1)); }
+html.ms-br-anim:not(#lb-x) body .cs-view.cs-view .ms-br__row.is-in .ms-br__dot { transform: none; transition: transform 200ms ease calc(var(--k) * var(--seg)); }
+html.ms-br-anim:not(#lb-x) body .cs-view.cs-view .ms-br__row.is-in .ms-br__s:not(.ms-br__s--built)::after { transform: none; transition: transform var(--seg) linear calc(var(--k) * var(--seg) + 120ms); }
+html.ms-br-anim:not(#lb-x) body .cs-view.cs-view .ms-br__row.is-in .ms-br__s > :not(.ms-br__dot) { opacity: 1; transform: none; transition: opacity 400ms ease calc(var(--k) * var(--seg)), transform 400ms ease calc(var(--k) * var(--seg)); }
+html.ms-br-anim:not(#lb-x) body .cs-view.cs-view .ms-br__row.is-in .ms-br__s--built .ms-br__dot::after { content: ""; position: absolute; inset: -3px; border-radius: 50%%; box-shadow: 0 0 0 2px var(--lb-acc); opacity: 0;
+  animation: ms-br-land 800ms ease-out calc(2 * var(--seg) + 120ms) 1; }
+@keyframes ms-br-land { 0%% { opacity: .9; transform: scale(1); } 100%% { opacity: 0; transform: scale(2.4); } }
+@media (max-width: 639px) { html.ms-br-anim:not(#lb-x) body .cs-view.cs-view .ms-br__s:not(.ms-br__s--built)::after { display: none; } }
+/* The customer-email pair sits on the same beige plate as every other figure, instead of floating on the page */
+html:not(#lb-x):not(#lb-y) body .cs-view .cs-pair--ev .cs-mailwell { background: var(--lb-plate) !important; }
+/* The Fig. 06 flow frame takes the 8px corners of the page's other rounded containers */
+html:not(#lb-x):not(#lb-y) body .cs-view .ms-wf--paths { border-radius: 8px !important; }
+/* What we found: the analyst's session sits inset on the same grey plate as the email pair beside it */
+html:not(#lb-x):not(#lb-y) body .cs-view .cs-pair--ev .cs-clip { background: var(--lb-plate) !important; padding: 24px 16px !important; box-sizing: border-box !important; }
+html:not(#lb-x):not(#lb-y) body .cs-view .cs-pair--ev .cs-clip__video { inset: 24px 16px !important; width: calc(100%% - 32px) !important; height: calc(100%% - 48px) !important; object-fit: contain !important; }
+/* Cut plan (2026-12-10): the journey's step detail panel goes; the swimlane and its labels carry the story */
+html:not(#lb-x):not(#lb-y) body .cs-view .cs-tl:not(.cs-tl--stacked) .cs-tl__detail { display: none !important; }
+/* Finding map: its own sizes win over the page's p / button / h4 rules; compact type so four findings sit side by side */
+%(P)s .ms-fm :is(.ms-fm__key, .ms-fm__k, .ms-fm__tabs button, .ms-fm__more) { font: 400 11px/1.5 "Instrument Sans", sans-serif !important; letter-spacing: .16em !important; text-transform: uppercase; margin: 0; }
+%(P)s .ms-fm .ms-fm__more { margin-top: var(--space-5); }
+%(P)s .ms-fm .ms-fm__bar { margin-bottom: var(--space-5); }
+%(P)s .ms-fm .ms-fm__t { font: 500 15px/1.35 "Instrument Sans", sans-serif !important; margin: 0 0 var(--space-4) !important; }
+%(P)s .ms-fm .ms-fm__stat { margin: 0 0 var(--space-4) !important; }
+%(P)s .ms-fm .ms-fm__fig { font-size: 30px !important; line-height: 1 !important; }
+%(P)s .ms-fm .ms-fm__lab { font: 400 13px/1.45 "Instrument Sans", sans-serif !important; }
+%(P)s .ms-fm .ms-fm__q { font: 400 13px/1.5 "Instrument Sans", sans-serif !important; }
+%(P)s .ms-fm .ms-fm__n { padding: var(--space-3) var(--space-6) var(--space-3) var(--space-3) !important; }
+%(P)s .ms-fm .ms-fm__who { top: var(--space-3); right: var(--space-3); font-size: 11px !important; line-height: 1.5 !important; }
+%(P)s .ms-fm .ms-fm__cols { column-gap: var(--space-5) !important; }
+</style>
+<script>/* Mensio: the built rows draw in as each scrolls into view (none with reduced motion or without JS) */
+(function () { if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  document.documentElement.classList.add("ms-br-anim");
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) {
+    if (e.isIntersecting && e.intersectionRatio >= .6) e.target.classList.add("is-in"); else if (!e.isIntersecting) e.target.classList.remove("is-in"); }); }, { threshold: [0, .6] });
+  function go() { document.querySelectorAll(".cs-view .ms-br__row").forEach(function (r) { io.observe(r); }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+})();
+</script>
+""" % {'P': _P},
+}
+
+SOLO_JS = """<script>
+/* a single screen on the paper (and the Mensio finding map) uses the free margin: from 1280px wide it runs past the text column into the right-hand space (up to 200px) */
+(function () {
+  var SEL = ".cs-view .pm-frame > .pm-frame__stage:is(:has(img), :has(video), :has(.ms-fm)):not(:has(.ms-bento-wrap, .ms-sg))";  /* Procense's grouped screens (.pr-pt) bleed too, so the solution figures share one right edge */
+  function fit() {
+    var W = document.documentElement.clientWidth;
+    document.querySelectorAll(SEL).forEach(function (st) { var f = st.parentElement, par = f.parentElement; f.style.marginRight = "";
+      if (W < 1280 || !f.offsetParent) return;
+      var col = f.closest(".cs-section") || par; if (f.offsetWidth < col.clientWidth * .95) return;  /* figures in a pair or beside text stay put */
+      var r = col.getBoundingClientRect(); f.style.marginRight = -Math.min(200, Math.max(0, W - r.right - 56)) + "px"; });
+  }
+  var fit0 = fit; fit = function () { fit0();
+    var W = document.documentElement.clientWidth;  /* Mensio's built sequence also runs into the margin, so its thread fills the space */
+    document.querySelectorAll(".cs-view .ms-br").forEach(function (f) { f.style.marginRight = ""; if (W < 1280 || !f.offsetParent) return;
+      var col = f.closest(".cs-section") || f.parentElement, r = col.getBoundingClientRect(); f.style.marginRight = -Math.min(200, Math.max(0, W - r.right - 56)) + "px"; }); };
+  fit(); addEventListener("resize", fit); addEventListener("load", fit);
+  document.querySelectorAll('[data-views] > [role="tablist"] > [role="tab"], [data-at], .pm-tabs__tab').forEach(function (t) { t.addEventListener("click", function () { setTimeout(fit, 30); }); });
+})();
+</script>
+"""
 PLATE_JS = """<script>
 /* plates bleed: from the text column off the right edge beside the side nav (1024px+), edge to edge below */
 (function () {
@@ -742,6 +997,9 @@ def editorial(p, s, more_from=None):
 
     # styles in the head, the script at the end of the body
     acc = '<style>:root { --lb-acc: %s; }</style>' % ACC[p]
+    acc += PAGE_CSS.get(p, '')  # targeted, per-page refinements
+    acc += SHARED_CSS  # the Mensio refinements, on every case study
+    acc += TABS_CSS
     s = s.replace('<link rel="canonical"', ED_CSS + acc + '<link rel="canonical"', 1)
     P1, P2 = (PLATE_FULL, PLATE2_FULL) if more_from is not None else (PLATE, PLATE2)  # more_from: the unlocked Apple build
     if p in P1:  # phase 4: the solution opens on a colour plate
@@ -755,7 +1013,7 @@ def editorial(p, s, more_from=None):
         s = s.replace('</style>', '</style>' + PLATE_CSS, 1)
     for a, b in ONCE:  # phase 3: play once, then rest
         s = s.replace(a, b)
-    s = s.rstrip() + '\n' + ED_JS + ONCE_JS + (PLATE_JS if p in P1 else '')  # the page ends without </body>
+    s = s.rstrip() + '\n' + ED_JS + ONCE_JS + SOLO_JS + (PLATE_JS if p in P1 else '')  # the page ends without </body>
     return s
 
 

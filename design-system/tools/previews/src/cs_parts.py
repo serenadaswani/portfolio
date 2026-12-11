@@ -132,7 +132,7 @@ def _mail(paras, sig, subject='', to=''):
         head = (f'<dl class="cs-mail__meta"><div><dt>Subject</dt><dd>{subject}</dd></div>'
                 f'<div><dt>To</dt><dd>{to}</dd></div></dl>')
     return f'<li><article class="pm-panel cs-mail" aria-label="Email from a {sig.lower()}">{head}<div class="cs-mail__msg">{paras}<p class="cs-mail__sig">{sig}</p></div></article></li>'
-def emails():
+def emails(only=None):  # only='brand': just the brand partner's email (Mensio, 2026-12-10)
     e1 = _mail('<p class="cs-mail__body">We’ve cut the data down to only home games as we think this is the cleanest way to isolate / keep from double counting. ' + _hl('Is this correct?') + '</p>'
                '<p class="cs-mail__body">If the way we’ve cut the data for total EMV by team isn’t the cleanest way to do it, ' + _hl('could you please help us get there?') + '</p>',
                'Consultant, strategy firm', 'RE: Retailer EMV by team', 'Mensio analytics team')
@@ -142,13 +142,13 @@ def emails():
                         ('f', 'Asset Types (47) › Ball, Basketball…'), ('f', 'Program Sub-Genres (14) › NBA…')])
                + '<p class="cs-mail__body">' + _hl('I just wanted to double-check that I’m doing this correctly') + ' and that the numbers look right.</p>',
                'Brand partner')
-    return f'<ul class="cs-mails">{e1}{e2}</ul>'
+    return f'<ul class="cs-mails">{e2 if only == "brand" else e1 + e2}</ul>'
 
-def email_well(caption):
+def email_well(caption, only=None, fit=720):
     """The emails, scaled down to fit a 16:10 ImageContainer (same size as the video slot beside them), with
     ImageFrame's expand button; the shared Lightbox shows them full size."""
     return (f'<div class="pm-media pm-media--16x10 cs-mailwell" data-lb-item data-lb-caption="{caption}" role="group" aria-label="{caption}">'
-            f'<div class="cs-mailwell__fit" data-fit="720">{emails()}</div>'
+            f'<div class="cs-mailwell__fit{" cs-mailwell__fit--one" if only else ""}" data-fit="{fit}">{emails(only)}</div>'
             f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm pm-frame__expand cs-expand" data-lb-open aria-label="View larger: {caption}">{I["expand"]}</button></div>')
 
 # ---------- Icon cards (business impact) ----------
@@ -348,7 +348,10 @@ PARTS_CSS = r"""
 /* Email well: the emails sit side by side at a 720px design width and are scaled (JS, [data-fit]) to fit the well */
 .cs-mailwell { overflow: hidden; }
 .cs-mailwell__fit { position: absolute; top: 0; left: 0; width: 720px; transform-origin: 0 0; }
+.cs-mailwell__fit--one { width: 380px; }
+.pr-lb__slot .cs-mailwell__fit--one { width: min(100%, 440px); }
 .cs-mailwell .cs-mails, .pr-lb__slot .cs-mails { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.cs-mailwell__fit--one .cs-mails, .pr-lb__slot .cs-mailwell__fit--one .cs-mails { grid-template-columns: minmax(0, 1fr); }
 .cs-expand { position: absolute; z-index: 2; top: var(--space-2); right: var(--space-2); bottom: auto; }
 /* In the Lightbox: full size, scrolls if taller than the screen; with one item there are no arrows or counter */
 .pm-lightbox [hidden] { display: none !important; }
@@ -451,14 +454,15 @@ PARTS_JS = r"""
   // Before/after slider
   document.querySelectorAll('[data-ba]').forEach(function (ba) {
     var frame = ba.querySelector('.cs-ba__frame'), range = ba.querySelector('.cs-ba__range'), btns = ba.querySelectorAll('[data-go]'), raf = null;
-    function set(v) { frame.style.setProperty('--pos', v + '%'); range.value = v; btns.forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.go === +v)); }); }
+    function press(v) { btns.forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.go === +v)); }); }
+    function set(v) { frame.style.setProperty('--pos', v + '%'); range.value = v; }
     function animate(to, dur) {
-      cancelAnimationFrame(raf); var from = +range.value;
+      cancelAnimationFrame(raf); var from = +range.value; press(to);  /* the chosen button responds at once, not when the slide ends */
       if (reduce) { set(to); return; }
-      var t0 = performance.now(); dur = dur || 500;
+      var t0 = performance.now(); dur = dur || 320;
       (function step(now) { var t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3); set(from + (to - from) * e); if (t < 1) raf = requestAnimationFrame(step); })(t0);
     }
-    range.addEventListener('input', function () { cancelAnimationFrame(raf); set(+range.value); });
+    range.addEventListener('input', function () { cancelAnimationFrame(raf); set(+range.value); press(+range.value); });
     // Before shows the old screen in full, After the new one; pressing the same button again returns to the split
     btns.forEach(function (b) { b.addEventListener('click', function () { animate(b.getAttribute('aria-pressed') === 'true' ? 50 : +b.dataset.go); }); });
     // A small nudge the first time it scrolls into view, so the divider reads as draggable
