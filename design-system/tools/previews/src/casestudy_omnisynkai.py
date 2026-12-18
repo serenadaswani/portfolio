@@ -510,7 +510,7 @@ SECTIONS = [('overview', 'Overview'), ('problem', 'The problem'), ('discover', '
             ('solution', 'The solution'), ('impact', 'Impact &amp; reflection')]
 
 BODY = ''.join([
-    section('overview', 'Overview', 'I designed how AI fits into the moment sellers create a listing.', q='Where should AI fit in a listing?', body=
+    section('overview', 'Overview', 'I designed how AI fits into the moment sellers create a listing.', q='What did sellers need from AI?', body=
         lede('OmniSynkAI helped small and mid-sized sellers list products across marketplaces like Amazon, eBay and Etsy. Its listing page still required them to fill in every field manually.',
              'I joined the design team as AI autofill became a launch feature, and focused on three things: where autofill lives on the page, how sellers tell AI content from their own, and how they steer what it writes.')
         + shot('filled', 'The listing after autofill: the title bar, purple highlights for AI content, and More options for steering it.')),  # results now open the page in At a glance; Impact keeps them (Serena, 2026-12-15)

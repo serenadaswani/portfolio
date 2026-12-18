@@ -635,6 +635,27 @@ ONCE = [
     ("msLoop('wiz', wz, function () { if (!running) {", "msLoop('wiz', wz, function () { if (!running && !wz.__done) {"),
     ("msLoop('bento', ol, function () { if (!running) {", "msLoop('bento', ol, function () { if (!running && !ol.__done) {"),
 ]
+# Tab bars that can't fit (four or five tabs on phones) scroll with snap and a soft fade on the side that has more,
+# so a cut-off tab reads as "more this way", not as a clipping error (Serena, 2026-12-17).
+TABS_CSS = ('.cs-main .pm-tabs__list.is-over { scroll-snap-type: x proximity; scroll-padding-inline: 3px; }'
+            ' .cs-main .pm-tabs__list.is-over > * { scroll-snap-align: start; flex-shrink: 0; }'
+            ' .cs-main .pm-tabs__list.is-over:not(.is-end) { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }'
+            ' .cs-main .pm-tabs__list.is-over.is-mid { -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); }'
+            ' .cs-main .pm-tabs__list.is-over.is-end { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); }')
+TABS_JS = """<script>
+(function () {
+  function fit(l) { var o = l.scrollWidth > l.clientWidth + 1, x = l.scrollLeft, end = x + l.clientWidth >= l.scrollWidth - 2;
+    l.classList.toggle('is-over', o); l.classList.toggle('is-end', o && end); l.classList.toggle('is-mid', o && x > 2 && !end); }
+  function all() { document.querySelectorAll('.cs-main .pm-tabs__list').forEach(fit); }
+  document.querySelectorAll('.cs-main .pm-tabs__list').forEach(function (l) {
+    l.addEventListener('scroll', function () { fit(l); }, { passive: true });
+    l.addEventListener('click', function (e) { var t = e.target.closest('button, [role=tab]'); if (t && l.classList.contains('is-over')) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+  });
+  window.addEventListener('resize', all); window.addEventListener('load', all); all();
+  if (window.MutationObserver) new MutationObserver(all).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['hidden', 'class'] });
+})();
+</script>
+"""
 ONCE_JS = """<script>
 /* phase 3: a control fades away once its visual has played and rests */
 window.lbRest = function (b) { if (!b || b.__rest) return; b.__rest = true; if (document.activeElement === b) b.blur();
@@ -1863,7 +1884,8 @@ def editorial(p, s, more_from=None):
         s = s.replace('</style>', '</style>' + PLATE_CSS, 1)
     for a, b in ONCE:  # phase 3: play once, then rest
         s = s.replace(a, b)
-    s = s.rstrip() + '\n' + ED_JS + ONCE_JS + (PLATE_JS if p in P1 else '')  # SOLO_JS retired 2026-12-14: the wide layout gives figures their width  # the page ends without </body>
+    s = s.replace('</style>', '</style><style>' + TABS_CSS + '</style>', 1)
+    s = s.rstrip() + '\n' + ED_JS + ONCE_JS + TABS_JS + (PLATE_JS if p in P1 else '')  # SOLO_JS retired 2026-12-14: the wide layout gives figures their width  # the page ends without </body>
     return s
 
 

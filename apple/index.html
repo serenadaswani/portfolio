@@ -24,7 +24,24 @@
 }
 html.vt-on .cs-hero-well { view-transition-name: vt-stage; }
 html.vt-on .aq-wrap .aq-lap { view-transition-name: vt-device; }
-</style>
+</style><style><style>
+/* every tab set in a figure matches the slider's Before / After: caps text, no track line, an ink rule under the chosen one only */
+html:not(#lb-x) body .cs-view.cs-view .pm-tabs .pm-tabs__list { border-bottom: 0 !important; gap: var(--space-8) !important; height: auto !important; min-height: 0 !important; padding: 0 0 2px !important; overflow-y: visible !important; }
+html:not(#lb-x) body .cs-view.cs-view .pm-tabs .pm-tabs__tab { font: 400 12px/1.5 "Manrope", sans-serif !important; letter-spacing: .16em !important; text-transform: uppercase;
+  color: var(--color-text-secondary) !important; padding: 0 0 var(--space-1) !important; min-height: 32px; }
+html:not(#lb-x) body .cs-view.cs-view .pm-tabs .pm-tabs__tab:is([aria-selected="true"], [aria-pressed="true"]) { color: var(--color-text-primary) !important; border-bottom-color: var(--color-text-primary) !important; }
+html:not(#lb-x) body .cs-view.cs-view .pm-tabs .pm-tabs__tab { background: none !important; box-shadow: none !important; border-radius: 0 !important; border-top: 0 !important; border-inline: 0 !important; border-bottom: 1px solid transparent !important; gap: 6px; }
+html:not(#lb-x) body .cs-view.cs-view .pm-tabs .pm-tabs__tab .pm-meta-text { font: inherit !important; letter-spacing: inherit !important; color: inherit !important; }
+@media (hover: hover) { html:not(#lb-x) body .cs-view.cs-view .pm-tabs .pm-tabs__tab:hover { color: var(--color-text-primary) !important; } }
+/* the Before / After slider's two buttons: the same caps text and ink rule */
+html:not(#lb-x) body .cs-view.cs-view :is(.cs-ba__side .pm-btn, .pm-tabs .pm-tabs__tab) { transition: none !important; }
+html:not(#lb-x) body .cs-view.cs-view .cs-ba__side .pm-btn { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 0 var(--space-1) !important;
+  height: auto !important; min-height: 32px; border-bottom: 1px solid transparent !important; font: 400 12px/1.5 "Manrope", sans-serif !important; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--color-text-secondary) !important; gap: 6px !important; }
+html:not(#lb-x) body .cs-view.cs-view .cs-ba__side .pm-btn svg { width: 12px !important; height: 12px !important; }
+html:not(#lb-x) body .cs-view.cs-view .cs-ba__side .pm-btn[aria-pressed="true"] { color: var(--color-text-primary) !important; border-bottom-color: var(--color-text-primary) !important; }
+@media (hover: hover) { html:not(#lb-x) body .cs-view.cs-view .cs-ba__side .pm-btn:hover { color: var(--color-text-primary) !important; } }
+</style></style>
 <script>
 /* name the hero's stage and device only for a transition to or from the lookbook */
 (function () {
@@ -3006,6 +3023,19 @@ window.lbReplay = function (b, restart) { if (!b || b.__rp) return; b.__rp = tru
     root.querySelectorAll(".ms-ex").forEach(function (f) { if (f.hidden) return; var old = f.querySelector(".ms-ex__btn"); if (old) old.remove(); f.__lb = false; setUp(f); });
   }, 30); }); });
   document.querySelectorAll('[data-views] > [role="tablist"] > [role="tab"]').forEach(function (t) { t.addEventListener("click", function () { setTimeout(arm, 30); }); });
+})();
+</script>
+<script>
+(function () {
+  function fit(l) { var o = l.scrollWidth > l.clientWidth + 1, x = l.scrollLeft, end = x + l.clientWidth >= l.scrollWidth - 2;
+    l.classList.toggle('is-over', o); l.classList.toggle('is-end', o && end); l.classList.toggle('is-mid', o && x > 2 && !end); }
+  function all() { document.querySelectorAll('.cs-main .pm-tabs__list').forEach(fit); }
+  document.querySelectorAll('.cs-main .pm-tabs__list').forEach(function (l) {
+    l.addEventListener('scroll', function () { fit(l); }, { passive: true });
+    l.addEventListener('click', function (e) { var t = e.target.closest('button, [role=tab]'); if (t && l.classList.contains('is-over')) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+  });
+  window.addEventListener('resize', all); window.addEventListener('load', all); all();
+  if (window.MutationObserver) new MutationObserver(all).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['hidden', 'class'] });
 })();
 </script>
 <script>

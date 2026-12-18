@@ -115,6 +115,7 @@ CSS = r"""
 .mh-q { position: absolute; z-index: 3; left: calc(-10 * var(--u)); top: calc(22 * var(--u)); width: calc(20 * var(--u)); padding: calc(1.1 * var(--u)) calc(1.3 * var(--u)) calc(1.3 * var(--u));
   border-radius: calc(.9 * var(--u)); background: var(--white); box-shadow: 0 calc(.2 * var(--u)) calc(.6 * var(--u)) rgb(0 0 0 / 12%), 0 calc(1.4 * var(--u)) calc(3.4 * var(--u)) rgb(4 30 110 / 32%); }
 .mh-q__who { margin: 0 0 calc(.45 * var(--u)); font-size: calc(.78 * var(--u)); line-height: 1.3; color: #5B6472; }
+@container (max-width: 1199px) { .mh:not(.mh--card) .mh-q__who { display: none; } }  /* under ~11px it can't be read (Serena, 2026-12-17) */
 .mh-q__t { margin: 0; font-size: calc(1.32 * var(--u)); line-height: 1.35; font-weight: var(--weight-medium); letter-spacing: -.01em; color: #0F1726; }
 .mh-c { font-style: normal; position: relative; }
 /* Caret: solid while typing, blinking once the line is done, then gone */
