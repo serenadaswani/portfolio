@@ -147,8 +147,57 @@ def build(p):
         s = s.rstrip() + '\n' + REPLAY.replace('%(k)s', ANIM[p]).replace('%(dev)s', DEVICE[p])
     s = editorial(p, s)
     s = to_site(s)
+    if p == 'omnisynkai':  # The problem's heading pins only beside its first rows: the text sits in a block that ends at the v3 figure
+        a = re.search(r'<h2 class="cs-h2" id="h-problem">.*?Sellers were spending their time, or their money, just to list products\.</h2>', s)  # may open with the section's question
+        assert a, 'problem h2'
+        a = a.group(0)
+        s = s.replace(a, a.replace('products.</h2>', 'products.</span></h2>').replace('id="h-problem">', 'id="h-problem"><span class="cs-h2__pin">'))
+    s = finish(p, s)
     open(os.path.join(ROOT, p, 'index.html'), 'w', encoding='utf-8').write(s)
     print('ok: %s/index.html' % p)
+    return s
+
+
+def finish(p, s):
+    """The shared rhythm, atoms, even sizes and typefaces; the unlocked Apple page goes through it too."""
+    if p in RHYTHM:
+        m = '<meta charset="utf-8">'
+        s = s.replace(m, m + '\n<style>' + RHYTHM[p] + '</style>', 1)
+    if p in ATOM_PAGES and p != 'mensio':  # the same block reveal and reading-progress line as Mensio, from its own script
+        src = open(os.path.join(ROOT, 'design-system/tools/previews/src/mensio_parts.py'), encoding='utf-8').read()
+        js = re.search(r"  // Scroll reveal and reading progress.*?\n  \}\)\(\);\n", src, re.S).group(0).replace("'is-in'", "'rv-in'")  # its own class: OmniSynkAI's figures use is-in for their own draw-in
+        s = s.rstrip() + '\n<script>\n' + js + '</script>\n'
+    if p in EVEN_SIZES:  # text sizes on the 2px scale only (Serena, 2026-12-15): every odd px size in a font or font-size declaration moves to its even neighbour
+        def _even(m):
+            v = float(m.group(2))
+            e = EVEN_MAP.get(v, 2 * round(v / 2))
+            return m.group(1) + ('%d' % e) + 'px'
+        s = re.sub(r'(font(?:-size)?\s*:\s*(?:[a-z-]+\s+)*?(?:\d{3}\s+)?)(\d+(?:\.\d+)?)px', _even, s)
+        m = '<meta charset="utf-8">'
+        s = s.replace(m, m + '\n<style>html:not(#lb-even), html:not(#lb-even) body { --type-label: 0.75rem; --type-micro: 0.75rem; --type-caption: 0.75rem; --type-body-lg: 1.125rem; --type-h3: 1.5rem; --type-h4: 1.125rem; }</style>', 1)
+    if p in SERIF_TRIAL:
+        fam, url, css = SERIF_TRIAL[p][:3]
+        for old in ('"Source Serif 4"', "'Source Serif 4'", '"Instrument Serif"', "'Instrument Serif'"):
+            s = s.replace(old, old[0] + fam + old[0])
+        if len(SERIF_TRIAL[p]) > 3:  # a heavier serif weight for every 400 shorthand on the page (Serena: Newsreader a bit heavier)
+            s = re.sub(r'\b400( [0-9.]+px(?:/[0-9.]+)? "%s")' % fam, r'%d\1' % SERIF_TRIAL[p][3], s)
+        m = '<meta charset="utf-8">'
+        s = s.replace(m, m + '\n<link rel="stylesheet" href="%s">\n<style>%s</style>' % (url, css), 1)
+    if p in SANS_TRIAL:  # a sans trial on one page (Serena, 2026-12-15): every Instrument Sans becomes the trial face
+        fam, url = SANS_TRIAL[p]
+        s = s.replace('"Instrument Sans"', '"%s"' % fam).replace("'Instrument Sans'", "'%s'" % fam)
+        m = '<meta charset="utf-8">'
+        assert s.count(m) >= 1, p
+        s = s.replace(m, m + '\n<link rel="stylesheet" href="%s">\n<style>:root { --font-sans: "%s", sans-serif; --font-meta: "%s", sans-serif; }%s</style>' % (url, fam, fam, TRIAL_CSS.get(fam, '')), 1)
+    if p in SANS_TRIAL and p in SERIF_TRIAL:
+        # Drop the font files the trials replaced (Serena, 2026-12-17): once no CSS names a family, its Google Fonts link goes.
+        for fam, key in (('Instrument Sans', 'Instrument+Sans'), ('Instrument Serif', 'Instrument+Serif'), ('Source Serif 4', 'Source+Serif+4')):
+            if re.search(r'["\']%s["\']' % fam, s):
+                continue  # still named somewhere: keep its file
+            s = re.sub(r'<link[^>]*href="https://fonts\.googleapis\.com/css2\?family=%s[^"]*"[^>]*>\n?' % re.escape(key), '', s)
+    if re.search(r'class="[^"]*\bph-hw\b', s) and 'family=Caveat' not in s:  # the Procense card's handwriting (Up next) needs Caveat on every page that shows it
+        m = '<meta charset="utf-8">'
+        s = s.replace(m, m + '\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap">', 1)
     return s
 
 
@@ -324,15 +373,11 @@ html .cs-tldr { background: none !important; box-shadow: none !important; border
 .cs-view :is(.pr-ig__in, .pr-ig__goal, .cs-pair > .pm-panel, .cs-rm__cell, .om-fp__goal, .cs-icard, .pr-cards .pr-card:not(.pr-note-card), .pr-tlg > .pr-card) {
   background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important;
   border-top: 1px solid var(--lb-hair) !important; padding: var(--space-4) 0 0 !important; transform: none !important; }
-/* findings -> priorities: the findings are the evidence (quiet sans), the priorities the decision (serif, on the warm plate) */
-html body .cs-view .om-fp .om-fp__row .om-fp__goal.om-fp__goal { border-top: 0 !important; align-self: stretch; margin-block: -16px !important;
-  padding: var(--space-5) var(--space-6) !important; background: var(--lb-plate) !important; display: flex !important; flex-direction: column; justify-content: center; gap: var(--space-1); }
-/* side by side, the band and arrows pair each row: no rules between rows, only the one under the column labels; more air instead */
-@container (min-width: 640px) {
-  html body .cs-view .om-fp .om-fp__row { border-top: 0 !important; border-bottom: 0 !important; padding-block: var(--space-6) !important; }
-  html body .cs-view .om-fp .om-fp__row:first-child { border-top: 1px solid var(--lb-hair) !important; }
-  html body .cs-view .om-fp .om-fp__row .om-fp__goal.om-fp__goal { margin-block: calc(var(--space-6) * -1) !important; padding-block: var(--space-6) !important; }
-}
+/* findings -> priorities (Serena, 2026-12-15: the stacked priority band read messy): a plain table, one hairline per row,
+   no band; the goal cell is set like the finding */
+html body .cs-view .om-fp .om-fp__row .om-fp__goal.om-fp__goal { border-top: 0 !important; padding: 0 !important; background: none !important; margin: 0 !important; display: grid !important; gap: var(--space-1); align-content: start; }
+html body .cs-view .om-fp .om-fp__row { border-top: 1px solid var(--lb-hair) !important; border-bottom: 0 !important; padding-block: var(--space-6) !important; }
+html body .cs-view .om-fp .om-fp__row:last-child { border-bottom: 1px solid var(--lb-hair) !important; }
 /* Procense's learned -> goal table, set the same way: quiet insights, goals in the serif on the warm band */
 html body .cs-view .pr-ig .pr-ig__row .pr-ig__goal.pr-ig__goal { border-top: 0 !important; background: var(--lb-plate) !important; padding: var(--space-5) var(--space-6) !important; gap: var(--space-1); justify-content: center; }
 html body .cs-view .pr-ig .pr-ig__row .pr-ig__goal.pr-ig__goal.pr-ig__goal .pm-card__title { font: 500 16px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; }
@@ -347,7 +392,6 @@ html body .cs-view .pr-ig .pr-ig__row .pr-ig__in.pr-ig__in.pr-ig__in h4 { font: 
 html body .cs-view .om-fp .om-fp__row .om-fp__goal h4 { font: 500 16px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; color: var(--color-text-primary); }
 html body .cs-view .om-fp .om-fp__row .om-fp__c.om-fp__c:not(.om-fp__goal) h4 { font: 500 16px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; color: var(--color-text-primary); }
 
-html body .cs-view .om-fp .om-fp__head > span:last-child { padding-left: var(--space-6); }
 :root { --lb-plate: #F0EEE9; }
 html[data-theme="dark"] { --lb-plate: var(--color-bg-surface); }
 @media (prefers-color-scheme: dark) { html:not([data-theme]) { --lb-plate: var(--color-bg-surface); } }  /* the row rule already separates them */
@@ -749,10 +793,26 @@ html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view.cs-view .pr-tlf__r { backgro
 /* one caps label: section labels, key-statement labels (Design goal, Our North Star, The opportunity, What I learned) and the facts row
    all share 11px tracked caps in the secondary grey (2026-12-10) */
 html:not(#lb-x):not(#lb-y):not(#lb-z) body :is(.ms-qi__k, .pr-ns__label, .om-ns__label, .om-callout__k, .cs-facts__list dt) { text-transform: uppercase !important; letter-spacing: .16em !important; font-size: 11px !important; line-height: 1.5 !important; font-weight: 400 !important; color: var(--color-text-secondary) !important; }
+/* ---- wide layout (2026-12-14, after byclaireli.com): from 1280px the page centres on the work. The section nav sits in the
+   empty left margin, the header and every figure share one centred media width (up to 1120px), and reading text keeps a
+   centred 680px column. Below 1280px the earlier layout stands (nav column at 1024-1279, sticky tabs below). ---- */
+@media (min-width: 1280px) {
+  :root { --cs-m: min(1040px, calc(100vw - 400px)); --cs-t: 680px; }
+  html:not(#lb-x) body .cs-wrap { max-width: none !important; padding-inline: 0 !important; }
+  html:not(#lb-x) body .cs-wrap > :is(.cs-head, .cs-facts, .cs-end), html:not(#lb-x) body .cs-views > .pm-tabs__list,
+  html:not(#lb-x) body #view-tldr > * { width: var(--cs-m) !important; max-width: none !important; margin-inline: auto !important; box-sizing: border-box; }
+  html:not(#lb-x) body .cs-view > .cs-body { grid-template-columns: minmax(0, 1fr) var(--cs-m) minmax(0, 1fr) !important; gap: 0 !important; }
+  html:not(#lb-x) body .cs-view > .cs-body > .cs-toc { grid-column: 1; justify-self: start; margin-left: 32px !important; width: calc((100vw - var(--cs-m)) / 2 - 48px); }
+  html:not(#lb-x) body .cs-view > .cs-body > .cs-main { grid-column: 2; max-width: none !important; }
+  html:not(#lb-x):not(#lb-y) body .cs-main > .cs-section > :is(.cs-eyebrow, .cs-h2, .cs-h3, .cs-prose, p, ul, ol, .cs-quote, .pm-panel--callout, .pm-panel--accent, .om-callout, .cs-pair:not(:has(.pm-media, img, video))) {
+    max-width: var(--cs-t) !important; margin-left: 0 !important; margin-right: auto !important; box-sizing: border-box; }
+  html:not(#lb-x):not(#lb-y) body .cs-view .lb-plate { margin-left: 0 !important; margin-right: 0 !important; border-radius: 8px !important; }  /* the colour plate stays inside the column too */
+  html:not(#lb-x) body .cs-view > .cs-body > .cs-toc .pm-toc__item { font-size: 13px !important; line-height: 1.45 !important; }  /* the margin nav stays compact, one line per section */
+}
 /* before/after sliders fill their figure on every page (a centring stage had shrunk Procense's to its caption width) */
 html:not(#lb-x) body .cs-view.cs-view .cs-ba { justify-self: stretch; width: 100%%; }
 /* SWOT: each note sits on the grey plate as a small card (the grid itself stays on the paper) */
-html:not(#lb-x):not(#lb-y) body .cs-view.cs-view .om-swot__paper { background: var(--lb-plate) !important; border-top: 0 !important; border-radius: 8px !important; padding: var(--space-3) !important; aspect-ratio: auto; height: 100%%; }
+html:not(#lb-x):not(#lb-y) body .cs-view.cs-view .om-swot__paper { background: var(--ms-card, #F2F4F7) !important; border-top: 0 !important; border-radius: 8px !important; padding: var(--space-3) !important; aspect-ratio: auto; height: 100%%; }
 html:not(#lb-x) body .cs-view.cs-view .om-swot__note { transform: none !important; }
 html:not(#lb-x) body .cs-view.cs-view .om-swot__notes { align-items: stretch; padding-inline: 0 !important; }
 </style>
@@ -762,8 +822,787 @@ document.addEventListener("click", function (e) { var img = e.target.closest && 
 </script>
 """ % {'P': _P}
 
+# Sans trials, one page at a time (Serena, 2026-12-15: Manrope with the Source Serif 4 headings, OmniSynkAI first).
+# Remove a page's entry to go back to Instrument Sans.
+# Schibsted Grotesk's tabular figures also set colons and full stops at figure width (wide gaps in meta text), so its trial
+# turns tabular figures off everywhere.
+TRIAL_CSS = {'Schibsted Grotesk': ' html:not(#lb-x):not(#lb-y):not(#lb-z):not(#lb-w) body * { font-variant-numeric: normal !important; }'}
+# Pages whose text sizes are rounded onto the even scale, and how odd sizes round (secondary text steps down, so body
+# 16 stays dominant; 11 steps up to the 12 floor).
+EVEN_SIZES = {'omnisynkai'}
+# One spacing rhythm (Serena, 2026-12-15, OmniSynkAI): 80px between sections (80 above and below each hairline; plates
+# 80 from their neighbours; was 48, read tight), 80px from a section's opening text to its first visual, 40px between elements, 48px before a sub-heading, 8px from a sub-heading to its text, 16px
+# from a stat row to its source line.
+_Q = 'html:not(#lb-x):not(#lb-y):not(#lb-z):not(#lb-w):not(#lb-v):not(#lb-u) body .cs-view .cs-section .ms-qi.ms-qi--pair'
+_F = 'html:not(#lb-x):not(#lb-y):not(#lb-z):not(#lb-w):not(#lb-v):not(#lb-u) body .cs-view .om-fp'
+_R = 'html:not(#lb-x):not(#lb-y):not(#lb-z):not(#lb-w):not(#lb-v):not(#lb-u) body .cs-main'
+RHYTHM = {'omnisynkai': (
+    _R + ' { row-gap: 80px !important; }'
+    + _R + ' > .cs-section { margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 80px !important; padding-bottom: 0 !important; }'
+    + _R + ' > :is(.cs-glance, .lb-plate) + .cs-section { padding-top: 0 !important; }'
+    + _R + ' > .cs-glance + .cs-section[id] { padding-top: 80px !important; }'
+    + _R + ' > :is(.lb-plate, .cs-glance) { margin-top: 0 !important; margin-bottom: 0 !important; }'
+    + _R + ' > .cs-section > :not(.cs-h2) { margin-bottom: 0 !important; }'
+    + _R + ' > .cs-section > * + * { margin-top: 40px !important; }'
+    + _R + ' > .cs-section > :is(.cs-h2, .cs-eyebrow) + *, ' + _R + ' > .cs-section > .cs-h2 { margin-top: 0 !important; }'
+    + _R + ' > .cs-section > * + .cs-h3 { margin-top: 48px !important; }'
+    + _R + ' > .cs-section > .cs-h2 + .cs-prose + :not(.cs-prose, .cs-h3, .pm-meta-text, .cs-points) { margin-top: 80px !important; }'  # the section's opening text to its first visual: 80px (Serena)
+    + _R + ' > .cs-section > .cs-h3 + * { margin-top: 8px !important; }'
+    + _R + ' > .cs-section > :is(.pm-stats, .om-impact) + .pm-meta-text { margin-top: 16px !important; }'
+    # the solution's before/after spans the whole content width from 1280px, 80px above the three seller questions;
+    # the lessons use the section's left/right layout (Serena, 2026-12-15)
+    + '@media (min-width: 1280px) { ' + _R + ' > .cs-section > .pm-frame:has(.cs-ba) { grid-column: 1 / -1 !important; } }'
+    + _R + ' > .cs-section > .pm-frame:has(.cs-ba) + .om-asks { margin-top: 80px !important; }'
+    + '@media (min-width: 1280px) { ' + _R + ' > .cs-section > .pm-frame .cs-ba { max-width: 880px; margin-inline: auto; } }'  # smaller screen, centred on the full-width plate (Serena)
+    + _R + ' > .cs-section > .ms-learn { margin-top: 80px !important; padding-top: 80px !important; border-top: 1px solid var(--lb-hair, var(--color-border-subtle)) !important; }'  # the reflection opens like a section: hairline, 80px each side (Serena)
+    + _R + ' .ms-learn .ms-learn__h { margin-bottom: 8px !important; }'
+    + _R + ' .ms-learn .ms-learn__body > p { margin-bottom: 40px !important; }'
+    + _R + ' .ms-learn .ms-learn__body > p:last-child { margin-bottom: 0 !important; }'
+    # paired key statements side by side, each on its own rule; from 1280px they span the section on its two columns
+    + ' ' + _Q + ' { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; row-gap: 40px !important; padding: 0 !important; border-left: 0 !important; }'
+    + ' ' + _Q + ' > .ms-qi__i { grid-column: auto !important; padding: 4px 0 4px 24px; border-left: 2px solid var(--color-text-primary); }'
+    + ' ' + _Q + ' .ms-qi__t { max-width: 26em !important; }'
+    + ' @media (min-width: 768px) { ' + _Q + ' { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; column-gap: 48px !important; } }'
+    # audit fixes (Serena, 2026-12-15): screenshot plates 16px like the other plates (cards 12, small items 8); stat row to source 16 everywhere
+    + ' ' + _R + ' .pm-frame:has(> .pm-frame__stage :is(img, video)) { border-radius: 16px !important; }'
+    + ' ' + _R + ' .cs-glance .pm-stats + .pm-meta-text { margin-top: 16px !important; }'
+    # The problem keeps its heading pinned beside everything up to the v3 figure (the first full-width row), as other sections do
+    + ' @media (min-width: 1280px) { ' + _R + ' > #problem > .cs-h2 { position: static !important; grid-row: 1 / span 9 !important; align-self: stretch !important; } ' + _R + ' > #problem > .cs-h2 > .cs-h2__pin { display: block; position: sticky; top: 96px; } }'
+    # findings (Serena, 2026-12-15): the source as a badge; the design priorities in one grey column (rows touch, so the
+    # cells read as one band, rounded at its top and bottom; hairlines run through the table as before)
+    + ' ' + _F + ' .om-fp__src { margin-top: 12px !important; }'
+    + ' ' + _F + ' .om-fp__src .pm-badge { letter-spacing: 0; text-transform: none; }'
+    + ' @media (min-width: 768px) {'
+    + ' ' + _F + ' .om-fp__head { padding-bottom: 0 !important; border-bottom: 0 !important; align-items: end; }'
+    + ' ' + _F + ' .om-fp__head > span { padding-bottom: 12px; }'
+    + ' ' + _F + ' .om-fp__head > span:last-child { padding: 20px 24px 12px !important; background: var(--ms-card, #F2F4F7); border-radius: 12px 12px 0 0; margin-bottom: -1px; position: relative; z-index: 1; }'
+    + ' ' + _F + ' .om-fp__row.om-fp__row { padding-block: 0 !important; border-top: 0 !important; border-bottom: 0 !important; }'  # no row lines (Serena): space and the grey column carry the table
+    + ' ' + _F + ' .om-fp__row > * { padding-block: 24px; align-self: stretch; }'
+    + ' ' + _F + ' .om-fp__row > .om-fp__arrow { margin-top: 0; padding-top: 27px; }'
+    + ' ' + _F + ' .om-fp__row .om-fp__goal.om-fp__goal { padding: 24px !important; background: var(--ms-card, #F2F4F7) !important; border-radius: 0 !important; margin-bottom: -1px !important; position: relative; z-index: 1; }'
+    + ' ' + _F + ' .om-fp__row.om-fp__row:last-child { border-bottom: 0 !important; }'
+    + ' ' + _F + ' .om-fp__row:last-child .om-fp__goal.om-fp__goal { border-radius: 0 0 12px 12px !important; }'
+    + ' }'
+    # sections with full-width rows keep their heading static at the top; it spans the first two rows on the right so a
+    # short intro doesn't leave a gap under it
+    + '@media (min-width: 1280px) { ' + _R + ' > .cs-section:has(> :is(.ms-feats, .ms-learn, .om-asks)) > .cs-h2 { grid-row: 1 / span 2 !important; margin-bottom: 0 !important; } }'
+)}
+# Mensio takes OmniSynkAI's refinements (Serena, 2026-12-15: 'Start with Mensio'): the same rhythm, minus the
+# OmniSynkAI-only pinned Problem heading (Mensio's #problem is a different section)
+RHYTHM['mensio'] = re.sub(r' @media \(min-width: 1280px\) \{ [^{]*#problem > \.cs-h2 \{[^}]*\} [^{]*\{[^}]*\} \}', '', RHYTHM['omnisynkai'])
+assert '#problem' not in RHYTHM['mensio'] and 'row-gap: 80px' in RHYTHM['mensio']
+RHYTHM['mensio'] += _R + ' > .cs-section > * + .cs-sub { margin-top: 48px !important; }'  # labelled sub-blocks open like sub-headings
+RHYTHM['mensio'] += _R + ' .ms-fm .ms-fm__fig.ms-fm__fig { font-size: 32px !important; }'  # the findings' figures match the stat rows
+# Mensio pilot (Serena, 2026-12-17, after bradleyziffer.com; DRAFT copy): a question over each section heading, goals up front
+# scored at the end, one big-number moment, and tradeoff notes. Mensio only until Serena reviews it.
+_MP = 'html:not(#lb-x):not(#lb-y):not(#lb-z):not(#lb-w):not(#lb-v):not(#lb-u):not(#lb-t) body .cs-main'
+_PILOT = ''  # shared by every page that takes the pilot's parts (Mensio, then OmniSynkAI, 2026-12-17)
+_PILOT += ''.join(_MP + r for r in [
+    ' .cs-h2 .cs-q { display: block; margin: 0 0 8px; font: 500 14px/1.5 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; color: var(--ms-th-blue) !important; }',
+    ' :is(.ms-goals__k, .ms-to__k) { margin: 0 0 16px !important; font: 400 12px/18px "Instrument Sans", sans-serif !important; letter-spacing: .16em !important; text-transform: uppercase; color: var(--color-text-secondary) !important; }',
+    ' :is(.ms-goals__l, .ms-score__l) { list-style: none; margin: 0 !important; padding: 0 !important; display: grid; gap: 24px; }',
+    ' :is(.ms-goals__l, .ms-score__l) > li { margin: 0; padding: 16px 0 0; border-top: 1px solid var(--color-border-subtle); }',
+    ' .ms-goals__h { margin: 0 0 4px !important; font: 500 16px/24px "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; color: var(--color-text-primary) !important; }',
+    ' :is(.ms-goals__l, .ms-score__l) p { margin: 0 !important; font: 400 14px/21px "Instrument Sans", sans-serif !important; color: var(--color-text-secondary) !important; }',
+    ' .ms-score__l .ms-score__st { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 8px !important; font-size: 12px !important; line-height: 18px !important; letter-spacing: .16em !important; text-transform: uppercase; color: var(--color-text-primary) !important; }',
+    ' .ms-score__st i { width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px var(--color-text-secondary); }',
+    ' .ms-score__st[data-st="done"] i { background: var(--color-text-primary); box-shadow: none; }',
+    ' .ms-big__row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: start; }',
+    ' .ms-big__n { margin: 0 !important; font: 400 112px/.9 "Source Serif 4", Georgia, serif !important; letter-spacing: -.03em !important; color: var(--color-text-primary) !important; }',
+    ' .ms-big__t p { margin: 0 !important; font: 400 16px/26px "Instrument Sans", sans-serif !important; color: var(--color-text-secondary) !important; }',
+    ' .ms-big__t .ms-big__h { margin: 0 0 8px !important; font: 400 24px/1.3 "Source Serif 4", Georgia, serif !important; letter-spacing: -.01em !important; color: var(--color-text-primary) !important; text-wrap: balance; }',
+    ' .ms-to { margin: 0; padding: 4px 0 4px 20px; border-left: 1px dashed var(--color-border-strong); max-width: 600px; background: none; }',
+    ' .ms-to .ms-to__k { margin-bottom: 6px !important; }',
+    ' .ms-to__t { margin: 0 !important; font: 400 14px/22px "Instrument Sans", sans-serif !important; color: var(--color-text-secondary) !important; }',
+    ' .ms-big + .pm-stats { margin-top: 40px !important; }',
+])
+_PILOT += '@media (min-width: 640px) { ' + _MP + ' :is(.ms-goals__l, .ms-score__l) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }'
+# card sets read as one: rows line up across cards (subgrid), so a title that wraps never pushes its neighbour's text out of line
+# (Serena, 2026-12-17: card copy a set width and height, clean on web)
+_PILOT += ''.join(_MP + r for r in [
+    ' .ms-goals__l > li { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 4px; align-content: start; }',
+    ' .ms-score__l > li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 8px; align-content: start; }',
+    ' .ms-score__l .ms-score__st { margin: 0 !important; }',
+    ' :is(.ms-goals__l, .ms-score__l) .ms-goals__h { margin: 0 !important; text-wrap: balance; max-width: 12em; }',  # every goal title on two lines, so no column has a gap under its title
+    ' .ms-fm__cols > li { grid-row: span 2; grid-template-rows: subgrid !important; row-gap: 24px !important; align-content: start !important; }',
+    ' .ms-fm__cols .ms-fm__t { text-wrap: pretty !important; margin: 0 !important; }',
+    ' .ms-fm__cols .ms-fm__stat { align-self: end; margin: 0 !important; }',
+    ' .ms-big__t { max-width: 34em; }',
+    ' .ms-big > .ms-goals__k { margin-bottom: 32px !important; }',  # the label clears the big serif's tall ascenders (Serena, 2026-12-17)
+])
+_PILOT += '@media (max-width: 639px) { ' + _MP + ' .ms-big__row { grid-template-columns: minmax(0, 1fr); gap: 16px; } ' + _MP + ' .ms-big__n { font-size: 80px !important; } }'
+RHYTHM['mensio'] += _PILOT
+RHYTHM['omnisynkai'] += _PILOT.replace('--ms-th-blue', '--om-q') + _MP + ' { --om-q: #5B43E8; }' + '@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) body .cs-main { --om-q: #A99BFF !important; } } html[data-theme="dark"] body .cs-main { --om-q: #A99BFF !important; }'
+RHYTHM['omnisynkai'] += ''.join(_MP + r for r in [' .ms-score__l .ms-score__fig { margin: 0 !important; font: 500 32px/1.1 "Instrument Sans", sans-serif !important; letter-spacing: -.02em !important; color: var(--color-text-primary) !important; }',
+    ' .ms-score + .om-source { margin-top: 16px !important; }'])
+# a heading with no intro text sits straight over the full-width rows: 80px to the first one, like any opening text to its visual
+RHYTHM['mensio'] += '@media (min-width: 1280px) { ' + _R + ' > .cs-section > .cs-h2.cs-h2:has(+ .ms-feats) { grid-row: 1 !important; margin-bottom: 80px !important; } }'
+EVEN_SIZES.add('mensio')
+# One definition per atom, read by every case study in ATOM_PAGES (Serena, 2026-12-15: absolute parity; Mensio and
+# OmniSynkAI so far). Layout and page-only components stay in their builders; type, colour, radius and padding live here.
+_A = 'html:not(#lb-x):not(#lb-y):not(#lb-z):not(#lb-w):not(#lb-v):not(#lb-u) body .cs-wrap '
+def _atom(sel, css):
+    return ' ' + _A + ':is(' + sel + ') { ' + ' '.join(d.strip() + ' !important;' for d in css.split(';') if d.strip()) + ' }'
+ATOMS = ''.join((
+    # text: caps label 12/18, meta 12/18, small 14/21, body 16/26, card title 16/1.4, figure 32
+    _atom('.pm-frame__index, .cs-sub__k, .ms-fm__key, .ms-qi__k, .ms-learn__k, .ms-os__bl, .om-ask__k, .om-lim__k, .om-lin__k, .om-fp__head > span',
+          'font-size: 12px; font-weight: 400; line-height: 18px; letter-spacing: .16em; text-transform: uppercase'),
+    _atom('.om-lin__card:not(.om-lin__card--brief) .om-lin__k', 'color: var(--color-text-secondary)'),
+    _atom('.pm-meta-text, .ms-map__title, .ms-map__ax > span, .ms-map__lbl > small, .cs-tl__facts dt, .ms-lr__lab, .om-swot__tag, .om-lin__me', 'line-height: 18px'),
+    _atom('.ms-fm__lab, .om-lim__od, .ms-spec__list > li, .om-lim__in li > span, .om-lim__o, .om-lin__q', 'font-size: 14px; line-height: 21px'),
+    _atom('.ms-exb__txt > p, .ms-feat__txt > p, .ms-learn__body > p, .om-ask__p, .om-lg__d', 'font-size: 16px; line-height: 26px'),
+    _atom('.pm-panel__title, .om-swot__head h4, .pr-note__t', 'font-size: 16px; font-weight: 500; line-height: 1.4'),
+    _atom('.ms-fm .ms-fm__fig', 'font-size: 32px; letter-spacing: -.02em; color: var(--color-text-primary)'),
+    _atom('.om-ask__q', 'line-height: 1.25'),
+    _atom('.cs-main figcaption.pm-frame__caption > span:not(.pm-frame__index), .lb-plate > figcaption', 'font-size: 14px; line-height: 21px'),
+    _atom('.cs-main figcaption.pm-frame__caption:not(.ms-exb__c *)', 'margin-top: 16px; padding-top: 0'),
+    # the description under the title runs as wide as the title's column
+    _atom('.cs-head .cs-subtitle', 'max-width: 612px; text-wrap: pretty'),
+    # badges and numbers: badge 12/400; a number in a circle 12/500; annotation and map circles 24, step circles 28
+    _atom('.cs-main .pm-badge', 'font-weight: 400'),
+    _atom('.ms-map__n, .ms-lr__n > b, .ms-sg__n > b, .om-lg__n, .om-mk__n, .pr-flow__n', 'font-weight: 500'),
+    _atom('.ms-map__n, .ms-lr__n', 'width: 24px; height: 24px'),
+    _atom('.pr-flow__n', '--ring: var(--color-bg-canvas)'),  # the gap round a step circle is the surface it sits on
+    _atom('.ms-sg:not(.is-expanded) .ms-sg__rail', '--color-bg-sunken: var(--ms-card, #F2F4F7)'),
+    _atom('.pr-flow__n', 'width: 28px; height: 28px; margin-block: 2px'),
+    # containers: card 12px radius and 20px padding on the one grey; screens inside a plate 8px with a hairline ring
+    _atom('.pr-flow__risk', 'background: var(--ms-card, #F2F4F7); border-radius: 12px; padding: 20px'),
+    _atom('.om-lin__card', 'padding: 20px'),
+    _atom('.om-ask__plate', 'padding: 24px') .replace(' html', ' @media (max-width: 767px) { html', 1) + ' }',
+    _atom('.om-ask__plate', 'padding: 56px').replace(' html', ' @media (min-width: 1024px) { html', 1) + ' }',
+    _atom('.ms-shot, .om-shot', 'border-radius: 8px'),
+    _atom('.ms-sg__video, .om-video', 'box-shadow: 0 0 0 1px rgba(16, 24, 40, .08)'),
+    # below 1024px the section links scroll away and the current-section label alone stays under the masthead
+    _atom('.cs-toc', 'position: static').replace(' html', ' @media (max-width: 1023px) { html', 1) + ' }',
+    # below 1280px the section grid adds a 24px row gap; a sub-heading still sits 8px over its text
+    ' @media (max-width: 1279px) { ' + _R + ' > .cs-section > .cs-h3 + * { margin-top: -16px !important; } }',
+    _atom('.pm-btn--ghost.pm-btn--xs, .pm-btn--ghost.pm-btn--xs > span', 'letter-spacing: 0; text-transform: none'),  # Pause and Play read the same everywhere
+    # one hairline colour for page structure
+    _atom('.cs-section > .ms-learn, .cs-points > li', 'border-top-color: var(--color-border-subtle)'),
+    _atom('.cs-head__rule', 'background: var(--color-border-subtle)'),
+))
+ATOM_PAGES = ('mensio', 'omnisynkai', 'procense', 'apple')  # apple: the public page and the unlocked one (build_apple_full)
+RHYTHM['apple'] = RHYTHM['mensio']
+# the pilot's parts in Apple's ink grey; a scorecard with no status rows (Serena, 2026-12-17)
+RHYTHM['apple'] += _MP + ' { --ms-th-blue: #4A4F57; } html[data-theme="dark"] body .cs-main { --ms-th-blue: #B8BDC6 !important; } @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) body .cs-main { --ms-th-blue: #B8BDC6 !important; } }' + _MP + ' .ms-score__l--plain > li { grid-row: span 2; }'
+EVEN_SIZES.add('apple')
+RHYTHM['procense'] = RHYTHM['mensio']  # Procense joins on the same rhythm (Serena, 2026-12-15)
+# the pilot's parts (in RHYTHM['mensio']) in Procense's blue; four goals score two by two (Serena, 2026-12-17)
+RHYTHM['procense'] += _MP + ' { --ms-th-blue: #2B5A93; } html[data-theme="dark"] body .cs-main { --ms-th-blue: #8FB4E3 !important; } @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) body .cs-main { --ms-th-blue: #8FB4E3 !important; } }'
+RHYTHM['procense'] += _MP + ' .ms-score__l--plain > li { grid-row: span 2; }'  # no status row: the label says how each goal shipped (Serena, 2026-12-17)
+RHYTHM['procense'] += '@media (min-width: 640px) { ' + _MP + ' .ms-score__l:has(> li:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; } ' + _MP + ' .ms-score__l:has(> li:nth-child(4)) > li:nth-child(n+3) { margin-top: 32px; } }'  # a margin, not row-gap: a subgrid would spread the gap into its own rows
+EVEN_SIZES.add('procense')
+for _p in ATOM_PAGES:
+    RHYTHM[_p] += ATOMS
+for _p, _c in (('omnisynkai', '#5B43E8'), ('procense', '#2B5A93'), ('apple', 'var(--color-text-secondary)')):
+    RHYTHM[_p] += ' html:not(#lb-a):not(#lb-b).ms-rv .rv.rv-in { opacity: 1 !important; transform: none !important; }'
+    RHYTHM[_p] += ' html .ms-prog i { background: ' + _c + ' !important; }'  # the reading line takes the project's colour
+# Procense's own components on the shared atoms (Serena, 2026-12-15)
+_G = 'html:not(#lb-x):not(#lb-y):not(#lb-z):not(#lb-w):not(#lb-v):not(#lb-u) body .cs-wrap .cs-view.cs-view .pr-ig'
+RHYTHM['procense'] += ''.join((
+    ' html:not(#lb-a) { --lb-plate: var(--ms-card, #F2F4F7) !important; }',  # one grey for every plate and card
+    # annotation dots in ink like the other two (were coral); white with an ink ring in dark mode; the paper form stays light
+    _atom('.cs-views', '--color-annotation: var(--color-text-primary); --color-text-on-annotation: var(--color-bg-canvas)'),
+    _atom('.pr-paper', '--color-annotation: #0B1220; --color-text-on-annotation: #fff'),
+    _atom('.pr-mk--n', 'box-shadow: 0 0 0 var(--ring, 2px) var(--color-text-on-annotation)'),
+    _atom('.pr-note-card .pm-card__summary', 'font-size: 16px; line-height: 26px; padding-inline: 0'),
+    _atom('.pr-note-card :is(.pm-card__title, .pr-note-card__btn)', 'padding-inline: 0'),
+    _atom('.pr-ig__k, .pr-ig__head > span', 'font-size: 12px; line-height: 18px; letter-spacing: .16em; color: var(--color-text-secondary)'),
+    _atom('.pr-anim-btn, .pr-anim-btn > span', 'letter-spacing: 0; text-transform: none'),
+    _atom('.pr-card__thumb', 'border-radius: 12px'),
+    _atom('.pr-sketches img', 'border-radius: 8px'),
+    _atom('.cs-pair > .pm-panel:not(:has(img))', 'padding-top: 0'),
+    # the before/after spans the full width, so this heading holds still instead of sliding over it
+    ' @media (min-width: 1280px) { ' + _R + ' > .cs-section:has(> .pm-frame .cs-ba) > .cs-h2 { position: static !important; grid-row: 1 / span 2 !important; margin-bottom: 0 !important; } }',
+    # goals: one continuous grey column, no lines, as OmniSynkAI's findings
+    ' @media (min-width: 768px) { '
+    + _G + ' { row-gap: 0 !important; } ' + _G + ' .pr-ig__head { margin-bottom: 0 !important; padding-bottom: 0 !important; border: 0 !important; align-items: end !important; } '
+    + _G + ' .pr-ig__head > span { padding-bottom: 12px !important; } '
+    + _G + ' .pr-ig__head > span:last-child { padding: 20px 24px 12px !important; background: var(--ms-card, #F2F4F7); border-radius: 12px 12px 0 0; } '
+    + _G + ' .pr-ig__list { border-top: 0 !important; margin-top: 0 !important; } '
+    + _G + ' .pr-ig__row.pr-ig__row { border: 0 !important; align-items: start !important; } '
+    + _G + ' .pr-ig__row .pr-ig__goal.pr-ig__goal { border-radius: 0 !important; justify-content: start !important; } '
+    + _G + ' .pr-ig__row:last-child .pr-ig__goal.pr-ig__goal { border-radius: 0 0 12px 12px !important; } '
+    + _G + ' .pr-ig__row > .pr-ig__arrow { margin-top: 3px !important; } }',
+))
+# Apple's public page: the LinkedIn link belongs to the text above it; 80px to the blurred plate
+# SWOT notes as the unlocked Apple page's stickies (Serena, 2026-12-15): square paper, soft shadow, text then source; one
+# colour per quadrant, repeated on its marker. Paper stays light in dark mode.
+RHYTHM['omnisynkai'] += ''.join(_atom(q, '--nt: %s; --nr: %s' % c) for q, c in (
+    ('.om-swot .om-swot__q--success', ('#D5ECD5', '#86B586')), ('.om-swot .om-swot__q--error', ('#F7D6DE', '#C98A9A')),
+    ('.om-swot .om-swot__q--info', ('#D8E7F8', '#7F9FC4')), ('.om-swot .om-swot__q--warning', ('#FAEDB3', '#C9AF45')))) + ''.join((
+    _atom('.om-swot .om-swot__sw', 'background: var(--nt); box-shadow: inset 0 0 0 1px var(--nr)'),
+    _atom('.om-swot .om-swot__notes', 'gap: 8px'),
+    _atom('.om-swot .om-swot__note .om-swot__paper', 'background: var(--nt); border-radius: 0; padding: 12px; gap: 12px; justify-content: space-between; box-sizing: border-box; box-shadow: 0 1px 1px rgb(16 24 40 / 6%), 0 6px 10px -6px rgb(16 24 40 / 22%)'),
+    _atom('.om-swot .om-swot__note .om-swot__txt', 'font-size: 14px; line-height: 20px; font-weight: 400; color: #1F2430'),
+    _atom('.om-swot .om-swot__note .om-swot__tag', 'font-size: 12px; line-height: 18px; color: #4A5160')))
+RHYTHM['apple'] += _R + ' > .cs-section > .cs-h2 + .cs-prose + .aq-cta.aq-cta.aq-cta.aq-cta { margin-top: 8px !important; }' + _R + ' > .cs-section > .aq-cta + .aq-plate.aq-plate { margin-top: 80px !important; }'
+EVEN_MAP = {9.0: 10, 11.0: 12, 11.5: 12, 13.0: 12, 15.0: 14, 17.0: 16, 19.0: 18, 21.0: 20, 23.0: 24, 25.0: 24, 27.5: 28, 33.0: 32}
+SANS_TRIAL = {'omnisynkai': ('Manrope', 'https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&display=swap')}  # Schibsted Grotesk and Libre Franklin also tried (2026-12-15)
+# Serif trials: every Source Serif 4 / Instrument Serif on the page becomes this face, with extra CSS (Serena, 2026-12-15:
+# Fraunces Light with its soft axis up, paired with Manrope).
+SERIF_TRIAL = {'omnisynkai': ('Newsreader', 'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&display=swap',
+    ' html { font-optical-sizing: auto; }'
+    ' html:not(#lb-x):not(#lb-y):not(#lb-z):not(#lb-w) body :is(.cs-end__k, .cs-next__title, .cs-end b, .cs-next b) { font-weight: 400 !important; }'
+    ' html:not(#lb-x):not(#lb-y):not(#lb-z):not(#lb-w) body .cs-title { font-weight: 400 !important; }')}  # Fraunces Light (soft) tried first; Newsreader at 500 (Serena, 2026-12-15)
+SANS_TRIAL['mensio'] = SANS_TRIAL['omnisynkai']
+SERIF_TRIAL['mensio'] = SERIF_TRIAL['omnisynkai']
+SANS_TRIAL['procense'] = SANS_TRIAL['omnisynkai']
+SERIF_TRIAL['procense'] = SERIF_TRIAL['omnisynkai']
+SANS_TRIAL['apple'] = SANS_TRIAL['omnisynkai']
+SERIF_TRIAL['apple'] = SERIF_TRIAL['omnisynkai']
+EDITORIAL = {'procense': 'mensio', 'omnisynkai': 'mensio', 'apple': 'mensio'}  # pages that share Mensio's layout block
 PAGE_CSS = {
-    'mensio': """<style>/* Mensio: figure controls are one quiet family. Switches are underlined text, playback and labels are caps text,
+    'mensio': """<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap"><style>/* ---- Mensio trial (2026-12-14, Serena): editorial calm. One family, Instrument Sans, everywhere (Serena: no third typeface);
+   the title and section headings are 500 at text sizes so a heading sits on one line. One 720px column beside the
+   nav; diagrams sit open on the paper; screens and recordings sit in a soft card with the caption inside; figure switches are block tabs. ---- */
+@media (min-width: 1280px) { html:root:not(#lb-x) { --cs-m: 720px; --cs-t: 720px; } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-title { font: 400 clamp(30px, 2.8vw, 40px)/1.15 "Source Serif 4", Georgia, serif !important; letter-spacing: -.015em !important; font-optical-sizing: auto; text-wrap: balance; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.cs-h2, .cs-tldr__h, .pr-tl__h) { font: 400 clamp(20px, 1.6vw, 23px)/1.3 "Source Serif 4", Georgia, serif !important; letter-spacing: -.01em !important; font-optical-sizing: auto; text-wrap: balance; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-h3 { font: 500 17px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; margin-top: var(--space-10) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.pm-stats__value, .cs-tl__facts dd b, .ms-fm .ms-fm__fig) { font: 500 28px/1.1 "Instrument Sans", sans-serif !important; letter-spacing: -.01em !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.ms-qi__t, .pr-ns__text, .om-callout__t) { font: 500 18px/1.45 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-quote blockquote p { font: 500 21px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-sub { margin-top: var(--space-12) !important; gap: var(--space-2) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-sub .cs-sub__k { font: 400 13px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--color-text-tertiary) !important; margin: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-sub :is(h3, h4, .cs-sub__t) { font: 500 21px/1.35 "Instrument Sans", sans-serif !important; letter-spacing: -.01em !important; margin: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-sub + :is(.pm-stats, .cs-prose, .ms-nc) { margin-top: var(--space-6) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-sub + .pm-stats + .cs-sub { margin-top: var(--space-16) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-views > .pm-tabs__list .pm-tabs__tab { font-family: "Instrument Sans", sans-serif !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-views > .pm-tabs__list .pm-tabs__tab > :first-child { font: 500 17px/1.3 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main .cs-section { padding-block: var(--space-12) !important; }
+/* diagrams: open on the paper, no plate, no hairline */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-section .pm-frame > .pm-frame__stage:not(:has(img, video)) { background: none !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; }
+/* screens and recordings: one soft card a shade off the paper, the caption inside it */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-section .pm-frame:has(> .pm-frame__stage :is(img, video)) { background: var(--ms-card) !important; border-radius: 12px !important; padding: var(--space-6) var(--space-6) var(--space-5) !important; box-sizing: border-box; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-section .pm-frame:has(> .pm-frame__stage :is(img, video)) > .pm-frame__stage { background: none !important; padding: 0 !important; border-radius: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-section .pm-frame:has(> .pm-frame__stage :is(img, video)) > figcaption { margin-top: var(--space-4) !important; }
+:root { --ms-card: #F2F0EC; }  /* soft warm plate (Audrey's); was #F1F1EF, then #EFECE6 */ html[data-theme="dark"] { --ms-card: var(--color-bg-surface); }
+@media (prefers-color-scheme: dark) { html:not([data-theme]) { --ms-card: var(--color-bg-surface); } }
+/* big image plates (Serena: "big images that work as the plates, like an editorial"): from 1440px (clear of the side nav) a screen card runs 120px past the
+   720px text column on each side (960 wide, Claire Li's media width); diagrams stay at the text width */
+/* (retired 2026-12-14: Bradley layout) */
+/* spotlight annotations (trial on The old builder): the screen dims behind a clear box around the part a note is about; one at a time,
+   the first by default, the hovered or focused note's otherwise. Numbers are small ink tags, not coral badges. */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spot { position: absolute; transform: none !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; border-radius: 6px;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .95), 0 0 0 200vmax rgba(24, 28, 38, .38); opacity: 0; transition: opacity .25s ease; cursor: default; z-index: 1; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spot__n { display: none !important; position: absolute; left: -2px; bottom: calc(100%% + 6px); min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 4px;
+  background: #fff; color: var(--color-text-primary); font: 600 12px/20px "Instrument Sans", sans-serif; text-align: center; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-ann__img:has(.ms-spot) { overflow: hidden; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-ann:not(:has(.ms-spot:is(.is-hover, :focus-visible, .is-flash))) .ms-spot:first-of-type,
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spot:is(.is-hover, :focus-visible, .is-flash) { opacity: 1; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-ann:has(.ms-spot) .pr-mk--key { background: none !important; color: var(--color-text-tertiary) !important; box-shadow: none !important; border: 1px solid var(--color-border-strong) !important; font-weight: 500 !important; }
+@media (prefers-reduced-motion: reduce) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spot { transition: none; } }
+/* the side nav keeps to its own margin, so its links never sit over a wide card (they were 312px wide and caught clicks on the old builder's Start tab) */
+@media (min-width: 1280px) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view > .cs-body > .cs-toc { width: 172px !important; } }
+/* the Guided Setup colour plate is a big editorial plate: 1040px from 1440px, with a slimmer inner margin so the screen fills it */
+/* (retired 2026-12-14: Bradley layout) */
+/* ---- Blended layout (2026-12-14, Serena: "blend the best parts of Audrey and Andrea, with Bradley's variation in layouts").
+   Andrea Vollendorf: one 720px reading column, the section list in the left margin, serif headings under small caps labels,
+   stats in outlined cards. Audrey Leo: a hero plate first, then the title, one-line description and four meta columns; key points
+   as soft cards; key statements as one centred card. Bradley Ziffer: wide rows that break out of the column (the hero, the six
+   design decisions as alternating screen + text rows, the big outcome numbers) and the lesson beside a sticky question.
+   Wide rows are --ms-wide: up to 960px, kept clear of the side nav. ---- */
+:root { --ms-wide: 100%%; }
+@media (min-width: 1280px) { :root { --ms-wide: min(960px, 100vw - 440px); } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap { display: flex !important; flex-direction: column; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-hero-well { order: 1; } html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head { order: 2; } html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts { order: 3; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-views { order: 4; } html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-end { order: 5; }
+/* hero plate (Audrey, Bradley) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-hero-well { width: var(--ms-wide, 100%%) !important; max-width: none !important; margin: var(--space-6) auto 0 !important; border-radius: 16px !important; overflow: hidden; }
+@media (max-width: 1023px) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-hero-well { width: auto !important; margin-inline: 0 !important; border-radius: 12px !important; } }
+/* title, description, meta (Audrey) in the reading column (Andrea) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > :is(.cs-head, .cs-facts) { width: var(--cs-m, 100%%) !important; max-width: 100%% !important; margin-inline: auto !important; box-sizing: border-box; text-align: left !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head { padding: var(--space-12) 0 0 !important; margin-bottom: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head .cs-kicker { margin: 0 0 var(--space-4) !important; }
+/* subtitle: one line under the title saying what the project is; the dek follows as the longer intro (Serena, 2026-12-15) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head .cs-subtitle { margin: var(--space-3) 0 0 !important; max-width: 60ch; font: 400 17px/1.5 "Instrument Sans", sans-serif !important; color: var(--color-text-secondary) !important; text-wrap: balance; }
+/* header with a subtitle (Serena, 2026-12-15): title and subtitle 12px apart, a hairline under them, then the dek;
+   the facts' labels in the title's ink, their values in the subtitle's grey */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head:has(.cs-subtitle) { row-gap: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head .cs-head__rule { height: 1px; margin: var(--space-8) 0 0; background: var(--lb-hair, var(--color-border-subtle)); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head .cs-head__rule + .cs-dek { margin-top: var(--space-8) !important; color: var(--color-text-primary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body:has(.cs-subtitle) .cs-wrap > .cs-facts dt { color: var(--color-text-primary) !important; font-size: 16px !important; line-height: 22px !important; }
+/* the facts sit flush right: the column shrinks to its longest line, which ends on the hero's right edge (Serena, 2026-12-15) */
+@media (min-width: 1280px) { html:not(#lb-x):not(#lb-y):not(#lb-z) body:has(.cs-subtitle) .cs-wrap > .cs-facts.cs-facts { justify-self: end !important; width: max-content !important; max-width: 100%% !important; } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body:has(.cs-subtitle) .cs-wrap > .cs-facts dd { color: var(--color-text-secondary) !important; font-size: 14px !important; line-height: 22px !important; }
+/* text sizes on even steps only (Serena, 2026-12-15): subtitle 14, dek 16 */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head .cs-subtitle.cs-subtitle { font-size: 14px !important; line-height: 22px !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head:has(.cs-subtitle) .cs-dek.cs-dek { font-size: 16px !important; line-height: 26px !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head .cs-subtitle + .cs-dek { margin-top: var(--space-8) !important; color: var(--color-text-primary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head .cs-title { margin: 0 !important; max-width: none !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head .cs-dek { margin: var(--space-4) 0 0 !important; max-width: 60ch; font: 400 15px/1.6 "Instrument Sans", sans-serif !important; color: var(--color-text-secondary) !important; text-wrap: pretty; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts { margin-top: var(--space-10) !important; padding: 0 0 var(--space-10) !important; border: 0 !important; border-bottom: 1px solid var(--color-border-subtle) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts .cs-facts__list { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: var(--space-5) var(--space-6) !important; border: 0 !important; padding: 0 !important; }
+@media (min-width: 640px) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts .cs-facts__list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: 480px; } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts .cs-facts__list > div { border: 0 !important; padding: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts dt { font: 400 12px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--color-text-tertiary) !important; margin: 0 0 6px !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts dd { display: block; margin: 0 !important; font: 400 15px/1.5 "Instrument Sans", sans-serif !important; color: var(--color-text-primary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-skill-list { display: block !important; padding: 0 !important; margin: 0 !important; list-style: none; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-skill-list > .cs-skill { display: block !important; background: none !important; padding: 0 !important; border: 0 !important; font: inherit !important; color: inherit !important; }
+/* At a glance: the three points as soft cards (Audrey), the stats as outlined cards (Andrea) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance { border-bottom: 0 !important; padding-bottom: 0 !important; }
+@media (min-width: 640px) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance__rows { gap: var(--space-3) !important; } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance__rows > div { background: var(--ms-card); border-radius: 12px; padding: var(--space-5); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance__rows dt { font: 600 15px/1.4 "Instrument Sans", sans-serif !important; color: var(--color-text-primary) !important; margin: 0 0 6px !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance__rows dd { font: 400 14px/1.55 "Instrument Sans", sans-serif !important; margin: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance .cs-glance__stats { margin-top: var(--space-3) !important; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: var(--space-3) !important; border: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance .cs-glance__stats > * { border: 1px solid var(--color-border-subtle) !important; border-radius: 12px; padding: var(--space-5) !important; margin: 0 !important; }
+/* blocks that are size containers would shrink to nothing in the section grid: give them the column (OmniSynkAI's version timeline) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > .om-tl { width: 100%%; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > .ms-learn.ms-learn--cards, html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-section .ms-learn.ms-learn--cards { grid-template-columns: minmax(0, 1fr) !important; row-gap: var(--space-8) !important; width: auto; margin-inline: 0; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main .ms-learn.ms-learn--cards .ms-learn__q { position: static !important; }
+/* text to cards: 40px, so a paragraph never sits on a card's edge (Serena, 2026-12-15) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-section > .cs-prose + :is(.cs-points--grid, .om-fp, .om-lessons) { margin-top: var(--space-10) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > .ms-learn + .om-credit { margin-top: var(--space-12) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > .om-asks + * { margin-top: var(--space-16) !important; }
+/* the three stats sit under the three cards, column for column (Serena, 2026-12-15) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-glance .cs-glance__stats { column-gap: var(--space-3) !important; }
+/* key statements: one centred card (Audrey's How might we) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-qi { background: var(--ms-card) !important; border: 0 !important; border-radius: 12px !important; box-shadow: none !important; padding: var(--space-10) var(--space-8) !important; text-align: center; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-qi::before { display: none !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-qi .ms-qi__k { margin: 0 0 var(--space-3) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-qi .ms-qi__t { font: 400 22px/1.35 "Source Serif 4", Georgia, serif !important; max-width: 30ch; margin-inline: auto !important; text-wrap: balance; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-qi .ms-qi__t + .ms-qi__k { margin-top: var(--space-8) !important; }
+/* the six design decisions: alternating rows, wide (Bradley) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-section .ms-feats { width: var(--ms-wide, 100%%); margin-inline: calc((100%% - var(--ms-wide, 100%%)) / 2); display: grid; gap: var(--space-16); margin-block: var(--space-10); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat { display: grid; gap: var(--space-5); align-items: center; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__media { background: var(--ms-card); border-radius: 16px; padding: clamp(20px, 3vw, 40px); display: grid; place-items: center; overflow: hidden; min-height: 220px; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__media img { width: 100%%; height: auto; border-radius: 8px; box-shadow: 0 0 0 1px rgba(16,24,40,.06), 0 12px 28px -14px rgba(16,24,40,.25); background: #fff; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__seg { width: 100%%; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__seg .ms-seg-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-3); }
+@media (min-width: 560px) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__seg .ms-seg-steps { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__seg .ms-seg-steps__bar { height: 6px; background: #fff; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__seg .ms-seg-steps__bar i { width: 100%%; background: #175CFF; opacity: calc(.35 + var(--k, 0) * .13); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__seg li:nth-child(2) { --k: 1; } html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__seg li:nth-child(3) { --k: 2; } html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__seg li:nth-child(4) { --k: 3; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__seg li:nth-child(5) { --k: 4; } html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__seg li:nth-child(6) { --k: 5; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__seg .ms-seg-steps__lab { color: var(--color-text-primary); font-size: 12px; line-height: 1.35; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__h { margin: 0 0 var(--space-3) !important; font: 400 23px/1.3 "Source Serif 4", Georgia, serif !important; color: var(--color-text-primary); text-wrap: balance; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__txt p { margin: 0; font: 400 15px/1.6 "Instrument Sans", sans-serif; color: var(--color-text-secondary); text-wrap: pretty; }
+@media (min-width: 768px) {
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: var(--space-10); }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat:nth-child(even) > .ms-feat__media { order: 2; }
+}
+/* what I learned, beside a sticky question (Bradley) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-section .ms-learn { margin-top: var(--space-16); display: grid; gap: var(--space-6); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-learn__q { margin: 0; font: 400 22px/1.3 "Source Serif 4", Georgia, serif; color: var(--color-text-tertiary); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-learn__h { margin: 0 0 var(--space-3) !important; font: 400 23px/1.3 "Source Serif 4", Georgia, serif !important; color: var(--color-text-primary); text-wrap: balance; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-learn__body > p { margin: 0 0 var(--space-10); font: 400 16px/1.6 "Instrument Sans", sans-serif; color: var(--color-text-secondary); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-learn__body > p:last-child { margin-bottom: 0; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-learn__body .ms-learn__k { margin: 0 0 var(--space-2) !important; font: 400 12px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: .16em !important; text-transform: uppercase; color: var(--color-text-secondary) !important; }
+@media (min-width: 1024px) {
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-section .ms-learn { width: var(--ms-wide, 100%%); margin-inline: calc((100%% - var(--ms-wide, 100%%)) / 2); grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: var(--space-12); align-items: start; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-learn__q { position: sticky; top: 120px; }
+}
+/* the outcome in big numbers (Bradley) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body #reflection .pm-stats { border: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body #reflection .pm-stats__value { font: 400 clamp(48px, 5vw, 72px)/1 "Source Serif 4", Georgia, serif !important; letter-spacing: -.02em !important; }
+/* captions: the figure number in tracked caps, then the line, on one baseline */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .pm-frame > .pm-frame__caption { display: flex !important; align-items: baseline; gap: 14px; font: 400 13px/1.5 "Instrument Sans", sans-serif !important; color: var(--color-text-secondary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .pm-frame > .pm-frame__caption > .pm-frame__index { flex: none; color: var(--color-text-secondary) !important; }
+/* the nav: the section list (Andrea), no heading; fixed in the left margin from 1280px; fades out after the story */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-toc .pm-toc__heading { display: none !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view > .cs-body > .cs-toc { transition: opacity .25s ease; }
+html.cs-toc-off body .cs-view > .cs-body > .cs-toc { opacity: 0; pointer-events: none; }
+@media (min-width: 1280px) {
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view > .cs-body > .cs-toc { position: fixed !important; left: 32px !important; top: 112px !important; width: 168px !important; margin: 0 !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-toc .pm-toc__item { white-space: nowrap !important; }
+}
+@media (prefers-reduced-motion: reduce) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view > .cs-body > .cs-toc { transition: none; } }
+/* ---- Bradley Ziffer's page, from 1280px (2026-12-14, Serena: "make it look a bit more like Bradley's"). One wide page
+   (--pw, up to 1248px) with no side nav: the hero plate across it; the serif title and description with the project details in a
+   column on the right; then every section as two columns: its label pinned on the left (sticky, as an outlined pill) and the
+   content in a right column (--rc); the design decisions, the lesson and the hero span the whole width. Below 1280px the reading
+   column above stays. ---- */
+@media (min-width: 1280px) {
+  :root { --pw: min(1248px, 100vw - 96px); --rc: calc(var(--pw) * .6); --lc: calc(var(--pw) - var(--rc) - 48px); --ms-wide: var(--pw); }
+  html:root:not(#lb-x) { --cs-m: var(--pw); --cs-t: var(--rc); }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view > .cs-body > .cs-toc { display: none !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view > .cs-body { grid-template-columns: minmax(0, 1fr) var(--pw) minmax(0, 1fr) !important; }
+  /* header: title and description left, project details right */
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap { display: grid !important; grid-template-columns: minmax(0, 1fr) calc(var(--pw) - 300px) 300px minmax(0, 1fr); }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > * { grid-column: 1 / -1; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-hero-well { grid-column: 2 / 4; width: auto !important; margin: var(--space-4) 0 0 !important; border-radius: 20px !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head { grid-column: 2; grid-row: 2; width: auto !important; max-width: none !important; margin-inline: 0 !important; justify-self: stretch; padding: var(--space-10) var(--space-12) 0 0 !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts { grid-column: 3; grid-row: 2; width: auto !important; margin: 0 !important; padding: var(--space-10) 0 0 !important; border: 0 !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head .cs-title { font-size: 36px !important; line-height: 1.15 !important; max-width: 30ch !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head .cs-dek { max-width: 52ch; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts .cs-facts__list { grid-template-columns: minmax(0, 1fr) !important; gap: var(--space-5) !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts dt { font: 400 19px/1.3 "Source Serif 4", Georgia, serif !important; color: var(--color-text-primary) !important; margin-bottom: 4px !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts dd { color: var(--color-text-secondary) !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-views { grid-row: 3; }
+  /* sections: label pinned left, content right */
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > :is(.cs-section, .cs-glance) { display: grid !important; grid-template-columns: var(--lc) var(--rc); column-gap: 48px; row-gap: 0; align-items: start; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > :is(.cs-section, .cs-glance) > * { grid-column: 2; max-width: none !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > .cs-eyebrow, html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-glance > .cs-glance__h { grid-column: 1; grid-row: 1 / span 60; align-self: start; position: sticky; top: 96px;
+    justify-self: start; margin: 0 !important; padding: 0 !important; border: 0; border-radius: 0;
+    font: 400 24px/1.2 "Source Serif 4", Georgia, serif !important; letter-spacing: -.01em !important; text-transform: none !important; max-width: 14ch; color: var(--color-text-primary) !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > .cs-eyebrow::before { display: none !important; }
+  /* sections with full-width rows keep the label at their top only, so the rows never pass under it and stay in order */
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section:has(> :is(.ms-feats, .ms-learn, .om-asks)) > .cs-eyebrow { grid-row: 1 / span 2; position: static; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .lb-plate { border-radius: 20px !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > .cs-h2 { font-size: 30px !important; line-height: 1.25 !important; }
+  /* figures stay inside the right column */
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-main > .cs-section > .pm-frame, html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .lb-plate { margin-left: 0 !important; margin-right: 0 !important; width: auto !important; }
+  /* full-width rows: the design decisions and the lesson */
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > :is(.ms-feats, .ms-learn, .om-asks) { grid-column: 1 / -1; width: auto !important; margin-inline: 0 !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > .ms-feats { margin-block: var(--space-12) !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) !important; gap: var(--space-12) !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__media { border-radius: 20px !important; padding: 48px !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__h { font-size: 30px !important; line-height: 1.2 !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-feat__txt p { font-size: 16px !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > .ms-learn { grid-template-columns: var(--lc) var(--rc) !important; column-gap: 48px !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-learn__q { justify-self: start; padding: 10px 18px; border: 1px solid var(--color-border-default); border-radius: 999px; font-size: 19px !important; color: var(--color-text-primary) !important; top: 96px !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-learn__h { font-size: 30px !important; }
+}
+/* ---- Mensio fixes (2026-12-14, Serena) ----
+   Type: Source Serif 4 for headings only, Instrument Sans for everything else (the shared Up next block used Instrument Serif,
+   a third face; the Role / Timeline labels and the Impact numbers were serif). */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body :is(.cs-end__k, .cs-next__title, .cs-next__stat b, .cs-contents b) { font-family: "Source Serif 4", Georgia, serif !important; font-weight: 400 !important; letter-spacing: -.015em !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts dt { font: 400 13px/1.4 "Instrument Sans", sans-serif !important; color: var(--color-text-tertiary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts dd { font: 400 15px/1.5 "Instrument Sans", sans-serif !important; color: var(--color-text-primary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body #reflection .pm-stats__value { font: 500 clamp(40px, 4vw, 56px)/1 "Instrument Sans", sans-serif !important; letter-spacing: -.02em !important; }
+/* stats: number on top, label under it, every card top-aligned (the stat items are a reversed column, so flex-end is the top) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .pm-stats__item { justify-content: flex-end !important; }
+/* a white canvas in light mode: no paper tint or grain; soft neutral cards */
+html[data-theme="light"]:not(#lb-x):not(#lb-y):not(#lb-z) body { background: #fff !important; }
+html[data-theme="light"]:not(#lb-x) { --color-bg-canvas: #fff; --ms-card: #F5F5F4; }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]):not(#lb-x):not(#lb-y):not(#lb-z) body { background: #fff !important; }
+  html:not([data-theme="dark"]):not(#lb-x) { --color-bg-canvas: #fff; --ms-card: #F5F5F4; }
+}
+/* ---- Section headings take the labels' place, from 1280px (Serena, 2026-12-14: Bradley has no section labels, it reads less
+   cookie-cutter). The caps label is hidden (the nav keeps the section names); the h2 sits pinned in the left column; sub-headings stay right. ---- */
+@media (min-width: 1280px) {
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > .cs-eyebrow { display: none !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > .cs-h2 { grid-column: 1; grid-row: 1 / span 60; align-self: start; position: sticky; top: 96px; margin: 0 !important;
+    font: 400 28px/1.25 "Source Serif 4", Georgia, serif !important; letter-spacing: -.015em !important; text-wrap: balance; max-width: 15em !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-glance > .cs-glance__h { font-size: 28px !important; line-height: 1.25 !important; letter-spacing: -.015em !important; max-width: none; }
+  /* sections with full-width rows: heading at their top only, so the rows never pass under it */
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section:has(> :is(.ms-feats, .ms-learn, .om-asks)) > .cs-h2 { grid-row: 1; position: static; margin-bottom: var(--space-8) !important; }
+  /* the first item on the right starts level with the heading */
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > .cs-h2 + * { margin-top: 0 !important; }
+}
+/* ---- Mensio pass 3 (Serena, 2026-12-14) ---- */
+/* header: serif labels over sans values; description one step up the scale (body-lg) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts dt { font: 400 16px/1.35 "Source Serif 4", Georgia, serif !important; color: var(--color-text-secondary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-head .cs-dek { font-size: var(--type-body-lg) !important; line-height: 1.6 !important; }
+/* one hairline opens each section; nothing else gains a line */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > :is(.cs-section, .cs-glance) + :is(.cs-section, .cs-glance) { border-top: 1px solid var(--color-border-subtle) !important; padding-top: var(--space-16) !important; margin-top: var(--space-16) !important; }
+/* room between text and the figures that follow or precede it */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > :is(.cs-prose, p, .cs-h3, .cs-sub) + :is(figure, .pm-frame, .cs-pair, .lb-plate, .ms-at, .ms-exs, .pm-stats, .ms-qi) { margin-top: var(--space-10) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > :is(figure, .pm-frame, .cs-pair, .lb-plate, .ms-at, .pm-stats, .ms-qi) + * { margin-top: var(--space-12) !important; }
+/* one stat style everywhere: plain, number over label, no cards or rules */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .pm-stats { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: var(--space-6) !important; border: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; }
+@media (min-width: 560px) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .pm-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .pm-stats__item { display: flex !important; flex-direction: column-reverse !important; justify-content: flex-end !important; gap: var(--space-2) !important; height: auto !important; min-height: 0 !important;
+  padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .pm-stats__item::before, html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .pm-stats__item::after, html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .pm-stats::before { display: none !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .pm-stats__value, html:not(#lb-x):not(#lb-y):not(#lb-z) body #reflection .pm-stats__value { margin: 0 !important; font: 500 36px/1.1 "Instrument Sans", sans-serif !important; letter-spacing: -.02em !important; color: var(--color-text-primary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .pm-stats__label { margin: 0 !important; font: 400 14px/1.45 "Instrument Sans", sans-serif !important; color: var(--color-text-secondary) !important; text-wrap: pretty; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-proj { display: block; margin-top: var(--space-4) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-proj + * { margin-top: var(--space-12) !important; }
+/* the Design goal (and Insight) callout: full width, left-aligned soft card */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-qi { max-width: none !important; width: auto !important; margin-inline: 0 !important; padding: var(--space-8) !important; text-align: left !important; justify-items: start !important;
+  background: var(--ms-card) !important; border: 0 !important; border-radius: 12px !important; box-shadow: none !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-qi::before { display: none !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-qi__k { margin: 0 0 var(--space-3) !important; text-align: left !important; font: 500 12px/1.3 "Instrument Sans", sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; color: var(--color-text-tertiary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-qi .ms-qi__t { margin: 0 !important; text-align: left !important; max-width: 30ch; font: 400 24px/1.3 "Source Serif 4", Georgia, serif !important; letter-spacing: -.01em !important; color: var(--color-text-primary) !important; }
+/* the reflection: no pill (not in the system); one serif line on the left, sans headings on the right */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-learn__q { padding: 0 !important; border: 0 !important; border-radius: 0 !important; font: 400 28px/1.25 "Source Serif 4", Georgia, serif !important; letter-spacing: -.015em !important; color: var(--color-text-primary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-learn__h { font: 500 20px/1.35 "Instrument Sans", sans-serif !important; letter-spacing: -.01em !important; }
+/* Navigating the mess: a bento, one long cell over two equal ones */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-exb { display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-exb__c { margin: 0; display: grid; gap: var(--space-6); align-content: start; padding: var(--space-6); border-radius: 16px; background: var(--ms-card); }
+@media (min-width: 768px) {
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-exb { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-exb__c--long { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-10); }
+}
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-exb__media { display: grid; gap: var(--space-3); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-exb__txt { display: grid; gap: var(--space-2); align-content: start; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-exb__txt .pm-frame__index { font: 500 12px/1.3 "Instrument Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-tertiary); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-exb__h { margin: 0; font: 500 20px/1.3 "Instrument Sans", sans-serif; letter-spacing: -.01em; color: var(--color-text-primary); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .ms-exb__txt p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--color-text-secondary); text-wrap: pretty; }
+@media (min-width: 1280px) {
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > .cs-prose + .ms-exs { margin-top: var(--space-12) !important; }
+}
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-qi { grid-template-columns: minmax(0, 1fr) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-qi > * { grid-column: 1 !important; justify-self: start !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > .cs-section > .pm-stats + .cs-proj { margin-top: var(--space-4) !important; }
+/* ---- Mensio type ladder (Serena, 2026-12-14). Serif for three steps only; sans for the rest.
+   Display 36 serif · H2 28 serif · Statement 24 serif (one key line per section) · Stat 32 sans 500 · H3 20 sans 500 ·
+   H4 16 sans 500 · Body 16 · Small 14 (cards, stat labels, captions) · Meta 13 · Caps 12 ---- */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .pm-stats .pm-stats__value, html:not(#lb-x):not(#lb-y):not(#lb-z) body #reflection .pm-stats .pm-stats__value { font: 500 32px/1.1 "Instrument Sans", sans-serif !important; letter-spacing: -.02em !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.cs-h3, .cs-sub .cs-h3, .ms-feat__h, .ms-exb__h, .ms-learn__h), html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-feat .ms-feat__h, html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-section .cs-quote blockquote p, html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-quote blockquote p {
+  font: 500 20px/1.35 "Instrument Sans", sans-serif !important; letter-spacing: -.01em !important; color: var(--color-text-primary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.ms-fm__t, .pr-note-card__btn, .pm-panel__title), html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-glance dt { font: 500 16px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.ms-exb__txt p, .ms-feat__txt p), html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-facts dd { font: 400 16px/1.55 "Instrument Sans", sans-serif !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.pm-stats__label, .pm-card__summary, .pm-frame__caption, .cs-ba__side p), html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-glance dd { font-size: 14px !important; line-height: 1.5 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.pm-frame__index, .ms-exb__txt .pm-frame__index, .ms-qi__k) { font: 500 12px/1.3 "Instrument Sans", sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-proj { font-size: 13px !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .pm-panel .pm-panel__title, html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .pm-stats .pm-stats__label { font-size: 16px !important; font-weight: 500 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .pm-stats .pm-stats__label { font-size: 14px !important; font-weight: 400 !important; }
+/* Insight + Design goal (Serena, 2026-12-14): the heading sits 8px over its text; the goal drops the grey box for the
+   system's key-statement rule (one 2px ink rule on the left), its line on one row where it fits */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-section > .cs-h3 { margin-bottom: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-section > .cs-h3 + * { margin-top: var(--space-2) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-section > .cs-h3 + :is(.cs-prose, p) { line-height: 1.6 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-section .ms-qi { padding: var(--space-1) 0 var(--space-1) var(--space-6) !important; background: none !important; border-radius: 0 !important;
+  border-left: 2px solid var(--color-text-primary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-section .ms-qi .ms-qi__k { margin-bottom: var(--space-2) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-section .ms-qi .ms-qi__t { max-width: none !important; text-wrap: balance; }
+/* ---- Mensio containers (Serena, 2026-12-14): one family. Plates (anything holding a visual: figures, the bento, solution
+   screens, the hero and colour plates) = 16px radius; cards (text: At a glance points, What we assumed / found, the four
+   findings) = 12px; both on the soft grey (--ms-card), never an outline or shadow. Key statements use the rule, not a box. ---- */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap > .cs-hero-well, html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.lb-plate, .ms-feat__media, .ms-exb__c), html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-main .pm-frame { border-radius: 16px !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.cs-glance__rows > div, .cs-glance dl > div, .pm-panel:not(.ms-qi)) { border-radius: 12px !important; border: 0 !important; box-shadow: none !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-fm__col { padding: var(--space-5) !important; border: 0 !important; border-radius: 12px !important; background: var(--ms-card) !important; box-shadow: none !important; }
+/* Caps labels, the landing's (Serena, 2026-12-14): Instrument Sans 12px 400, .16em tracking, uppercase, secondary grey.
+   Kicker, FIG. numbers, sub-section labels (Impact on analysts…), callout labels and the board's key. */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap .lb-caps, html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.cs-sub__k, .pm-frame__index, .ms-qi__k, .ms-fm__key, .ms-exb__txt .pm-frame__index), html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-qi .ms-qi__k {
+  font: 400 12px/1.3 "Instrument Sans", sans-serif !important; letter-spacing: .16em !important; text-transform: uppercase !important; color: var(--color-text-secondary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-sub__k { display: block; margin-bottom: var(--space-2) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.pm-frame__caption, .ms-exb__txt, figcaption) .pm-frame__index { color: var(--color-text-secondary) !important; letter-spacing: .16em !important; font-weight: 400 !important; }
+/* Rhythm, from 1280px (Serena, 2026-12-14): every other section opens out to one full-width figure, so the page alternates
+   wide / column / column / wide: Overview's before/after, the old builder's annotated screens (the request timeline scales up too far wide); then the bento, solution rows
+   and reflection. Those sections keep their heading at the top (static), so the wide figure never passes under it. */
+@media (min-width: 1280px) {
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main > :is(#overview) > .cs-h2 { grid-row: 1; position: static; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main:has(.ms-feats) > :is(#overview) > .pm-frame { grid-column: 1 / -1 !important; margin-top: var(--space-12) !important; margin-bottom: var(--space-4) !important; }
+}
+/* Serena, 2026-12-14: the old builder reads left to right like Step by step (screens toggle and notes on the left, the screen
+   on the right); the Guided Setup screen sits centred on its blue plate; Step by step (Fig. 09) spans the page. From 1280px. */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .lb-plate .lb-plate__shot { display: block; margin-inline: auto !important; }
+@media (min-width: 1280px) {
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-main:has(.ms-feats) > #solution > :is(.pm-frame, .cs-sub:has(+ .pm-frame)) { grid-column: 1 / -1 !important; }
+}
+/* old builder notes share the full width, so one note never wraps into a narrow third (Serena, 2026-12-14) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body #oldbuilder .ms-ann__cards { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body #oldbuilder .ms-ann__cards .pm-card__summary { max-width: 52ch; }
+/* the four finding cards: two rows each (title, figure), not four; the empty rows made them twice as tall (Serena, 2026-12-14) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-fm__cols { row-gap: var(--space-5) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-fm__cols > .ms-fm__col { grid-row: span 2 !important; row-gap: var(--space-4) !important; }
+/* old builder notes: selectable (Serena, 2026-12-14). The selected note is in ink with a filled number, the others muted;
+   its area stays lit with a coral outline (annotation coral marks up screenshots), and hovering another note previews it */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-ann.is-sel-ready .ms-spot { box-shadow: 0 0 0 2px var(--color-annotation), 0 0 0 200vmax rgba(24, 28, 38, .30); cursor: pointer; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-ann.is-sel-ready:not(:has(.ms-spot:is(.is-hover, :focus-visible, .is-flash))) .ms-spot:first-of-type { opacity: 0; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-ann.is-sel-ready:not(:has(.ms-spot:is(.is-hover, :focus-visible, .is-flash))) .ms-spot.is-sel { opacity: 1; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-ann.is-sel-ready .pr-note-card { cursor: pointer; transition: opacity .2s ease; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-ann.is-sel-ready:has(.ms-spot) .pr-note-card:not(.is-sel):not(.is-hover):not(:focus-within) { opacity: .5; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-ann.is-sel-ready:has(.ms-spot) .pr-note-card.is-sel .pr-mk--key { background: var(--color-text-primary) !important; color: var(--color-bg-canvas) !important; border-color: var(--color-text-primary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-ann.is-sel-ready .pr-note-card .pr-note-card__btn { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-ann.is-sel-ready .pr-note-card { transition: none; } }
+/* asset plates: a faint glow of the hero's blue at the top that fades into the canvas at the bottom, so the plate
+   dissolves into the page (Serena, 2026-12-14: more depth, a quiet nod to the hero). Text cards stay soft grey. */
+:root { --ms-plate: radial-gradient(130%% 90%% at 18%% 0%%, rgba(54, 147, 249, .11), rgba(54, 147, 249, 0) 62%%), linear-gradient(180deg, #F3F6FB 0%%, #F7F8FA 55%%, rgba(255, 255, 255, 0) 100%%); }
+html[data-theme="dark"] { --ms-plate: radial-gradient(130%% 90%% at 18%% 0%%, rgba(54, 147, 249, .16), rgba(54, 147, 249, 0) 62%%), linear-gradient(180deg, var(--color-bg-surface) 0%%, rgba(0, 0, 0, 0) 100%%); }
+@media (prefers-color-scheme: dark) { html:not([data-theme]) { --ms-plate: radial-gradient(130%% 90%% at 18%% 0%%, rgba(54, 147, 249, .16), rgba(54, 147, 249, 0) 62%%), linear-gradient(180deg, var(--color-bg-surface) 0%%, rgba(0, 0, 0, 0) 100%%); } }
+/* Asset plates (Serena, 2026-12-14): a hero-blue gradient and a warm stone stock were tried and dropped (not editorial;
+   the stone read yellow on white). Screens sit on a flat cool mist, the two wide figures too (ink plates for them were tried
+   and dropped, Serena 2026-12-14: too bold, and they re-themed the product UI dark). Screens are crisp prints: a hairline, no soft shadow. */
+:root { --ms-stock: #F2F4F7; --ms-ink: #15171C; }
+html[data-theme="light"]:not(#lb-x), html:not([data-theme]):not(#lb-x) { --ms-card: #F2F4F7; }  /* text cards match the plates (cool, not warm) */
+@media (prefers-color-scheme: dark) { html:not([data-theme]):not(#lb-x) { --ms-card: var(--color-bg-surface); } }
+html[data-theme="dark"] { --ms-stock: var(--color-bg-surface); --ms-ink: #0B0C0F; }
+@media (prefers-color-scheme: dark) { html:not([data-theme]) { --ms-stock: var(--color-bg-surface); --ms-ink: #0B0C0F; } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.ms-feat__media, .ms-exb__c), html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-section .pm-frame:has(> .pm-frame__stage :is(img, video)) { background: var(--ms-stock) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-feat__media img { box-shadow: 0 0 0 1px rgba(16, 24, 40, .08) !important; }
+/* motion + reading progress (Serena, 2026-12-14). One easing for the page. */
+html.ms-rv .rv { opacity: 0; transform: translateY(14px); transition: opacity .6s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1); }
+html.ms-rv .rv:is(.pm-frame, .ms-feat, .ms-exb__c, .lb-plate) { transform: translateY(14px) scale(.985); transform-origin: 50%% 0; }
+html.ms-rv .rv.is-in { opacity: 1; transform: none; }
+.ms-prog { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+.ms-prog.is-on { opacity: 1; }
+.ms-prog i { display: block; height: 100%%; background: #206CFD; transform-origin: 0 50%%; transform: scaleX(0); }
+.ms-now { position: absolute; left: 0; right: 0; top: calc(100%% + 1px); padding: 10px max(16px, env(safe-area-inset-left)); background: var(--color-bg-canvas);
+  box-shadow: 0 1px 0 var(--color-border-subtle); font: 400 12px/16px "Instrument Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--color-text-secondary); opacity: 0; transform: translateY(-4px); transition: opacity .3s ease, transform .3s ease; pointer-events: none; }
+.ms-now.is-on { opacity: 1; transform: none; }
+@media (min-width: 1024px) { .ms-now { display: none; } }
+@media (min-width: 768px) { .ms-now { padding-inline: 40px; } }
+@media (prefers-reduced-motion: reduce) { .ms-prog, .ms-now { transition: none; } }
+/* spec callouts on the solution crops (Serena, 2026-12-14, after byclaireli.com): a coral dot on the UI, a hairline leader
+   running right through empty space, and the decision named in a margin column beside the crop, like a designer's redline
+   (round 2 below: ink, not coral). From 1280px; below, the notes become a list under the crop. They draw in once. */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec { position: relative; width: 100%%; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__img { position: relative; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__img > img { display: block; width: 100%%; height: auto; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__tags { position: absolute; inset: 0; pointer-events: none; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__t { position: absolute; height: 0; right: -28px; border-top: 1px solid var(--color-annotation); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__dot { position: absolute; left: -4px; top: -4.5px; width: 8px; height: 8px; border-radius: 50%%; background: var(--color-annotation); box-shadow: 0 0 0 3px rgba(255, 255, 255, .95); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__lab { position: absolute; left: calc(100%% + 8px); top: 0; translate: 0 -50%%; width: 132px; font: 500 12px/1.35 "Instrument Sans", sans-serif; color: var(--color-annotation); text-wrap: balance; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__list { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-2); width: 100%%; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__list li { position: relative; padding-left: 18px; font: 400 14px/1.45 "Instrument Sans", sans-serif; color: var(--color-text-secondary); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__list li::before { content: ""; position: absolute; left: 0; top: .5em; width: 8px; height: 8px; border-radius: 50%%; background: var(--color-annotation); }
+@media (max-width: 1279px) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__tags { display: none; } }
+@media (min-width: 1280px) {
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec { padding-right: 168px; box-sizing: border-box; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-feat__media:has(.ms-spec) { padding-right: 24px !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+}
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-feat__media:has(.ms-spec) { display: block; }
+html.ms-spec-anim html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec:not(.is-shown) .ms-spec__t { opacity: 0; }
+html.ms-spec-anim html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec.is-shown .ms-spec__t { animation: ms-spec-line .5s cubic-bezier(.4, 0, .2, 1) both; animation-delay: calc(var(--i) * .3s + .15s); }
+html.ms-spec-anim html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec.is-shown .ms-spec__lab { animation: ms-spec-lab .4s ease both; animation-delay: calc(var(--i) * .3s + .5s); }
+@keyframes ms-spec-line { from { clip-path: inset(-12px 100%% -12px -12px); } to { clip-path: inset(-12px -200px -12px -12px); } }
+@keyframes ms-spec-lab { from { opacity: 0; } to { opacity: 1; } }
+/* spec callouts, round 2 (Serena, 2026-12-14): ink, not coral (the case study is moving away from orange); notes are filled
+   ink tags with white 14px text (inverse in dark mode); the dot and leader are ink too. The crops run larger: from 1280px the
+   solution rows give the media 2.4 parts to the text's 1, and the plate's padding is trimmed. */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__t { border-top-color: var(--color-text-primary) !important; right: -14px !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__dot { background: var(--color-text-primary) !important; box-shadow: 0 0 0 3px var(--ms-stock) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__lab { left: 100%% !important; width: max-content !important; max-width: 172px; padding: 0 0 0 8px; background: none;
+  color: var(--color-text-primary) !important; font: 500 16px/1.35 "Instrument Sans", sans-serif !important; text-wrap: balance; box-sizing: border-box; }
+/* round 3 (Serena, 2026-12-15): plain ink text on the plate, no filled tag; on the solution crops, pointing at a label, its line or
+   its dot fades the other one (the screen never dims) */
+/* the screens are white in both themes, so the dot and the line over them stay ink; only the last 14px, on the plate, follow the theme */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__dot { background: #101828 !important; box-shadow: 0 0 0 3px #F2F4F7 !important; }
+@media (min-width: 1280px) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__t { border-image: linear-gradient(to left, var(--color-text-primary) 14px, #101828 14px) 1; } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view [data-spec] .ms-spec__dot { box-shadow: none !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view [data-spec] .ms-spec__t { pointer-events: auto; transition: opacity .2s ease; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view [data-spec] .ms-spec__t::before { content: ""; position: absolute; inset: -11px 0 -10px -12px; }
+@media (hover: hover) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view [data-spec]:has(.ms-spec__t:hover) .ms-spec__t:not(:hover) { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view [data-spec] .ms-spec__t { transition: none; } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec__list li::before { background: var(--color-text-primary) !important; }
+@media (min-width: 1280px) {
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-spec { padding-right: 180px !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-feat__media:has(.ms-spec) { padding: 32px 12px 32px 32px !important; }
+}
+@media (min-width: 1280px) {
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-feat:has(.ms-spec) { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr) !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-feat:has(.ms-spec):nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) !important; }
+}
+/* the thesis diagram, round 3 (Serena): one family, aligned rows, equal straight connectors, no rules in the panel. Round 2: serif only for the analyst's questions (italic); the request is body sans
+   italic in secondary grey; the goal side is the highlight: a Mensio-blue tinted panel holding Guided Setup's steps as rows (sans
+   500, ink) with a blue node where each connector lands and a blue caps label. Hairlines are ink at low opacity. No caption: the
+   Design goal right above already says it. Draws itself once: request, branches, questions, connectors, then nodes and steps. */
+:root { --ms-th-blue: #1A5BD9; --ms-th-tint: rgba(32,108,253,.07); }
+html[data-theme="dark"]:not(#lb-x) { --ms-th-blue: #7EA8FF; --ms-th-tint: rgba(32,108,253,.16); }
+@media (prefers-color-scheme: dark) { html:not([data-theme]):not(#lb-x) { --ms-th-blue: #7EA8FF; --ms-th-tint: rgba(32,108,253,.16); } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th { margin: var(--space-12) 0 0; color: var(--color-text-primary); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__svg { display: block; width: 100%%; height: auto; overflow: visible; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__panel { fill: var(--ms-th-tint); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__k { font: 400 11px "Instrument Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; fill: var(--color-text-secondary); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__k--gs { fill: var(--ms-th-blue); font-weight: 500; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__req { font: italic 400 15px "Instrument Sans", sans-serif; fill: var(--color-text-secondary); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__q { font: 400 15px "Instrument Sans", sans-serif; fill: var(--color-text-primary); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__s { font: 500 15px "Instrument Sans", sans-serif; fill: var(--color-text-primary); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__node { fill: var(--ms-th-blue); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__ln { fill: none; stroke: var(--color-border-default); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__ln--to { }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__list { display: none; }
+@media (max-width: 639px) {
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__svg { display: none; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__list { display: block; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.ms-th__k2) { margin: 0 0 var(--space-2); font: 400 11px/1.4 "Instrument Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-secondary); }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__k2--two { display: flex; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-6); }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__k2--two span:last-child { color: var(--ms-th-blue); font-weight: 500; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__lreq { margin: 0; font: italic 400 16px/1.5 "Instrument Sans", sans-serif; color: var(--color-text-secondary); }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__list ol { list-style: none; margin: 0; padding: 0; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__list li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--color-border-subtle); }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__lq { font: 400 15px/1.4 "Instrument Sans", sans-serif; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__ls { font: 500 14px/1.4 "Instrument Sans", sans-serif; white-space: nowrap; padding: 2px 10px; border-radius: 4px; background: var(--ms-th-tint); }
+}
+html.ms-th-anim html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th:not(.is-drawn) .ms-th__ln { stroke-dasharray: 1; stroke-dashoffset: 1; }
+html.ms-th-anim html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th:not(.is-drawn) :is(.ms-th__q, .ms-th__s, .ms-th__req, .ms-th__node, .ms-th__panel) { opacity: 0; }
+html.ms-th-anim html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th.is-drawn :is(.ms-th__req, .ms-th__panel) { animation: ms-th-fade .8s cubic-bezier(.22, 1, .36, 1) both; }
+html.ms-th-anim html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th.is-drawn .ms-th__ln { stroke-dasharray: 1; animation: ms-th-draw .7s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(.3s + var(--i) * .07s); }
+html.ms-th-anim html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th.is-drawn .ms-th__ln--to { animation-duration: .9s; animation-delay: calc(1s + (var(--i) - 7) * .07s); }
+html.ms-th-anim html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th.is-drawn .ms-th__q { animation: ms-th-in .7s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(.55s + var(--i) * .07s); }
+html.ms-th-anim html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th.is-drawn :is(.ms-th__s, .ms-th__node) { animation: ms-th-in .7s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(1.5s + var(--i) * .08s); }
+@keyframes ms-th-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@keyframes ms-th-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ms-th-fade { from { opacity: 0; } to { opacity: 1; } }
+/* thesis hover trace (Serena, 2026-12-14; replaces the flow loops): the diagram draws in once and rests; pointing at a
+   question or a step draws its path in blue (request -> question, then question -> step), lights the step and dims the rest. */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__hit { fill: transparent; pointer-events: all; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__ov { fill: none; stroke: var(--ms-th-blue); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; pointer-events: none; transition: stroke-dashoffset .3s ease; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__ov.is-on { stroke-dashoffset: 0; transition: stroke-dashoffset .45s cubic-bezier(.22, 1, .36, 1); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__ov[data-c].is-on { transition-delay: .18s; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th :is(.ms-th__q, .ms-th__s, .ms-th__req) { transition: fill .3s ease; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th__node { transform-box: fill-box; transform-origin: center; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th.is-trace .ms-th__q:not(.is-on), html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th.is-trace .ms-th__s:not(.is-on) { fill: var(--color-text-tertiary); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th.is-trace .ms-th__s.is-on { fill: var(--ms-th-blue); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th.is-trace .ms-th__node.is-on { transform: scale(1.5); transition-delay: .45s; }
+@media (prefers-reduced-motion: reduce) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-th :is(.ms-th__ov, .ms-th__node, .ms-th__q, .ms-th__s) { transition: none !important; } }
+/* What we assumed / found, stacked (Serena, 2026-12-14: the email was too small to read): each panel takes the full column and
+   its evidence well runs 2:1, so the brand partner's email (laid out horizontally, message left, pull right) shows near full
+   size and the analyst's session (about 2:1 itself) fills its well. */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-pair--ev { grid-template-columns: minmax(0, 1fr) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-pair--ev :is(.cs-mailwell, .cs-clip) { aspect-ratio: 2 / 1 !important; height: auto !important; padding-top: 0 !important; }
+@media (max-width: 639px) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-pair--ev .cs-mailwell { aspect-ratio: 4 / 5 !important; } }
+/* the old builder as a self-playing tour (Serena, 2026-12-14; replaces the scroll-through and its box outlines): marks use the
+   solution's spec callouts (ink dot, hairline leader, filled ink tag in the margin from 1280px; dots only below); one problem
+   lit at a time; story-style progress bars (one per problem, fill while it plays) + Prev / Pause / Next as secondary buttons. */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__where { display: none !important; margin: 0 0 var(--space-4); font: 500 15px/1.4 "Instrument Sans", sans-serif; color: var(--color-text-primary); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__where > span { grid-area: 1 / 1; opacity: 0; transition: opacity .3s ease; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__where > span.is-on { opacity: 1; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__shot:not([hidden]) { animation: ms-os-in .45s ease both; }
+@keyframes ms-os-in { from { opacity: 0; } to { opacity: 1; } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__img img { display: block; width: 100%%; height: auto; border-radius: 8px; box-shadow: 0 0 0 1px rgba(16,24,40,.08); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__img .cs-expand { top: auto !important; bottom: 10px !important; right: 10px !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; padding: 0; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os .ms-spec__t { opacity: 0; transition: opacity .3s ease; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os .ms-spec__t.is-on { opacity: 1; }
+html.ms-spec-anim html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os .ms-spec:not(.is-shown) .ms-spec__t.is-on { opacity: 1; animation: ms-spec-line .5s cubic-bezier(.4, 0, .2, 1) both; }
+html.ms-spec-anim html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os .ms-spec .ms-spec__t.is-on .ms-spec__lab { animation: ms-spec-lab .4s ease .35s both; }
+@media (max-width: 1279px) {
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os .ms-spec__tags { display: block !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os .ms-spec__t { border-top-color: transparent !important; }
+  html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os .ms-spec__lab { display: none !important; }
+}
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__now { display: grid; margin-top: var(--space-5); }
+@media (min-width: 1280px) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__now { display: none; } }  /* the tags name each problem; the text shows only where tags are dots */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__nt { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .35s ease, transform .35s ease, visibility 0s .35s; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__nt.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .35s ease; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__nh { display: flex; align-items: center; gap: 10px; margin: 0; font: 500 18px/1.35 "Instrument Sans", sans-serif; color: var(--color-text-primary); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__nh b { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%%; background: var(--color-bg-inverse);
+  color: var(--color-text-inverse); font: 500 12px/1 "Instrument Sans", sans-serif; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__nd { margin: 4px 0 0 32px; font: 400 15px/1.5 "Instrument Sans", sans-serif; color: var(--color-text-secondary); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__ctl { margin-top: var(--space-5); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__bars { display: flex; gap: 16px; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__bar { flex: 1; min-width: 0; display: grid; gap: 10px; align-content: end; padding: 4px 0; border: 0; background: none; cursor: pointer; border-radius: 4px; text-align: left; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__bl { font: 500 11px/1.3 "Instrument Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--color-text-tertiary); transition: color .3s ease; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__bar:is(.is-on, :hover) .ms-os__bl { color: var(--color-text-primary); }
+@media (max-width: 639px) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__bl { display: none; } html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__bars { gap: 6px; } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__bar i { display: block; height: 3px; border-radius: 2px;
+  background: linear-gradient(to right, var(--color-text-primary) calc(var(--p, 0) * 100%%), var(--color-border-default) 0); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__bar:focus-visible { outline: 2px solid var(--color-focus-ring, #206CFD); outline-offset: 2px; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__btns { display: flex; gap: var(--space-2); margin-left: auto; flex: none; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-osf > figcaption.ms-os__fc { display: flex !important; align-items: center; gap: 16px; }
+@media (max-width: 639px) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-osf > figcaption.ms-os__fc { flex-wrap: wrap; } html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__fc > :not(.ms-os__btns):not(.pm-frame__index) { flex: 1 1 60%%; } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os__ipl { display: none; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os.is-paused .ms-os__ip { display: none; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-os.is-paused .ms-os__ipl { display: inline-block; }
+/* the TL;DR | Detailed switch is gone on this page (Serena, 2026-12-14): the hidden attribute must win over the tab styles */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-views > [role="tablist"][hidden] { display: none !important; }
+/* At a glance: three short rows and the projected numbers at the top of Detailed */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance { margin: 0 0 var(--space-4); padding-bottom: var(--space-12); border-bottom: 1px solid var(--color-border-default); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance__h { margin: 0 0 var(--space-6) !important; font: 400 11px/1.5 "Instrument Sans", sans-serif !important; letter-spacing: .16em !important; text-transform: uppercase; color: var(--color-text-secondary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance__rows { display: grid; gap: var(--space-6); margin: 0; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance__rows { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); } }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance__rows dt { font: 500 14px/1.4 "Instrument Sans", sans-serif; color: var(--color-text-primary); margin: 0 0 var(--space-2); }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance__rows dd { font: 400 15px/1.55 "Instrument Sans", sans-serif; color: var(--color-text-secondary); margin: 0; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance .cs-glance__stats { margin-top: var(--space-10) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-glance .cs-proj { margin-top: var(--space-3) !important; }
+/* What we assumed / What we found: two captioned cards, the evidence on top and its point underneath */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-pair--ev { gap: var(--space-5) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-pair--ev > .pm-panel { display: flex !important; flex-direction: column; background: var(--ms-card) !important; border-radius: 12px !important; padding: var(--space-5) var(--space-5) var(--space-5) !important; border: 0 !important; box-shadow: none !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-pair--ev > .pm-panel > .pm-panel__body { display: contents !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-pair--ev > .pm-panel > .pm-panel__body > :is(.pm-media, .cs-mailwell, .cs-clip) { order: -1; margin: 0 0 var(--space-4) !important; background: none !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-pair--ev > .pm-panel > .pm-panel__header { order: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-pair--ev .pm-panel__title { font: 500 15px/1.4 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--color-text-primary) !important; margin: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-pair--ev > .pm-panel > .pm-panel__body > p { order: 1; font: 400 14px/1.5 "Instrument Sans", sans-serif !important; color: var(--color-text-secondary) !important; margin: 2px 0 0 !important; }
+/* block tabs: a quiet track with the chosen tab raised in white (figure switches only; the TL;DR | Detailed switch keeps its place) */
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.cs-section .pm-tabs__list, .ms-fm__tabs) { display: inline-flex !important; gap: 2px !important; padding: 3px !important; background: rgba(28, 37, 54, .06) !important; border-radius: 8px !important; border: 0 !important; box-shadow: none !important; width: auto !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.cs-section .pm-tabs__list, .ms-fm__tabs) > button { font: 500 13px/1.3 "Instrument Sans", sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--color-text-secondary) !important;
+  padding: 6px 12px !important; border-radius: 6px !important; border: 0 !important; background: none !important; box-shadow: none !important; text-decoration: none !important; min-height: 0 !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.cs-section .pm-tabs__list, .ms-fm__tabs) > button::before, html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.cs-section .pm-tabs__list, .ms-fm__tabs) > button::after { display: none !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.cs-section .pm-tabs__list, .ms-fm__tabs) > button:is([aria-selected="true"], [aria-pressed="true"], .is-on, .is-active) { background: var(--color-bg-elevated) !important; color: var(--color-text-primary) !important; box-shadow: 0 1px 2px rgba(16, 24, 40, .10), 0 0 0 1px rgba(16, 24, 40, .04) !important; }
+@media (hover: hover) { html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.cs-section .pm-tabs__list, .ms-fm__tabs) > button:not([aria-selected="true"], [aria-pressed="true"], .is-on, .is-active):hover { color: var(--color-text-primary) !important; } }
+/* Mensio: figure controls are one quiet family. Switches are underlined text, playback and labels are caps text,
    and "View larger" is the picture itself (zoom cursor); its icon only appears on hover or keyboard focus */
 %(P)s .ms-bc__chip { background: none !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; min-height: 0; height: auto !important;
   font: 400 11px/1.5 "Instrument Sans", sans-serif !important; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-secondary) !important;
@@ -825,7 +1664,7 @@ html.ms-br-anim:not(#lb-x) body .cs-view.cs-view .ms-br__row.is-in .ms-br__s--bu
 /* The customer-email pair sits on the same beige plate as every other figure, instead of floating on the page */
 html:not(#lb-x):not(#lb-y) body .cs-view .cs-pair--ev .cs-mailwell { background: var(--lb-plate) !important; }
 /* The Fig. 06 flow frame takes the 8px corners of the page's other rounded containers */
-html:not(#lb-x):not(#lb-y) body .cs-view .ms-wf--paths { border-radius: 8px !important; }
+html:not(#lb-x):not(#lb-y) body .cs-view .ms-wf { border-radius: 8px !important; }  /* all three wireframes share one radius (Serena, 2026-12-14) */
 /* What we found: the analyst's session sits inset on the same grey plate as the email pair beside it */
 html:not(#lb-x):not(#lb-y) body .cs-view .cs-pair--ev .cs-clip { background: var(--lb-plate) !important; padding: 24px 16px !important; box-sizing: border-box !important; }
 html:not(#lb-x):not(#lb-y) body .cs-view .cs-pair--ev .cs-clip__video { inset: 24px 16px !important; width: calc(100%% - 32px) !important; height: calc(100%% - 48px) !important; object-fit: contain !important; }
@@ -844,6 +1683,14 @@ html:not(#lb-x):not(#lb-y) body .cs-view .cs-tl:not(.cs-tl--stacked) .cs-tl__det
 %(P)s .ms-fm .ms-fm__who { top: var(--space-3); right: var(--space-3); font-size: 11px !important; line-height: 1.5 !important; }
 %(P)s .ms-fm .ms-fm__cols { column-gap: var(--space-5) !important; }
 </style>
+<script>/* Mensio: the side nav shows from the title on and fades out once the story has ended */
+(function () { var root = document.documentElement;
+  function set() { var m = document.querySelector("#view-detailed .cs-main"), t = document.querySelector(".cs-title"); if (!m || !t) return;
+    root.classList.toggle("cs-toc-off", m.getBoundingClientRect().bottom < innerHeight * .5 || t.getBoundingClientRect().bottom > innerHeight * .9); }
+  addEventListener("scroll", set, { passive: true }); addEventListener("resize", set); addEventListener("load", set);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", set); else set();
+})();
+</script>
 <script>/* Mensio: the built rows draw in as each scrolls into view (none with reduced motion or without JS) */
 (function () { if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
   document.documentElement.classList.add("ms-br-anim");
@@ -896,7 +1743,8 @@ PLATE_JS = """<script>
 
 # the second plate bookends the solution: a different shipped screen on the same colour, just before Impact
 PLATE2 = {  # section it comes before, image, width, height, alt, caption, device
-    'mensio': ('reflection', '../../mensio/assets/screens/new-chart.webp', 1440, 1024, 'The finished chart in Mensio’s Data Explorer, built with Guided Setup.', 'Final design · The finished chart', 'web'),
+    # 'mensio' dropped (Serena, 2026-12-14): one blue plate after the hero is enough
+    # 'mensio': ('reflection', '../../mensio/assets/screens/new-chart.webp', 1440, 1024, 'The finished chart in Mensio’s Data Explorer, built with Guided Setup.', 'Final design · The finished chart', 'web'),
     'procense': ('reflection', '../../procense/assets/screens/landscape-sop-step.webp', 1536, 1152, 'A manufacturing step in the Digital Forms application on a tablet, one instruction at a time.', 'Final design · A manufacturing step', 'tablet'),
     'omnisynkai': ('impact', '../../omnisynkai/assets/screens/10-listing-complete.jpg', 2000, 1480, 'A finished listing, published to the chosen platforms.', 'Final design · Listing complete', 'web'),
 }
@@ -908,7 +1756,7 @@ def _private_plates():
     try:
         with open(os.path.join(ROOT, '.private', 'lookbook-plates.json'), encoding='utf-8') as f:
             d = json.load(f)
-        return {'apple': tuple(d['plate'])}, {'apple': tuple(d['plate2'])}
+        return {'apple': tuple(d['plate'])}, {}  # the second plate repeated a screen the page already shows (2026-12-15)
     except (OSError, ValueError, KeyError):
         return {}, {}
 PLATE_FULL, PLATE2_FULL = _private_plates()
@@ -945,7 +1793,9 @@ def editorial(p, s, more_from=None):
     h = s.index('<header class="cs-head">') + len('<header class="cs-head">')
     s = s[:h] + re.sub(r'^\s*<p class="pm-card__eyebrow">.*?</p>', '', s[h:], count=1, flags=re.S)  # Mensio's "2026 · Mensio"
     t = s.index('<h1 class="cs-title"', h)
-    s = s[:t] + '<p class="lb-caps cs-kicker">%s · %s%s</p>\n    ' % (kinds, year, shipped) + s[t:]
+    if 'class="cs-subtitle"' not in s:  # a page with a one-line subtitle under its title drops the caps kicker (Bradley Ziffer)
+        s = s[:t] + '<p class="lb-caps cs-kicker">%s · %s%s</p>\n    ' % (kinds, year, shipped) + s[t:]
+
 
     # ending: Next (the next spread), contents, colophon, in place of the next-read cards and the old colophon
     n = NEXT[p]; nn, nk, ny, nd, nst, nsl, nbg = INFO[n]
@@ -997,7 +1847,7 @@ def editorial(p, s, more_from=None):
 
     # styles in the head, the script at the end of the body
     acc = '<style>:root { --lb-acc: %s; }</style>' % ACC[p]
-    acc += PAGE_CSS.get(p, '')  # targeted, per-page refinements
+    acc += PAGE_CSS.get(EDITORIAL.get(p, p), '')  # targeted, per-page refinements; Procense and OmniSynkAI take Mensio's editorial layout (Serena, 2026-12-15)
     acc += SHARED_CSS  # the Mensio refinements, on every case study
     acc += TABS_CSS
     s = s.replace('<link rel="canonical"', ED_CSS + acc + '<link rel="canonical"', 1)
@@ -1013,7 +1863,7 @@ def editorial(p, s, more_from=None):
         s = s.replace('</style>', '</style>' + PLATE_CSS, 1)
     for a, b in ONCE:  # phase 3: play once, then rest
         s = s.replace(a, b)
-    s = s.rstrip() + '\n' + ED_JS + ONCE_JS + SOLO_JS + (PLATE_JS if p in P1 else '')  # the page ends without </body>
+    s = s.rstrip() + '\n' + ED_JS + ONCE_JS + (PLATE_JS if p in P1 else '')  # SOLO_JS retired 2026-12-14: the wide layout gives figures their width  # the page ends without </body>
     return s
 
 
@@ -1053,6 +1903,7 @@ def build_apple_full(public):
     anchor = '<span class="pm-tooltip-anchor">'
     assert anchor in s
     s = to_site(s.replace(anchor, AL.LOCK_BTN + anchor, 1) + AL.LOCK_JS)
+    s = finish('apple', s)
     paths = sorted(set(re.findall(r'(?<![/\w.-])assets/[A-Za-z0-9_./-]+\.(?:jpg|jpeg|png|webp|mp4|svg|gif)', s)))
     s = re.sub(r'(?<![/\w.-])(assets/[A-Za-z0-9_./-]+\.(?:jpg|jpeg|png|webp|mp4|svg|gif))\?v=\d+', r'\1', s)
     datas = [open(os.path.join(ROOT, 'apple', q), 'rb').read() for q in paths]
@@ -1074,6 +1925,7 @@ def build_apple_full(public):
     open(os.path.join(APPLE_OUT, 'page.bin'), 'wb').write(salt + blob)
     print('ok: apple/locked/ (unlocked Apple page, encrypted; %d assets)' % len(files))
     return True
+
 
 
 pages = {}

@@ -1,7 +1,7 @@
 """Apple case study, public version (Serena 2026-11-30): the project is under NDA and this repo is public.
 
-The public page has the header, a generic TL;DR (no product terms) and blurred placeholders that say the work is confidential
-and link to LinkedIn. Its Detailed tab is a short confidentiality note; a small lock after the footer line opens a password field. The full page and its assets are encrypted
+The public page follows the other case studies (2026-12-15): header, At a glance (no product terms), then one Confidential section
+with a LinkedIn link over blurred stand-ins. The TL;DR tab is hidden (detailed_only); a small lock after the footer line opens a password field. The full page and its assets are encrypted
 by apple_lock.py into apple/locked/ (AES-256-CBC + HMAC-SHA256, keys from PBKDF2-SHA256); the right password decrypts them
 in the browser (Web Crypto) and the full page replaces this one. The derived key stays in this browser's localStorage until
 Lock is pressed, so the page reopens unlocked on that device.
@@ -17,18 +17,29 @@ STORE = 'qa-nda-key'
 
 STATS = [('30%', 'Projected lift in org-wide adoption'), ('50%', 'Projected cut in team training sessions'), ('14 mo', 'From kickoff to launch')]
 
+# The other case studies' header (Serena, 2026-12-15): title, one-line subtitle, hairline, description; Role / Timeline / Skills.
+# Subtitle, description and At a glance are DRAFT, reworded from what this page already said publicly. Apple is named once.
 HEADER = f'''  <header class="cs-head">
-    <ul class="cs-badges" aria-label="Status and disciplines"><li class="pm-badge pm-badge--success">{S["success"]}Shipped</li><li class="pm-badge">Product design</li><li class="pm-badge">Redesign</li><li class="pm-badge">Internal</li></ul>
     <h1 class="cs-title">Redesigning QA report creation for a projected 30% lift in adoption</h1>
+    <p class="cs-subtitle">A simpler way for testing teams to turn their results into reports.</p>
+    <div class="cs-head__rule" aria-hidden="true"></div>
+    <p class="cs-dek">Testing teams at Apple record results in an internal QA platform, then turn them into reports for leadership. I redesigned how those reports get made, working with a PM, front-end and back-end engineers, and a QA tester.</p>
+    <ul class="cs-badges" aria-label="Status and disciplines"><li class="pm-badge pm-badge--success">{S["success"]}Shipped</li><li class="pm-badge">Product design</li><li class="pm-badge">Redesign</li><li class="pm-badge">Internal</li></ul>
   </header>
 
-  <section class="cs-facts ap-facts" aria-label="Project details"><dl class="cs-facts__list">
-    <div><dt>Role</dt><dd>Product Designer</dd></div>
-    <div><dt>Team</dt><dd>1 PM</dd><dd>Front-end and back-end engineers</dd><dd>1 QA tester</dd></div>
-    <div><dt>Company</dt><dd>Apple</dd></div>
+  <section class="cs-facts" aria-label="Project details"><dl class="cs-facts__list">
+    <div><dt>Role</dt><dd>Product designer</dd></div>
     <div><dt>Timeline</dt><dd>September 2024 – November 2025</dd></div>
-    <div class="cs-facts__skills"><dt>Scope</dt><dd><ul class="cs-skill-list"><li class="cs-skill">Research</li><li class="cs-skill">Flows and UI design</li><li class="cs-skill">Handoff and build QA</li><li class="cs-skill">Documentation</li></ul></dd></div>
+    <div><dt>Skills</dt><dd>User research<br>Product design<br>Design QA</dd></div>
   </dl></section>'''
+
+GLANCE = f'''<section class="cs-glance" aria-labelledby="cs-glance-h"><h2 class="cs-glance__h" id="cs-glance-h">At a glance</h2>
+  <dl class="cs-glance__rows">
+    <div><dt>The problem</dt><dd>Creating a report took many steps across two parts of the platform. Many teams skipped reports, or set them up wrong without knowing.</dd></div>
+    <div><dt>What we built</dt><dd>Two focused tasks replaced the old flow, shaped by two rounds of research with 30–40 people and three versions.</dd></div>
+    <div><dt>The outcome</dt><dd>It shipped in November 2025, and is projected to lift adoption by 30% and halve team training sessions.</dd></div>
+  </dl>
+  {stats(STATS, ' pm-stats--sm cs-glance__stats')}</section>'''
 
 TLDR = f'''      <dl class="cs-tldr__rows">
         <div class="cs-tldr__row"><dt>Background</dt><dd>Testing teams use an internal QA platform to record test results and turn them into reports for leadership.</dd></div>
@@ -47,49 +58,33 @@ def _contact(cls='pm-btn--secondary'):
     return (f'<a class="pm-btn {cls} aq-li" href="{LINKEDIN}" target="_blank" rel="noopener"><span>Reach out on LinkedIn</span>'
             f'{I["ext"]}<span class="aq-sr"> (opens in a new tab)</span></a>')
 
-VEIL = f'''  <section class="aq-veil" aria-labelledby="aq-veil-h">
-    <div class="aq-veil__art" aria-hidden="true">{_screen([62, 88, 74, 80, 56])}{_screen([70, 52, 84, 66, 78])}{_screen([58, 76, 90, 60, 72])}</div>
-    <div class="pm-panel aq-veil__note">
-      <span class="aq-veil__icon">{I["lock"]}</span>
-      <h3 id="aq-veil-h">This project is confidential</h3>
-      <p>I can walk you through the project at a high level, but I can’t share the final designs.</p>
-      {_contact()}
-    </div>
-  </section>
-'''
+# Blurred stand-ins on the shared grey plate, with a lock: the section's visual, no product content
+PLATE = (f'<div class="aq-plate" aria-hidden="true"><div class="aq-plate__art">{_screen([62, 88, 74, 80, 56])}{_screen([70, 52, 84, 66, 78])}{_screen([58, 76, 90, 60, 72])}</div>'
+         f'<span class="aq-plate__icon">{I["lock"]}</span></div>')
 
-BODY = section('overview', 'Overview', 'The full case study is confidential.',
-    lede('Because this work is confidential, the final designs aren’t shared here. I’d be glad to walk you through the project '
-         'at a high level, from the problem we set out to solve to how I approached it and what I learned along the way.')
-    + f'<p class="aq-cta">{_contact("pm-btn--primary")}</p>')
+BODY = GLANCE + section('confidential', 'Confidential', 'The full case study is confidential.',
+    lede('I can’t share the final designs here, but I’d be glad to walk you through the project at a high level: '
+         'the problem we set out to solve, how I approached it, and what I learned.')
+    + f'<p class="aq-cta">{_contact()}</p>' + PLATE)
 
 CSS = r"""
 /* ===== Apple, public (confidential) ===== */
-.cs-facts.ap-facts { container-type: inline-size; }
-@container (min-width: 600px) { .ap-facts .cs-facts__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@container (min-width: 900px) { .ap-facts .cs-facts__list { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-6); } }
-/* The veil sizes to its note, so the note's ring and corners always show; the blurred screens fill the space behind it */
-.aq-veil { position: relative; margin-top: var(--space-8); display: grid; place-items: center; min-height: 320px; padding: var(--space-10) var(--space-4);
-  border-radius: var(--radius-lg); background: var(--color-bg-surface); overflow: hidden; container-type: inline-size; }
-.aq-veil__art { position: absolute; inset: var(--space-6); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); filter: blur(10px); opacity: .85; }
-@container (max-width: 560px) { .aq-veil__art { inset: var(--space-4); grid-template-columns: minmax(0, 1fr); } .aq-veil__art > :nth-child(n+2) { display: none; } }
+.aq-plate { position: relative; display: grid; place-items: center; min-height: 360px; border-radius: 16px; background: var(--ms-card, #F2F4F7); overflow: hidden; container-type: inline-size; }
+.aq-plate__art { position: absolute; inset: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; filter: blur(10px); }
+@container (max-width: 560px) { .aq-plate__art { inset: 24px; grid-template-columns: minmax(0, 1fr); } .aq-plate__art > :nth-child(n+2) { display: none; } }
+.aq-plate__icon { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--color-bg-elevated); color: var(--color-text-primary); box-shadow: 0 0 0 1px var(--color-border-subtle); }
+.aq-plate__icon svg { width: 20px; height: 20px; }
 .aq-sk { position: relative; border-radius: var(--radius-md); background: var(--color-bg-elevated); box-shadow: var(--shadow-xs); overflow: hidden; }
 .aq-sk b { position: absolute; left: 0; right: 0; top: 0; height: 12%; background: var(--color-border-subtle); }
 .aq-sk__side { position: absolute; left: 0; top: 12%; bottom: 0; width: 24%; background: var(--color-bg-surface); }
 .aq-sk__main { position: absolute; left: 30%; right: 6%; top: 20%; bottom: 8%; display: grid; align-content: start; gap: 9%; }
 .aq-sk__main i { display: block; height: 11px; border-radius: var(--radius-sm); background: var(--color-border-default); }
 .aq-sk__main i:first-child { background: var(--color-action-primary); opacity: .55; }
-.aq-veil__note { position: relative; width: min(26rem, 100%); box-sizing: border-box; display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-6); text-align: center; }
-.aq-veil__note h3 { margin: 0; font-size: var(--type-h4); line-height: var(--line-h4); font-weight: var(--weight-medium); color: var(--color-text-primary); text-wrap: balance; }
-.aq-veil__note p { margin: 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
-.aq-veil__note .pm-btn { margin-top: var(--space-1); }
-.aq-veil__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--color-bg-surface); color: var(--color-text-secondary); }
-.aq-veil__icon svg { width: 20px; height: 20px; }
 /* LinkedIn button: icon centred on the label */
 .aq-li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .aq-li > span:first-child { line-height: 1; }
 .aq-li .pm-icon { width: 14px; height: 14px; }
-.aq-cta { margin: var(--space-6) 0 0; }
+.aq-cta { margin: 0; }
 /* Owner access: a small lock at the end of the footer line */
 .aq-key { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: var(--space-2); padding: 0; vertical-align: middle; border: 0; border-radius: var(--radius-sm);
   background: none; color: var(--color-text-tertiary); cursor: pointer; }
@@ -152,7 +147,7 @@ NDA_JS = r"""
 
     // Owner access: a small lock after the footer line opens a password field
     var foot = document.querySelector('.cs-colophon'); if (!foot || !sub) return;
-    var LOCK = document.querySelector('.aq-veil__icon svg').outerHTML;
+    var LOCK = document.querySelector('.aq-plate__icon svg').outerHTML;
     var key = document.createElement('button');
     key.type = 'button'; key.className = 'aq-key'; key.setAttribute('aria-label', 'Owner access'); key.setAttribute('aria-expanded', 'false'); key.setAttribute('aria-controls', 'aq-key-form');
     key.innerHTML = LOCK; foot.appendChild(key);
@@ -176,8 +171,8 @@ NDA_JS = r"""
   })();
 """.replace('__STORE__', STORE).replace('__IT__', str(ITERATIONS))
 
-PAGE = dict(page_title='QA Reporting Case Study', out='apple/base.html', sections=[('overview', 'Overview')], body=BODY, header=HEADER, tldr=TLDR,
-            css=AQ.CSS + CSS, js=AQ.JS + NDA_JS, hero=AQ.html(I=I), head_extra=HEAD, tldr_after=VEIL)
+PAGE = dict(page_title='QA Reporting Case Study', out='apple/base.html', sections=[('confidential', 'Confidential')], body=BODY, header=HEADER, tldr=TLDR,
+            css=AQ.CSS + CSS, js=AQ.JS + NDA_JS, hero=AQ.html(I=I), head_extra=HEAD, detailed_only=True)
 
 if __name__ == '__main__':
     print(len(C.render(PAGE)))

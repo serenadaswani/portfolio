@@ -9,7 +9,8 @@ are percentages of the base image, so the box stays aligned at any width; width 
 pins: optional markers, each a dict {x, y, html} where x and y are percentages of the base image (as measured on the
 static screen) and html is the marker's markup. A pin inside the scroll box is placed in the scrolling content so it
 moves with it; anything else (top bar, action bar) stays on the base. Add 'content': True to give x and y as percentages
-of the scroll-content image instead, for a pin further down than the first view.
+of the scroll-content image instead, for a pin further down than the first view. Optional w and h (percentages of the
+base image) give the pin a size, for an outline around an area; x and y are then its top left corner.
 
 Python 3.9 compatible (the Mac's system Python). Uses design-system tokens; the bezel colour is project art.
 """
@@ -92,14 +93,16 @@ def render(sid, frame=False, pins=(), lazy=True, scroll=True):
         content_h = ch / SCALE  # 1x px
         for p in pins:
             if p.get('content'):
-                inner.append((p['x'], p['y'], p['html']))
+                inner.append((p['x'], p['y'], p['html'], p.get('w', 0), p.get('h', 0)))
                 continue
             x, y = p['x'] / 100 * nw, p['y'] / 100 * nh
             if l <= x <= l + w and t <= y <= t + h:  # inside the scroll area: place it in the content, at scroll 0
-                inner.append(((x - l) / w * 100, (y - t) / content_h * 100, p['html']))
+                inner.append(((x - l) / w * 100, (y - t) / content_h * 100, p['html'],
+                              p.get('w', 0) * nw / w, p.get('h', 0) * nh / content_h))
             else:
-                chrome.append((p['x'], p['y'], p['html']))
-        pin = lambda x, y, html: f'<span class="ts__pin" style="left:{_pct(x)};top:{_pct(y)}">{html}</span>'
+                chrome.append((p['x'], p['y'], p['html'], p.get('w', 0), p.get('h', 0)))
+        size = lambda w, h: f';width:{_pct(w)};height:{_pct(h)}' if w else ''
+        pin = lambda x, y, html, pw, ph: f'<span class="ts__pin" style="left:{_pct(x)};top:{_pct(y)}{size(pw, ph)}">{html}</span>'
         box = f'left:{_pct(l / nw * 100)};top:{_pct(t / nh * 100)};width:{_pct(w / nw * 100)};height:{_pct(h / nh * 100)}'
         fade = f'left:{_pct(l / nw * 100)};width:{_pct(w / nw * 100)};bottom:{_pct((nh - t - h) / nh * 100)}'
         scroll = (f'<div class="ts__scroll" style="{box}" tabindex="0" role="region" aria-label="{s["label"]} screen. Scroll for more.">'
@@ -118,12 +121,13 @@ def render(sid, frame=False, pins=(), lazy=True, scroll=True):
 
 CSS = """
 /* TabletScreen (tablet_screen.py): base image + a scroll box over its content area. Widths cap at the native 1x size. */
-.ts { width: 100%; max-width: var(--ts-native); margin-inline: auto; }
-.ts--framed.ts--landscape { --ts-bezel: 1.6%; max-width: calc(var(--ts-native) / .968); }
-.ts--framed.ts--portrait { --ts-bezel: 3.2%; max-width: calc(var(--ts-native) / .936); }
-.ts__bezel { padding: var(--ts-bezel); border-radius: var(--radius-lg); background: #1B2026; box-shadow: 0 2px 4px rgb(0 0 0 / 12%), 0 14px 32px rgb(0 0 0 / 14%); }
+.ts { container-type: inline-size; width: 100%; max-width: var(--ts-native); margin-inline: auto; }
+.ts--framed.ts--landscape { --ts-bezel: 1.6cqw; max-width: calc(var(--ts-native) / .968); }
+.ts--framed.ts--portrait { --ts-bezel: 3.2cqw; max-width: calc(var(--ts-native) / .936); }
+/* Corners are concentric at any size: frame radius = screen radius + bezel (fixed radii looked lopsided on small tablets) */
+.ts__bezel { --ts-r: max(3px, calc(var(--ts-bezel) * .4)); padding: var(--ts-bezel); border-radius: calc(var(--ts-r) + var(--ts-bezel)); background: #1B2026; box-shadow: 0 2px 4px rgb(0 0 0 / 12%), 0 14px 32px rgb(0 0 0 / 14%); }
 .ts__screen { position: relative; overflow: hidden; }
-.ts--framed .ts__screen { border-radius: var(--radius-sm); }
+.ts--framed .ts__screen { border-radius: var(--ts-r); }
 .ts__base { display: block; width: 100%; height: auto; }
 /* overscroll-behavior: none = no rubber-band bounce at the top or bottom (which would show the base image through the gap)
    and no scroll chaining to the page. The white fill is the mockups' own background, a backstop so nothing shows through. */

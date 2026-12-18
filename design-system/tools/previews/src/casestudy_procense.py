@@ -6,7 +6,13 @@ thumbnails). Mockup annotations use the annotation coral.
 Run: python3 design-system/tools/previews/src/casestudy_procense.py  ->  procense/index.html
 """
 import casestudy as C
-from casestudy import I, S, section, lede, panel, points, stats
+from casestudy import I, S, section, lede, panel, points, stats, scorecard, big, tradeoff
+# The Mensio pilot's parts, fitted to this story (Serena, 2026-12-17; copy DRAFT): the page already has four design goals, so
+# no new goals block; the scorecard closes those four, with what shipped for each (the customer's numbers stay attributed).
+PR_SCORE = [(None, 'More fields fill in from the sample type.'),
+            (None, 'Dates and times fill in, with limits beside each entry.'),
+            (None, 'Batch and order numbers come straight from Procense instead of a list.'),
+            (None, 'Every value carries who and when. At Dr. Squatch, batches run 10% faster.')]
 from lib import _l
 import cs_parts
 from cs_parts import before_after
@@ -21,25 +27,27 @@ BA_JS = _between(cs_parts.PARTS_JS, '  // Before/after slider', '  // Request ti
 
 # ---------- media: paper form (before) ----------
 PAIN = [  # from Serena's Framer case study
-    ('Critical checks didn’t stand out', 'Only red, bold text marked a must-pass test, which is easy to miss when you’re working fast.', 3.4, 35.0),
-    ('The same fields, over and over', 'Every row asked for the date and time again: slow to fill in, and an easy place to slip up.', 3.4, 56.0)]
+    ('Critical checks didn’t stand out', 'Only red, bold text marked a must-pass test, which is easy to miss when you’re working fast.'),
+    ('The same fields, over and over', 'Every row asked for the date and time again: slow to fill in, and an easy place to slip up.')]
 def paper_form():
     head = ['Date', 'Time', 'Test', 'Spec', 'Result', 'Initials']
     rows = [('pH', '6.5 – 7.5'), ('Viscosity (cP)', '1,200 – 1,500'), ('Specific gravity', '1.02 – 1.06'), ('Appearance', 'Clear, no particulates'),
             ('Moisture (%)', '≤ 0.5'), ('Odor', 'Characteristic')]
-    tr = ''.join(f'<tr><td>__/__/__</td><td>__:__</td><td{" class=crit" if i in (0, 2) else ""}>{t}</td><td>{sp}</td><td></td><td></td></tr>' for i, (t, sp) in enumerate(rows))
-    pins = ''.join(f'<button type="button" class="pr-pin" style="left:{x}%;top:{y}%" data-pain="{n}" aria-pressed="false" aria-label="Pain point {n + 1}: {t}">{n + 1}</button>'
-                   for n, (t, d, x, y) in enumerate(PAIN))
-    notes = ''.join(f'<template data-pain-note="{n}">{t}|{d}</template>' for n, (t, d, x, y) in enumerate(PAIN))
-    return ('<div class="pr-pain" data-pains>'
-            '<div class="pr-paper" data-active="">'
+    # Outlines as on the final screens: note 1 on both critical tests (one dot), note 2 round the two repeated columns
+    crit = {0: '<span class="pr-box" data-i="0"><span class="pr-mk pr-mk--n pr-mk--r">1</span></span>', 2: '<span class="pr-box" data-i="0"></span>'}
+    tr = ''.join(f'<tr><td>__/__/__</td><td>__:__</td><td{" class=crit" if i in crit else ""}>{t}{crit.get(i, "")}</td><td>{sp}</td><td></td><td></td></tr>' for i, (t, sp) in enumerate(rows))
+    notes = ''.join(f'<li class="pm-card pm-card--outlined pr-card pr-note-card" data-i="{n}"><span class="pr-mk pr-mk--key" aria-hidden="true">{n + 1}</span>'
+                    f'<div><h4 class="pm-card__title"><button type="button" class="pr-note-card__btn" aria-describedby="paper-ann-{n}">{t}</button></h4>'
+                    f'<p class="pm-card__summary" id="paper-ann-{n}">{d}</p></div></li>' for n, (t, d) in enumerate(PAIN))
+    return ('<div class="pr-pain" data-pair>'
+            f'<ol class="pr-notes" aria-label="Pain points on the paper form">{notes}</ol>'
+            '<div class="pr-paper">'
             '<div aria-hidden="true"><p class="pr-paper__t">QC BATCH PERFORMANCE</p>'
             '<p class="pr-paper__m">Batch No. ________ &nbsp; MO No. ________ &nbsp; Product ______________</p>'
-            '<table><colgroup><col style="width:15%"><col style="width:11%"><col style="width:23%"><col style="width:23%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr>' + ''.join(f'<th>{h}</th>' for h in head) + f'</tr></thead><tbody>{tr}</tbody></table>'
+            '<div class="pr-paper__tb"><table><colgroup><col style="width:15%"><col style="width:11%"><col style="width:23%"><col style="width:23%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr>' + ''.join(f'<th>{h}</th>' for h in head) + f'</tr></thead><tbody>{tr}</tbody></table>'
+            '<span class="pr-box pr-box--cols" data-i="1"><span class="pr-mk pr-mk--n pr-mk--c">2</span></span></div>'
             '<p class="pr-paper__m">Reviewed by ____________ &nbsp; Date __/__/__ &nbsp; Signature ____________</p>'
-            f'</div>{pins}</div>{notes}'
-            '<div class="pr-note pm-panel" aria-live="polite"><p class="pr-note__t" data-note-t>Two pain points</p><p class="pr-note__d" data-note-d>Hover over or tap a number on the form to see what slowed operators down.</p></div>'
-            '</div>')
+            '</div></div></div>')
 
 # Small thumbnails for the solution cards: close-ups of the reconstructed tablet UI (project art)
 THUMBS = {
@@ -194,7 +202,7 @@ def portrait(n):
             '<div class="pm-tabs pm-tabs--segmented pr-ptabs"><div class="pm-tabs__list" role="group" aria-label="Portrait screen">' + tabs + '</div></div>'
             f'{cells}</div>'
             f'<figcaption class="pm-frame__caption"><span class="pm-frame__index">Fig. {n:02d}</span>'
-            '<span>The same flow on a portrait tablet. Navigation moves behind a menu, the stepper names only the current step, the All steps drawer widens to fill the screen, and fields reflow into fewer columns.</span></figcaption></figure>')
+            '<span>The same flow on a portrait tablet.</span></figcaption></figure>')
 
 def web_vs_tablet(n):
     """Before/after slider from the design-system parts (cs_parts.before_after): the web form vs the tablet form."""
@@ -222,24 +230,49 @@ def grouped(n):
             f'<figcaption class="pm-frame__caption"><span class="pm-frame__index">Fig. {n:02d}</span>'
             '<span>Around the core flow: the first two steps, and the All steps drawer, which opens over any step.</span></figcaption></figure>')
 
+# What each note points at: (note index, hover area, dot place, lit shapes), in px of the 1536 x 1152 base image.
+# Dot places sit beside the area, never on it: l left (l up: a little higher, clear of the Alerts label), e right, t above, '' no dot (a second area).
+# Lit shapes are (left, top, right, bottom, corner radius), measured off the screens so the light follows each card's or
+# button's own edge with no margin. Text with no edge of its own, and filled buttons (too dark
+# to read as lit), get a small rounded patch.
+_row = lambda y0, y1, r, *xs: [(a, y0, b, y1, r) for a, b in xs]
+AREAS = {
+    'landscape-forms-dashboard': [
+        (0, (156, 307, 1500, 503), 'l up', _row(307, 503, 18, (156, 474), (498, 816), (840, 1158), (1182, 1500))),
+        (1, (156, 532, 1500, 606), 'l', _row(532, 606, 9, (156, 636), (936, 1099), (1118, 1272), (1289, 1500))),
+        (2, (1023, 665, 1480, 721), 'l', [(1023, 665, 1480, 721, 13)])],
+    'landscape-sop-step': [
+        (0, (184, 619, 560, 683), 'e', [(184, 619, 560, 683, 13)]), (0, (1246, 645, 1468, 701), '', [(1246, 645, 1468, 701, 13)]),
+        (1, (194, 754, 1462, 893), 'l', [(194, 754, 1462, 893, 12)]),
+        (2, (1293, 246, 1502, 301), 'l', [(1293, 246, 1502, 301, 13)])],
+    'landscape-qc-tests': [
+        (0, (1211, 621, 1475, 723), 'l', [(1211, 621, 1475, 723, 16)]),
+        (1, (627, 783, 1438, 967), 'e', [(627, 783, 1438, 967, 13)]),
+        (2, (1224, 1043, 1513, 1142), 't', [(1224, 1043, 1513, 1142, 16)])],
+}
+
 def screen_rows(start, ids=None):
     """Each final screen full width in its figure stage: label, tablet frame with numbered annotation buttons, then the
     three pattern cards inside the same stage (across on wide screens, stacked on narrow ones). The screen is a
     TabletScreen (tablet_screen.py): its middle scrolls, and badges inside the scroll area move with the content.
-    Hovering or focusing a badge lifts its card; hovering or focusing a card shows its badge's hover state; clicking a
-    card's title scrolls its badge into view and flashes it. No selected state."""
+    Each note has an area on the screen (AREAS), marked only by its number at rest. Pointing at either spotlights the area:
+    the rest of the screen dims and the other notes fade (cs_parts.PAIR_JS + SPOT_JS; Serena, 2026-12-15). The paper form
+    (Fig. 02) keeps visible outlines. Clicking a note scrolls its area into view."""
     out = ''
     for k, (sid, cap, notes) in enumerate([x for x in SCREENS if ids is None or x[0] in ids]):
         n = start + k
         label = TS.screen(sid)['label']
         slug = sid
-        pins = [dict(x=n[0], y=n[1], content=len(n) > 4, html=f'<button type="button" class="pr-mk pr-mk--btn" data-ann="{i}" '
-                                  f'aria-label="Annotation {i + 1}: {t}" aria-describedby="{slug}-ann-{i}">{i + 1}</button>')
-                for i, n in enumerate(notes) for t in [n[2]]]
-        cards = ''.join(f'<li class="pm-card pm-card--outlined pr-card pr-note-card" data-ann-card="{i}"><span class="pr-mk pr-mk--key" aria-hidden="true">{i + 1}</span>'
-                        f'<div><h4 class="pm-card__title"><button type="button" class="pr-note-card__btn" data-ann-jump="{i}" aria-describedby="{slug}-ann-{i}">{t}</button></h4>'
+        pins = []
+        for i, (x0, y0, x1, y1), dot, lits in AREAS[sid]:
+            n_ = ''.join(f'<i class="pr-lit" data-r="{r}" style="left:{(a - x0) / (x1 - x0) * 100:.3f}%;top:{(b - y0) / (y1 - y0) * 100:.3f}%;width:{(c - a) / (x1 - x0) * 100:.3f}%;height:{(d - b) / (y1 - y0) * 100:.3f}%"></i>' for a, b, c, d, r in lits)
+            n_ += f'<span class="pr-mk pr-mk--n pr-mk--{dot}" data-i="{i}" data-at="{dot}">{i + 1}</span>' if dot else ''
+            pins.append(dict(x=x0 / 15.36, y=y0 / 11.52, w=(x1 - x0) / 15.36, h=(y1 - y0) / 11.52,
+                             html=f'<span class="pr-box" data-i="{i}" aria-hidden="true">{n_}</span>'))
+        cards = ''.join(f'<li class="pm-card pm-card--outlined pr-card pr-note-card" data-i="{i}"><span class="pr-mk pr-mk--key" aria-hidden="true">{i + 1}</span>'
+                        f'<div><h4 class="pm-card__title"><button type="button" class="pr-note-card__btn" data-ann-jump aria-describedby="{slug}-ann-{i}">{t}</button></h4>'
                         f'<p class="pm-card__summary" id="{slug}-ann-{i}">{d}</p></div></li>' for i, (x, y, t, d) in ((i, n[:4]) for i, n in enumerate(notes)))
-        out += (f'<figure class="pm-frame pr-sfig" data-ann-fig><div class="pm-frame__stage pr-zoom" data-lb-item data-lb-caption="Fig. {n:02d}. {cap}">'
+        out += (f'<figure class="pm-frame pr-sfig" data-pair data-spot><div class="pm-frame__stage pr-zoom" data-lb-item data-lb-caption="Fig. {n:02d}. {cap}">'
                 f'<p class="pr-slabel">{label}</p>'
                 f'<ol class="pr-notes" aria-label="Design patterns in the {label} screen. Select one to show it on the screen.">{cards}</ol>'
                 + TS.render(sid, frame=True, pins=pins)
@@ -255,7 +288,7 @@ def shot(art, cap, n, zoom=False):
             + f'<figcaption class="pm-frame__caption"><span class="pm-frame__index">Fig. {n:02d}</span><span>{cap}</span></figcaption></figure>')
 
 # ---------- content ----------
-SECTIONS = [('overview', 'Overview'), ('problem', 'The problem'), ('discovery', 'Approach'), ('goals', 'Design goals'), ('ideation', 'Ideation'),
+SECTIONS = [('overview', 'At a glance'), ('problem', 'The problem'), ('discovery', 'Approach'), ('goals', 'Design goals'), ('ideation', 'Ideation'),
             ('tablet', 'Tablet-first'), ('solution', 'The solution'), ('reflection', 'Impact &amp; reflection')]
 
 # Results Procense reported at Dr. Squatch (procense.ai/case-study/dr-squatch, read 2026-11-17): 30 minutes saved per batch
@@ -268,49 +301,50 @@ def source(extra=''):
 STATS_FULL = [('10%', 'Faster batch execution, about 30 minutes saved per batch'), ('100%', 'Automated traceability, so audits take less digging'), ('100%', 'Data accuracy, with nothing copied over from paper')]
 
 BODY = ''.join([
-    section('overview', 'Overview', 'We replaced paper batch records with one guided tablet flow.',
-        lede('Procense’s integrated platform helps process manufacturers, from chemicals to personal care and food, run and monitor production, but every batch was still recorded on paper. I designed the Digital Forms application to change that, moving quality checks and manufacturing steps onto the tablets operators already carry.',
-             'At Dr. Squatch, a personal care brand that makes its products in-house, batches now run 10% faster, about 30 minutes saved per batch. Every record is traceable and accurate, and operators spend their time on the batch instead of the paperwork.')
-        + stats(STATS_FULL, ' pm-stats--sm cs-stats') + source()),
-
-    section('problem', 'The problem', 'Every batch was recorded by hand, then checked on paper.',
+    # the Overview section was cut (Serena, 2026-12-15): it repeated At a glance, which now carries its #overview anchor
+    section('problem', 'The problem', 'Every batch was recorded by hand, then checked on paper.', q='How did a batch get recorded?', body=
         lede('In many process plants, each batch is recorded on two paper forms: one for the manufacturing steps and one for the quality checks. Once complete, the forms go to reviewers in quality and engineering, who decide whether the batch meets the standard. The process is slow, invites human error and holds up decisions on the floor.')
-        + shot(flow(), 'A paper batch, step by step. Five of the six steps are written by hand, and each is a chance for error.', 1)
+        + big('5 of 6', 'Where errors crept in', 'steps in a paper batch were a chance for error.',
+              'Operators copied values from scales, binders and test results by hand, and reviewers checked every entry the same way.')
+        + shot(flow(), 'A paper batch, step by step, with the risk at each one.', 1)
         + lede('One North Star kept product, design and business aligned.')
-        + f'<section class="pr-ns pm-panel pm-panel--accent" aria-labelledby="p-ns"><p class="pr-ns__label" id="p-ns">{_l("compass")}Our North Star</p>'
-          '<p class="pr-ns__text">Streamline batch manufacturing by digitizing its forms, while keeping them intuitive for operators used to filling them in by hand.</p></section>'
+        + ('<aside class="pm-panel pm-panel--tonal pm-panel--callout ms-qi"><p class="ms-qi__k">Our North Star</p>'  # Mensio's key statement (Serena, 2026-12-15)
+           '<p class="ms-qi__t">Streamline batch manufacturing by digitizing its forms, while keeping them intuitive for operators used to filling them in by hand.</p></aside>')
         + '<h3 class="cs-h3">The solution, in short</h3>'
         + lede('A guided tablet flow, built into the Procense platform. It gives operators a faster, more reliable way to record each batch, and still feels as familiar as paper.')
         + feature_cards([('flow', 'Two forms, one flow', 'Both paper forms become one guided, step-by-step flow.'),
                          ('auto', 'Fields that fill themselves', 'Dates, times and the operator fill in, so there’s less to get wrong.'),
                          ('sop', 'Instructions in the form', 'Instructions and limits sit right where data is entered.')])),
 
-    section('discovery', 'Approach', 'I started by taking the paper forms apart.',
+    section('discovery', 'Approach', 'I started by taking the paper forms apart.', q='What made the forms hard to fill in?', body=
         lede('The forms captured a great deal of data, but made it hard to spot what mattered and slow to fill in.')
-        + shot(paper_form(), 'The paper quality form, reconstructed. Hover over or tap a number to see each pain point.', 2)
+        + shot(paper_form(), 'The paper quality form, reconstructed.', 2)
         + '<h3 class="cs-h3">Then I learned how the forms are used, from someone who’d filled them in.</h3>'
         + lede('I interviewed Procense’s co-founder, a former process engineer who has both written and filled in these forms. Four insights stood out, and each one set a design goal.')),
 
-    section('goals', 'Design goals', 'Four things I learned became four goals.',
+    section('goals', 'Design goals', 'Four things I learned became four goals.', q='What would make the forms easier?', body=
         lede('Each insight set one goal for the Digital Forms application, so every design decision traced back to what the forms and the people who fill them in revealed.')
-        + insight_goals()),
+        + insight_goals()
+        + ('<aside class="pm-panel pm-panel--tonal pm-panel--callout ms-qi"><p class="ms-qi__k">Hypothesis</p>'
+           '<p class="ms-qi__t">If the forms keep the structure operators know but ask for one step at a time, operators can move faster without retraining or skipping a check.</p></aside>')),
 
-    section('ideation', 'Ideation', 'I explored how crowded tables could become simple steps.',
+    section('ideation', 'Ideation', 'I explored how crowded tables could become simple steps.', q='What did the first sketches try?', body=
         lede('I studied how other products turn paper forms into software and organize large tables, then sketched layouts and noted what each form needed.')
         + '<figure class="pm-frame pr-sketches"><div class="pm-frame__stage"><div class="pr-sketches__row">'
           '<div class="pr-sk" data-lb-item data-lb-caption="Fig. 03. Early sketch of the quality report’s test section.">' + expand('quality report sketch') + '<img src="assets/sketch-qc-report.webp" width="1400" height="1535" loading="lazy" alt="Hand-drawn sketch of the QC batch report’s test section: the table reorganized into color-coded sections, a pass value entered as a range, and pass checkboxes that could be automated, with notes to use monochrome colors."></div>'
           '<div class="pr-sk" data-lb-item data-lb-caption="Fig. 03. Early sketch of the manufacturing form.">' + expand('manufacturing form sketch') + '<img src="assets/sketch-sop-form.webp" width="1400" height="2255" loading="lazy" alt="Hand-drawn sketch of the manufacturing SOP quality form: a heading with date, batch and order numbers and operators picked from the user database, inspection dates, then a procedure table with in-line SOP numbers, amounts to add and added, and a sub-table."></div>'
           '</div></div><figcaption class="pm-frame__caption"><span class="pm-frame__index">Fig. 03</span><span>Early sketches of the quality report (left) and the manufacturing form (right).</span></figcaption></figure>'),
 
-    section('tablet', 'Tablet-first', 'We designed for desktop. The floor ran on tablets.',
+    section('tablet', 'Tablet-first', 'We designed for desktop. The floor ran on tablets.', q='What were operators holding?', body=
         '<div class="cs-pair">'
         + panel('What we assumed', '<p>Operators would use desktops or laptops, like the rest of Procense’s web-first platform.</p>', ' pm-panel--tonal', 'p-assumed')
         + panel('What we found', '<p>Operators carry tablets as they work through each step and run quality tests on the floor.</p>', '', 'p-found')
         + '</div>'
-        + lede('That discovery reshaped the project. I moved the design to tablet-first, with new layouts and a new flow. The smaller screen meant breaking long forms into steps, which adds a tap or two, but in return operators got larger text, cleaner sections and a flow that matches how they actually work.')
-        + web_vs_tablet(4)),
+        + lede('That discovery reshaped the project. I moved the design to tablet-first, with new layouts and a new flow.')
+        + web_vs_tablet(4)
+        + tradeoff('The smaller screen meant breaking long forms into steps, which adds a tap or two. In return, operators got larger text, cleaner sections and a flow that matches how they actually work.')),
 
-    section('solution', 'The solution', 'Two paper forms became one guided flow.',
+    section('solution', 'The solution', 'Two paper forms became one guided flow.', q='What does the guided flow look like?', body=
         lede('The final design starts from a forms dashboard, then merges both paper forms into one guided flow of four steps: batch information, special precautions, the manufacturing steps, then the quality tests. Each screen shows only what that step needs, so operators can keep their attention on the batch.')
         + screen_rows(5, FULL[:1]) + grouped(6) + screen_rows(7, FULL[1:])
         + '<h3 class="cs-h3">It works however the tablet is held.</h3>'
@@ -320,32 +354,34 @@ BODY = ''.join([
         + lede('We reviewed the first design of the quality test form with a quality manager, section by section, and their feedback led to two changes.')
         + '<div class="cs-pair">'
         + panel('What we heard', '<p>Operators still typed too much, and choosing batch and order numbers from a list added unnecessary steps.</p>', ' pm-panel--tonal', 'p-heard')
-        + panel('What we changed', '<p>More fields now fill in automatically from the sample type, and batch and order numbers come straight from Procense instead of a list.</p>', '', 'p-changed')
+        + panel('What we changed', '<p>More fields fill in from the sample type, and batch and order numbers now come straight from Procense.</p>', '', 'p-changed')
         + '</div>'),
 
-    section('reflection', 'Impact &amp; reflection', 'Operators now record each batch as they work.',
+    section('reflection', 'Impact &amp; reflection', 'Operators now record each batch as they work.', q='What changed on the floor?', body=
         lede('Moving from paper to the Digital Forms application streamlined the whole batch process. Operators record data as they go instead of copying it later, reviewers see it as soon as it’s entered, and every value carries who entered it and when. With the paperwork out of the way, teams can focus on running safe, consistent batches.')
+        + scorecard([(gt, gd) for _, _, gt, gd in INSIGHT_GOALS], PR_SCORE, 'How each goal shipped')
         + '<figure class="cs-quote pr-quote"><blockquote><p>“We’re saving time and gaining confidence.”</p></blockquote>'
           f'<figcaption>Leticia Rodriguez, Lead Operator at Dr. Squatch, in <a class="pm-link" href="{SOURCE_URL}" target="_blank" rel="noopener" aria-label="Procense’s Dr. Squatch case study (opens in a new tab)">Procense’s case study{I["ext"]}</a></figcaption></figure>'
-        + '<h3 class="cs-h3">What I learned</h3>'
-        + '<div class="cs-pair pr-trio">'
-        + panel('Design for the device in their hands', '<p>Learning that operators carry tablets changed every layout decision, and made the forms easier to use, not harder.</p>', ' pm-panel--tonal', 'p-l1')
-        + panel('Modernize what people already know', '<p>Keeping the forms familiar, rather than reinventing them, let the plants move faster without losing the checks that keep every batch safe.</p>', ' pm-panel--tonal', 'p-l2')
-        + panel('Trade a tap for clarity', '<p>Breaking long forms into steps added a tap or two, but each screen became simple enough to fill in mid-task. It’s a trade I’d make again.</p>', ' pm-panel--tonal', 'p-l3')
-        + '</div>' + lightbox()),
+        # Mensio's reflection block: the question pinned left, the lessons right (Serena, 2026-12-15)
+        + '<div class="ms-learn"><p class="ms-learn__q" aria-hidden="true">What did I learn from this work?</p><div class="ms-learn__body"><h3 class="ms-learn__h">Design for the device in their hands</h3><p>Learning that operators carry tablets changed every layout decision, and made the forms easier to use, not harder.</p><h3 class="ms-learn__h">Modernize what people already know</h3><p>Keeping the forms familiar, rather than reinventing them, let the plants move faster without losing the checks that keep every batch safe.</p><h3 class="ms-learn__h">Trade a tap for clarity</h3><p>Breaking long forms into steps added a tap or two, but each screen became simple enough to fill in mid-task. It’s a trade I’d make again.</p></div></div>'
+ + lightbox()),
 ])
 
 HEADER = f'''  <header class="cs-head">
-    <ul class="cs-badges" aria-label="Status and disciplines"><li class="pm-badge pm-badge--success">{S["success"]}Shipped</li><li class="pm-badge">Product design</li><li class="pm-badge">End-to-end</li><li class="pm-badge">Tablet</li></ul>
+    <p class="pm-card__eyebrow"><span class="pm-meta-text">2023</span> · Procense</p>
     <h1 class="cs-title">Digitizing manufacturing QA forms to increase batch execution speed by 10%</h1>
+    <p class="cs-subtitle">A tablet app that turns paper batch records into one guided digital flow.</p>  <!-- DRAFT -->
+    <div class="cs-head__rule" aria-hidden="true"></div>
+    <p class="cs-dek">Procense runs process plants, from chemicals to personal care and food. I designed its Digital Forms application, which turns paper batch records into one guided tablet flow, with a PM and three engineers.</p>
+    <ul class="cs-badges" aria-label="Status and disciplines"><li class="pm-badge pm-badge--success">{S["success"]}Shipped</li><li class="pm-badge">Product design</li><li class="pm-badge">End-to-end</li><li class="pm-badge">Tablet</li></ul>
   </header>
 
   <section class="cs-facts" aria-label="Project details"><dl class="cs-facts__list">
-    <div><dt>Role</dt><dd>Product Designer</dd></div>
-    <div><dt>Team</dt><dd>1 PM</dd><dd>1 designer</dd><dd>3 engineers</dd></div>
+    <div><dt>Role</dt><dd>Product designer</dd></div>
     <div><dt>Timeline</dt><dd>2023</dd></div>
-    <div class="cs-facts__skills"><dt>Skills</dt><dd><ul class="cs-skill-list"><li class="cs-skill">User research</li><li class="cs-skill">Product design</li><li class="cs-skill">Prototyping</li></ul></dd></div>
-  </dl></section>'''
+    <div><dt>Skills</dt><dd>User research<br>Product design<br>Prototyping</dd></div>
+  </dl></section>'''  # Mensio's header (Serena, 2026-12-15): eyebrow, title, one-line description (DRAFT), Role / Timeline / Skills
+
 
 
 # ---------- TL;DR view: the story in five quick blocks, each linking to its Detailed section ----------
@@ -419,26 +455,10 @@ TLDR = f'''      <dl class="cs-tldr__rows">
       {source(" pr-source--tldr")}'''
 
 JS = r"""
-  // Final-screen annotations: hovering or focusing a badge lifts its card and gives it a coral stroke ; hovering a card strokes it and lifts its badge
-  document.querySelectorAll('[data-ann-fig]').forEach(function (fig) {
-    var btns = [].slice.call(fig.querySelectorAll('[data-ann]')), cards = [].slice.call(fig.querySelectorAll('[data-ann-card]'));
-    btns.forEach(function (b, i) {
-      function on() { cards[i].classList.add('is-on'); } function off() { cards[i].classList.remove('is-on'); }
-      b.addEventListener('mouseenter', on); b.addEventListener('mouseleave', off);
-      b.addEventListener('focus', on); b.addEventListener('blur', off);
-    });
-    cards.forEach(function (c, i) {
-      c.addEventListener('mouseenter', function () { c.classList.add('is-hover'); btns[i].classList.add('is-hover'); });
-      c.addEventListener('mouseleave', function () { c.classList.remove('is-hover'); btns[i].classList.remove('is-hover'); });
-      var jb = c.querySelector('[data-ann-jump]'), t;
-      jb.addEventListener('focus', function () { btns[i].classList.add('is-hover'); });
-      jb.addEventListener('blur', function () { btns[i].classList.remove('is-hover'); });
-      // Click: bring the badge into view in its screen (it may be scrolled away), then flash it
-      jb.addEventListener('click', function () {
-        window.TabletScreen.reveal(btns[i]);
-        btns[i].classList.remove('is-flash'); void btns[i].offsetWidth; btns[i].classList.add('is-flash');
-        clearTimeout(t); t = setTimeout(function () { btns[i].classList.remove('is-flash'); }, 1600);
-      });
+  // Annotated screens: clicking a note brings its outlined area into view in its screen (it may be scrolled away)
+  document.querySelectorAll('.pr-sfig [data-ann-jump]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      window.TabletScreen.reveal(b.closest('.pr-sfig').querySelector('.pr-box[data-i="' + b.closest('[data-i]').getAttribute('data-i') + '"]'));
     });
   });
 
@@ -564,25 +584,6 @@ JS = r"""
     bs.forEach(function (b, i) { b.addEventListener('click', function () {
       bs.forEach(function (x, k) { x.setAttribute('aria-pressed', String(k === i)); }); ps.forEach(function (p, k) { p.hidden = k !== i; }); }); });
   });
-
-  // Fig. 1 pain points: hover, focus or tap a number to show its note under the form and highlight that part of the form
-  document.querySelectorAll('[data-pains]').forEach(function (w) {
-    var paper = w.querySelector('.pr-paper'), pins = [].slice.call(w.querySelectorAll('[data-pain]')), t = w.querySelector('[data-note-t]'), d = w.querySelector('[data-note-d]');
-    var notes = [].map.call(w.querySelectorAll('template[data-pain-note]'), function (x) { return x.innerHTML.split('|'); });
-    var base = [t.textContent, d.textContent], pinned = -1;
-    function show(i) {
-      pins.forEach(function (p, j) { p.setAttribute('aria-pressed', String(j === i)); });
-      paper.setAttribute('data-active', i < 0 ? '' : String(i + 1));
-      t.textContent = i < 0 ? base[0] : notes[i][0]; d.textContent = i < 0 ? base[1] : notes[i][1];
-    }
-    pins.forEach(function (p, i) {
-      p.addEventListener('mouseenter', function () { show(i); });
-      p.addEventListener('focus', function () { show(i); });
-      p.addEventListener('click', function () { pinned = pinned === i ? -1 : i; show(pinned < 0 ? i : pinned); });
-    });
-    paper.addEventListener('mouseleave', function () { show(pinned); });
-    w.addEventListener('focusout', function (e) { if (!w.contains(e.relatedTarget)) show(pinned); });
-  });
 """
 
 CSS = r"""
@@ -592,28 +593,34 @@ CSS = r"""
 .pr-sfig + .pr-sfig { margin-top: var(--space-6); }
 .pr-sfig .pm-frame__stage { container: pr-sfig / inline-size; }
 .pr-slabel { margin: 0 0 var(--space-4); font-size: var(--type-body-sm); line-height: var(--line-body-sm); font-weight: var(--weight-medium); color: var(--color-text-primary); }
-/* Annotation badges: the system's annotation coral with a white number, so they stand apart from the screens' blue and black
-   without reading as an error. Same in both themes. On the screens a soft shadow lifts them off the UI.
-   Hover/focus: larger, with a paper ring, and its card gets a coral stroke and lifts. Hovering a card strokes it and gives its badge the same hover state. */
+/* Annotated screens: a thin ink outline on each area with a numbered dot (the screens stay light, so ink is fixed). Pointing
+   at an outline or its note keeps the pair and fades the rest. */
+.pr-box { position: absolute; inset: 0; border-radius: 6px; box-shadow: inset 0 0 0 1.5px #0B1220, 0 0 0 2px rgba(255, 255, 255, .7); cursor: default; transition: opacity .3s ease; }
+.pr-mk--n { position: absolute; --d: 24px; width: var(--d) !important; height: var(--d) !important; }
+.pr-mk--c, .pr-mk--m { left: calc(var(--d) / -2); } .pr-mk--c, .pr-mk--r { top: calc(var(--d) / -2); } .pr-mk--r { right: calc(var(--d) / -2); }
+.pr-mk--m, .pr-mk--l, .pr-mk--e { top: calc(50% - var(--d) / 2); }
+.pr-mk--l { right: calc(100% + 4px); } .pr-mk--e { left: calc(100% + 4px); }
+[data-pair] .pr-note-card { transition: opacity .2s ease; }
+[data-pair].is-pointing .pr-box:not(.is-on) { opacity: .2; }
+/* Final screens: no outline at rest; the dim layer (SPOT_JS) leaves the pointed-at area lit. Unlit numbers dim with the screen */
+.pr-sfig .pr-box { box-shadow: none; }
+.pr-sfig.is-pointing .pr-box:not(.is-on) { opacity: 1; }
+.pr-mk--t { left: calc(50% - var(--d) / 2); bottom: calc(100% + 4px); }
+.ts__screen > .pr-mk--n { z-index: 6; right: auto; bottom: auto; cursor: default; transition: opacity .25s ease; }
+.pr-sfig.is-pointing .ts__screen > .pr-mk--n:not(.is-on) { --ring: 0px; opacity: .3; }
+[data-pair].is-pointing .pr-note-card:not(.is-on) { opacity: .5; }
+@media (max-width: 767px) { .pr-mk--n { --d: 16px; } }
+@media (prefers-reduced-motion: reduce) { .pr-box, [data-pair] .pr-note-card { transition: none; } }
 .pr-mk { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%;
   background: var(--color-annotation); color: var(--color-text-on-annotation);
   font: var(--weight-medium) 12px / 1 var(--font-sans); font-variant-numeric: tabular-nums; }
-.pr-mk--btn { position: absolute; transform: translate(-50%, -50%); cursor: default; box-shadow: 0 1px 3px rgb(11 18 32 / 28%); }
-@media (pointer: coarse) { .pr-mk--btn::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; } }
-.pr-mk--btn:focus-visible, .pr-mk--btn.is-hover, .pr-mk--btn.is-flash { transform: translate(-50%, -50%) scale(1.25); box-shadow: 0 0 0 2px var(--paper), 0 2px 6px rgb(11 18 32 / 30%); }
-@media (hover: hover) { .pr-mk--btn:hover { transform: translate(-50%, -50%) scale(1.25); box-shadow: 0 0 0 2px var(--paper), 0 2px 6px rgb(11 18 32 / 30%); } }
-.pr-mk--btn:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 3px; }
 .pr-notes { list-style: none; margin: 0 0 var(--space-5); padding: 0; display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); }
 @container pr-sfig (min-width: 600px) { .pr-notes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .pr-note-card.pm-card--outlined, .pr-note-card.pm-card--outlined:hover { flex-direction: row; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); cursor: default;
   box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-xs); }
-/* .pr-sfig raises these above the later .pr-card rule, which pins a resting shadow on :hover for the feature cards */
-.pr-sfig .pr-note-card.pm-card--outlined.is-hover { box-shadow: inset 0 0 0 2px var(--color-annotation), var(--shadow-sm); }
-@media (hover: hover) { .pr-sfig .pr-note-card.pm-card--outlined:hover { box-shadow: inset 0 0 0 2px var(--color-annotation), var(--shadow-sm); } }
-.pr-sfig .pr-note-card.pm-card--outlined.is-on, .pr-sfig .pr-note-card.pm-card--outlined.is-on:hover, .pr-sfig .pr-note-card.pm-card--outlined.is-on.is-hover { box-shadow: inset 0 0 0 2px var(--color-annotation), var(--shadow-md); }
 .pr-note-card .pr-mk--key { flex: none; margin-top: 0; }
 /* The card's title is a button that shows its badge on the screen; its hit area covers the whole card */
-.pr-sfig .pr-note-card.pm-card--outlined { position: relative; cursor: pointer; }
+[data-pair] .pr-note-card.pm-card--outlined { position: relative; cursor: pointer; }
 .pr-note-card__btn { all: unset; cursor: pointer; }
 .pr-note-card__btn::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .pr-note-card__btn:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
@@ -621,21 +628,14 @@ CSS = r"""
   .pr-note-card__btn:focus-visible { outline: none; }
   .pr-note-card:has(.pr-note-card__btn:focus-visible) { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
 }
-@media (prefers-reduced-motion: no-preference) { .pr-mk--btn.is-flash { animation: pr-flash .8s ease-out 2; } }
-@keyframes pr-flash { 0% { box-shadow: 0 0 0 2px var(--paper), 0 0 0 2px var(--color-annotation); } 100% { box-shadow: 0 0 0 2px var(--paper), 0 0 0 12px rgb(192 83 58 / 0%); } }
 .pr-note-card .pm-card__title, .pr-note-card .pm-card__summary { padding-inline: 0; }
 .pr-note-card .pm-card__title { font-size: var(--type-body-sm); line-height: var(--line-body-sm); }
-@media (prefers-reduced-motion: no-preference) {
-  .pr-mk { transition: transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s ease; }
-  .pr-note-card { transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease; }
-  .pr-note-card.is-on { transform: translateY(-8px) scale(1.03); }
-}
 
 /* Expand control (ImageFrame) in each well's top-right corner; the shared Lightbox shows images and mockups contained */
 .pr-zoom, .pr-sk { position: relative; }
 .pr-expand { position: absolute; z-index: 2; top: var(--space-3); right: var(--space-3); bottom: auto; }
 .pr-zoom > .pr-expand { top: calc(var(--frame-p) + var(--space-2)); right: calc(var(--frame-p) + var(--space-2)); }
-.pr-sfig .pr-zoom > .pr-expand { top: calc(var(--frame-p) - var(--space-1)); right: var(--frame-p); }
+.pr-sfig .pr-zoom > .pr-expand { top: -6px; right: 0; } /* centred on the label line, clear of the notes */
 .pr-sk .pr-expand { top: var(--space-2); right: var(--space-2); }
 .pr-lb__figure { display: grid; place-items: center; min-height: 0; overflow: hidden; }
 .pr-lb__slot { display: grid; place-items: center; width: 100%; height: min(calc(100svh - 190px), 1100px); }
@@ -796,19 +796,19 @@ CSS = r"""
 /* Lists without numbers */
 .cs-points--plain li { grid-template-columns: minmax(0, 1fr); }
 /* Fig. 1: pain points with a note under the form */
-.pr-pain { width: 100%; max-width: 640px; display: grid; gap: var(--space-5); justify-items: center; }
-.pr-pain template { display: none; }
+.pr-pain { width: 100%; display: grid; gap: var(--space-6); justify-items: center; }
+.pr-pain .pr-notes { justify-self: stretch; margin: 0; }
+@media (min-width: 768px) { .pr-pain .pr-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); } }
+.pr-paper__tb { position: relative; }
+.pr-paper .crit .pr-box { inset: -1px; }
+.pr-paper .crit .pr-mk--n { margin-right: 18px; } /* clear of the Spec column's text */
+.pr-box--cols { right: auto; width: 26%; }
 .pr-note { justify-self: stretch; min-height: 5.5rem; padding: var(--space-4) var(--space-5); }
 .pr-note__t { margin: 0; font-size: var(--type-body-md); line-height: var(--line-body-md); font-weight: var(--weight-medium); color: var(--color-text-primary); }
 .pr-note__d { margin: var(--space-1) 0 0; font-size: var(--type-body-sm); line-height: var(--line-body-sm); color: var(--color-text-secondary); text-wrap: pretty; }
 /* The paper is always light, so its annotations use the light-theme values of the same tokens in both themes */
 .pr-paper { --color-action-selected-bg: var(--cobalt-50); --color-action-primary: var(--cobalt-500); --color-bg-inverse: var(--ink); --color-text-inverse: var(--paper); --color-text-on-accent: var(--white); --color-focus-ring: var(--cobalt-600); }
 /* Fig. 2 markers use the annotation coral, like every other mockup annotation; the part they point to gets a light coral tint */
-.pr-paper[data-active="1"] .crit { background: color-mix(in srgb, var(--color-annotation) 10%, transparent); box-shadow: inset 0 0 0 2px var(--color-annotation); }
-.pr-paper[data-active="2"] td:nth-child(-n+2), .pr-paper[data-active="2"] th:nth-child(-n+2) { background: color-mix(in srgb, var(--color-annotation) 10%, transparent); }
-.pr-pin:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--focus-ring-offset); }
-.pr-pin[aria-pressed="true"] { transform: translate(-50%, -50%) scale(1.15); box-shadow: 0 0 0 0.6cqw #FBFAF6, 0 0 0 1cqw var(--color-annotation); }
-@media (pointer: coarse) { .pr-pin::after { content: ""; position: absolute; inset: -10px; } }
 /* Insights -> goals: one row per pair, the insight on a tint, an arrow, then the goal as a lifted card */
 .pr-ig { container: pr-ig / inline-size; margin: var(--space-2) 0; display: grid; gap: var(--space-3); }
 .pr-ig__head { display: none; }
@@ -843,7 +843,6 @@ CSS = r"""
 .pr-paper th, .pr-paper td { color: #2B2B2B; }
 .pr-paper .crit { color: #C62828; font-weight: 700; }
 .pr-paper td { position: relative; }
-.pr-pin { position: absolute; z-index: 1; transform: translate(-50%, -50%); padding: 0; border: 0; cursor: pointer; display: grid; place-items: center; width: 5cqw; height: 5cqw; border-radius: 50%; background: var(--color-annotation); color: var(--color-text-on-annotation); font: var(--weight-medium) 2.6cqw / 1 var(--font-sans); box-shadow: 0 0 0 0.6cqw #FBFAF6; }
 """
 
 PT_CSS = """
@@ -932,8 +931,18 @@ PT_CSS = """
 .pr-stage .cs-ba__side p { max-width: 30ch; }
 """
 
-PROCENSE = dict(page_title='Procense Case Study', out='procense/base.html', sections=SECTIONS, body=BODY, header=HEADER, tldr=TLDR,
-                css=TS.CSS + CSS + BA_CSS + PT_CSS + PH.CSS, js=TS.JS + JS + BA_JS + PH.JS,
+# At a glance opens Detailed, as on Mensio (Serena, 2026-12-15); the TL;DR tab is hidden. Copy from the TL;DR rows.
+GLANCE = f'''<section class="cs-glance" id="overview" aria-labelledby="cs-glance-h"><h2 class="cs-glance__h" id="cs-glance-h">At a glance</h2>
+  <dl class="cs-glance__rows">
+    <div><dt>The problem</dt><dd>Plants recorded every batch on paper, and reviewers checked each form by hand.</dd></div>
+    <div><dt>What we built</dt><dd>The Digital Forms application: two paper forms became one guided tablet flow.</dd></div>
+    <div><dt>The outcome</dt><dd>At Dr. Squatch, a Procense customer, batches now run 10% faster.</dd></div>
+  </dl>
+  {stats([('10%', 'Faster batch execution'), ('100%', 'Automated traceability'), ('100%', 'Data accuracy')], ' pm-stats--sm cs-glance__stats')}
+  {source(" pr-source--tldr")}</section>'''
+
+PROCENSE = dict(page_title='Procense Case Study', out='procense/base.html', sections=SECTIONS, body=GLANCE + BODY, header=HEADER, tldr=TLDR, detailed_only=True,
+                css=TS.CSS + CSS + cs_parts.SPOT_CSS + BA_CSS + PT_CSS + PH.CSS, js=TS.JS + JS + cs_parts.PAIR_JS + cs_parts.SPOT_JS + BA_JS + PH.JS,
                 hero=PH.html(), head_extra=PH.HEAD, tldr_after=tldr_story())
 
 if __name__ == '__main__':

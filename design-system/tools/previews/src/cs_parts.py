@@ -91,7 +91,7 @@ def timeline(stacked=False, uid=''):
     svg += '</svg>'
     # Real buttons sit over the dots, positioned in % of the drawing, so the steps are focusable and keyboard-driven
     btns = ''.join(
-        f'<button type="button" class="cs-tl__dot" data-i="{i}" style="left:{x / VW * 100:.3f}%;top:{y / VH * 100:.3f}%" '
+        f'<button type="button" class="cs-tl__dot" data-i="{i}" style="left:{x / VW * 100:.3f}%;top:{y / VH * 100:.3f}%"'
         f'aria-label="Step {i + 1} of 8, {LANES[s[0]]}: {" ".join(s[1])}" aria-pressed="false"><span class="cs-tl__dn">{i + 1}</span>{CHECK}</button>'
         for i, ((x, y), s) in enumerate(zip(pts, STEPS8)))
     data = ''.join(f'<template data-step="{i}">{LANES[s[0]]}|{" ".join(s[1])}|{s[3]}</template>' for i, s in enumerate(STEPS8))
@@ -144,11 +144,11 @@ def emails(only=None):  # only='brand': just the brand partner's email (Mensio, 
                'Brand partner')
     return f'<ul class="cs-mails">{e2 if only == "brand" else e1 + e2}</ul>'
 
-def email_well(caption, only=None, fit=720):
+def email_well(caption, only=None, fit=720, wide=False):  # wide: one email laid out horizontally (Mensio, Serena 2026-12-14)
     """The emails, scaled down to fit a 16:10 ImageContainer (same size as the video slot beside them), with
     ImageFrame's expand button; the shared Lightbox shows them full size."""
     return (f'<div class="pm-media pm-media--16x10 cs-mailwell" data-lb-item data-lb-caption="{caption}" role="group" aria-label="{caption}">'
-            f'<div class="cs-mailwell__fit{" cs-mailwell__fit--one" if only else ""}" data-fit="{fit}">{emails(only)}</div>'
+            f'<div class="cs-mailwell__fit{" cs-mailwell__fit--one" if only else ""}{" cs-mailwell__fit--wide" if wide else ""}" data-fit="{fit}">{emails(only)}</div>'
             f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm pm-frame__expand cs-expand" data-lb-open aria-label="View larger: {caption}">{I["expand"]}</button></div>')
 
 # ---------- Icon cards (business impact) ----------
@@ -352,6 +352,14 @@ PARTS_CSS = r"""
 .pr-lb__slot .cs-mailwell__fit--one { width: min(100%, 440px); }
 .cs-mailwell .cs-mails, .pr-lb__slot .cs-mails { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .cs-mailwell__fit--one .cs-mails, .pr-lb__slot .cs-mailwell__fit--one .cs-mails { grid-template-columns: minmax(0, 1fr); }
+/* Wide: one email laid out horizontally, the message on the left and the pull (chips) on the right */
+.cs-mailwell__fit--one.cs-mailwell__fit--wide { width: 640px; }
+.pr-lb__slot .cs-mailwell__fit--one.cs-mailwell__fit--wide { width: min(100%, 720px); }
+.cs-mailwell__fit--wide .cs-mail__msg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--space-6); align-content: start; }
+.cs-mailwell__fit--wide .cs-mail__msg > * { grid-column: 1; }
+.cs-mailwell__fit--wide .cs-mail__msg > .cs-mail__chips { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin: 0; }
+@media (max-width: 639px) { .cs-mailwell__fit--one.cs-mailwell__fit--wide { width: 380px; } .cs-mailwell__fit--wide .cs-mail__msg { grid-template-columns: minmax(0, 1fr); } .cs-mailwell__fit--wide .cs-mail__msg > .cs-mail__chips { grid-column: 1; grid-row: auto; margin: var(--space-3) 0; } }
+@media (max-width: 520px) { .pr-lb__slot .cs-mailwell__fit--wide .cs-mail__msg { grid-template-columns: minmax(0, 1fr); } .pr-lb__slot .cs-mailwell__fit--wide .cs-mail__msg > .cs-mail__chips { grid-column: 1; grid-row: auto; } }
 .cs-expand { position: absolute; z-index: 2; top: var(--space-2); right: var(--space-2); bottom: auto; }
 /* In the Lightbox: full size, scrolls if taller than the screen; with one item there are no arrows or counter */
 .pm-lightbox [hidden] { display: none !important; }
@@ -444,8 +452,8 @@ PARTS_JS = r"""
 
   // Scale-to-fit wells ([data-fit] = design width): content is laid out at that width, then scaled and centred to fit its box
   document.querySelectorAll('[data-fit]').forEach(function (f) {
-    var W = +f.dataset.fit, box = f.parentNode, PAD = 16;
-    function fit() { var w = box.clientWidth, h = box.clientHeight; if (!w) return; var ch = f.offsetHeight, s = Math.min((w - 2 * PAD) / W, (h - 2 * PAD) / ch);
+    var box = f.parentNode, PAD = 16;
+    function fit() { var w = box.clientWidth, h = box.clientHeight; if (!w) return; var W = f.offsetWidth || +f.dataset.fit, ch = f.offsetHeight, s = Math.min((w - 2 * PAD) / W, (h - 2 * PAD) / ch);
       f.style.transform = 'translate(' + (w - W * s) / 2 + 'px,' + (h - ch * s) / 2 + 'px) scale(' + s + ')'; }
     if ('ResizeObserver' in window) new ResizeObserver(fit).observe(box); else addEventListener('resize', fit);
     if (document.fonts) document.fonts.ready.then(fit); fit();
@@ -545,3 +553,146 @@ PARTS_JS = r"""
   });
 """
 PARTS_JS = PARTS_JS.replace('__PLAY__', repr(I['play'])).replace('__PAUSE__', repr(I['pause']))
+
+# Annotated screens (Procense, OmniSynkAI): an outline on the screen and its note light up together and the rest fade.
+# Root: data-pair. Notes and outlines carry the same data-i; each note's title is a button, so the keyboard can reach it.
+PAIR_JS = r"""
+  document.querySelectorAll('[data-pair]').forEach(function (root) {
+    var els = [].slice.call(root.querySelectorAll('[data-i]')), hover = null, focus = null, pin = null;
+    function draw() {
+      var i = hover !== null ? hover : focus !== null ? focus : pin;
+      root.classList.toggle('is-pointing', i !== null);
+      els.forEach(function (el) { el.classList.toggle('is-on', el.getAttribute('data-i') === i); });
+      root.dispatchEvent(new CustomEvent('pairchange'));
+    }
+    els.forEach(function (el) {
+      var i = el.getAttribute('data-i');
+      el.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') { hover = i; draw(); } });
+      el.addEventListener('pointerleave', function () { hover = null; draw(); });
+      el.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) { focus = i; draw(); } });
+      el.addEventListener('focusout', function () { focus = null; draw(); });
+      el.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') { pin = pin === i ? null : i; draw(); } });  // touch: tap to keep a pair lit, tap again or elsewhere to clear
+      el.addEventListener('pointercancel', function () { hover = null; draw(); });
+    });
+    document.addEventListener('pointerdown', function (e) { if (pin !== null && !e.target.closest('[data-i]')) { pin = null; draw(); } });
+  });
+"""
+
+# Spotlight on annotated screens (Procense's tablets, OmniSynkAI's crops), on a [data-pair][data-spot] root; needs PAIR_JS.
+# One dim layer per screen with a hole over each lit shape. It sits above both the fixed chrome and the scroll area (a shadow
+# on the area itself would be clipped by the scroll box), and follows the content as it scrolls. On tablets the numbers move into their
+# own layer on top, so the scroll box can't clip them either; one hides when its area scrolls out of view.
+SPOT_JS = r"""
+  document.querySelectorAll('[data-spot] :is(.ts__screen, .om-ask__crop)').forEach(function (scr, n) {
+    var fig = scr.closest('[data-spot]'), tab = scr.classList.contains('ts__screen'), box = tab ? scr : scr.parentNode;
+    var NS = 'http://www.w3.org/2000/svg', id = 'pr-spot-' + n;
+    function el(name, at, to) { var e = document.createElementNS(NS, name); Object.keys(at).forEach(function (k) { e.setAttribute(k, at[k]); }); to.appendChild(e); return e; }
+    var svg = el('svg', { 'class': 'pr-spot', 'aria-hidden': 'true' }, scr), mask = el('mask', { id: id }, svg);
+    el('rect', { width: '100%', height: '100%', fill: '#fff' }, mask);
+    var holes = el('g', { fill: '#000' }, mask);
+    el('rect', { width: '100%', height: '100%', fill: '#0B1220', 'fill-opacity': '.5', mask: 'url(#' + id + ')' }, svg);
+    var dots = [].map.call(tab ? scr.querySelectorAll('.pr-box > .pr-mk--n') : [], function (d) { var b = d.parentNode; scr.appendChild(d); return [d, b]; });
+    function frame(b) {  // where a box is inside the screen, and the part of the screen it can show in; z undoes the scroll-in animation's scale
+      var o = scr.getBoundingClientRect(), z = scr.offsetWidth / o.width;
+      return [b, b.closest('.ts__scroll') || scr].map(function (x) { var r = x.getBoundingClientRect();
+        return { l: (r.left - o.left) * z, t: (r.top - o.top) * z, r: (r.right - o.left) * z, b: (r.bottom - o.top) * z }; });
+    }
+    function place() {
+      dots.forEach(function (p) {
+        var f = frame(p[1]), a = f[0], v = f[1], s = p[0].offsetWidth, at = p[0].getAttribute('data-at').charAt(0), up = / up/.test(p[0].getAttribute('data-at')) ? scr.offsetWidth * .024 : 0, g = s / 4;
+        var x = at === 'l' ? a.l - s - g : at === 'e' ? a.r + g : (a.l + a.r - s) / 2, y = at === 't' ? a.t - s - g : (a.t + a.b - s) / 2 - up;
+        p[0].style.left = Math.max(2, Math.min(x, scr.offsetWidth - s - 2)) + 'px'; p[0].style.top = y + 'px';
+        p[0].style.visibility = y + s / 2 < v.t || y + s / 2 > v.b ? 'hidden' : '';
+      });
+    }
+    function draw() {
+      place();
+      if (!fig.classList.contains('is-pointing')) return;  // keep the last holes while the layer fades out
+      holes.textContent = '';
+      box.querySelectorAll('.is-on > .pr-lit').forEach(function (b) {
+        var f = frame(b), a = f[0], v = f[1], t = Math.max(a.t, v.t), B = Math.min(a.b, v.b);
+        if (B > t) el('rect', { x: a.l, y: t, width: a.r - a.l, height: B - t, rx: b.getAttribute('data-r') / (b.getAttribute('data-w') || 1536) * scr.offsetWidth }, holes);
+      });
+    }
+    fig.addEventListener('pairchange', draw);
+    scr.addEventListener('scroll', draw, true);
+    if (window.ResizeObserver) new ResizeObserver(draw).observe(scr); else window.addEventListener('resize', draw);
+    place();
+  });
+"""
+SPOT_CSS = """
+/* Spotlight: numbers only at rest; pointing at a note or its area dims the rest of the screen (SPOT_JS) */
+.pr-lit { position: absolute; pointer-events: none; }
+.pr-spot { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+[data-spot].is-pointing .pr-spot { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .pr-spot { transition: none; } }
+"""
+
+# The earlier numbered-badge pattern (a badge lifts its card). Only the hidden TL;DR figures on Mensio and OmniSynkAI and Mensio's
+# annotated figures still use it.
+BADGE_CSS = """
+/* Annotation badges: the system's annotation coral with a white number, so they stand apart from the screens' blue and black
+   without reading as an error. Same in both themes. On the screens a soft shadow lifts them off the UI.
+   Hover/focus: larger, with a paper ring, and its card gets a coral stroke and lifts. Hovering a card strokes it and gives its badge the same hover state. */
+.pr-mk { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--color-annotation); color: var(--color-text-on-annotation);
+  font: var(--weight-medium) 12px / 1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.pr-mk--btn { position: absolute; transform: translate(-50%, -50%); cursor: default; box-shadow: 0 1px 3px rgb(11 18 32 / 28%); }
+@media (pointer: coarse) { .pr-mk--btn::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; } }
+.pr-mk--btn:focus-visible, .pr-mk--btn.is-hover, .pr-mk--btn.is-flash { transform: translate(-50%, -50%) scale(1.25); box-shadow: 0 0 0 2px var(--paper), 0 2px 6px rgb(11 18 32 / 30%); }
+@media (hover: hover) { .pr-mk--btn:hover { transform: translate(-50%, -50%) scale(1.25); box-shadow: 0 0 0 2px var(--paper), 0 2px 6px rgb(11 18 32 / 30%); } }
+.pr-mk--btn:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 3px; }
+.pr-notes { list-style: none; margin: 0 0 var(--space-5); padding: 0; display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); }
+@container pr-sfig (min-width: 600px) { .pr-notes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pr-note-card.pm-card--outlined, .pr-note-card.pm-card--outlined:hover { flex-direction: row; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); cursor: default;
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-xs); }
+/* .pr-sfig raises these above the later .pr-card rule, which pins a resting shadow on :hover for the feature cards */
+.pr-sfig .pr-note-card.pm-card--outlined.is-hover { box-shadow: inset 0 0 0 2px var(--color-annotation), var(--shadow-sm); }
+@media (hover: hover) { .pr-sfig .pr-note-card.pm-card--outlined:hover { box-shadow: inset 0 0 0 2px var(--color-annotation), var(--shadow-sm); } }
+.pr-sfig .pr-note-card.pm-card--outlined.is-on, .pr-sfig .pr-note-card.pm-card--outlined.is-on:hover, .pr-sfig .pr-note-card.pm-card--outlined.is-on.is-hover { box-shadow: inset 0 0 0 2px var(--color-annotation), var(--shadow-md); }
+.pr-note-card .pr-mk--key { flex: none; margin-top: 0; }
+/* The card's title is a button that shows its badge on the screen; its hit area covers the whole card */
+.pr-sfig .pr-note-card.pm-card--outlined { position: relative; cursor: pointer; }
+.pr-note-card__btn { all: unset; cursor: pointer; }
+.pr-note-card__btn::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.pr-note-card__btn:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+@supports selector(:has(*)) {
+  .pr-note-card__btn:focus-visible { outline: none; }
+  .pr-note-card:has(.pr-note-card__btn:focus-visible) { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) { .pr-mk--btn.is-flash { animation: pr-flash .8s ease-out 2; } }
+@keyframes pr-flash { 0% { box-shadow: 0 0 0 2px var(--paper), 0 0 0 2px var(--color-annotation); } 100% { box-shadow: 0 0 0 2px var(--paper), 0 0 0 12px transparent; } }
+.pr-note-card .pm-card__title, .pr-note-card .pm-card__summary { padding-inline: 0; }
+.pr-note-card .pm-card__title { font-size: var(--type-body-sm); line-height: var(--line-body-sm); }
+@media (prefers-reduced-motion: no-preference) {
+  .pr-mk { transition: transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s ease; }
+  .pr-note-card { transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease; }
+  .pr-note-card.is-on { transform: translateY(-8px) scale(1.03); }
+}
+
+"""
+BADGE_JS = r"""
+  // Final-screen annotations: hovering or focusing a badge lifts its card and gives it a coral stroke ; hovering a card strokes it and lifts its badge
+  document.querySelectorAll('[data-ann-fig]').forEach(function (fig) {
+    var btns = [].slice.call(fig.querySelectorAll('[data-ann]')), cards = [].slice.call(fig.querySelectorAll('[data-ann-card]'));
+    btns.forEach(function (b, i) {
+      function on() { cards[i].classList.add('is-on'); } function off() { cards[i].classList.remove('is-on'); }
+      b.addEventListener('mouseenter', on); b.addEventListener('mouseleave', off);
+      b.addEventListener('focus', on); b.addEventListener('blur', off);
+    });
+    cards.forEach(function (c, i) {
+      c.addEventListener('mouseenter', function () { c.classList.add('is-hover'); btns[i].classList.add('is-hover'); });
+      c.addEventListener('mouseleave', function () { c.classList.remove('is-hover'); btns[i].classList.remove('is-hover'); });
+      var jb = c.querySelector('[data-ann-jump]'), t;
+      jb.addEventListener('focus', function () { btns[i].classList.add('is-hover'); });
+      jb.addEventListener('blur', function () { btns[i].classList.remove('is-hover'); });
+      // Click: bring the badge into view in its screen (it may be scrolled away), then flash it
+      jb.addEventListener('click', function () {
+        window.TabletScreen.reveal(btns[i]);
+        btns[i].classList.remove('is-flash'); void btns[i].offsetWidth; btns[i].classList.add('is-flash');
+        clearTimeout(t); t = setTimeout(function () { btns[i].classList.remove('is-flash'); }, 1600);
+      });
+    });
+  });
+
+"""

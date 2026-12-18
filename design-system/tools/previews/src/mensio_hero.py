@@ -67,7 +67,7 @@ def _device(base):
 def html(I):
     return ('  <div class="cs-hero-well mh-wrap">'
             f'<div class="pm-media pm-media--21x9 mh" data-mh role="img" aria-label="{LABEL}">{_device(A)}</div>'
-            '<button type="button" class="pm-btn pm-btn--secondary pm-btn--icon pm-btn--sm mh-toggle" aria-pressed="false" aria-label="Pause animation" data-mh-toggle hidden>'
+            '<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm mh-toggle" aria-pressed="false" aria-label="Pause animation" data-mh-toggle hidden>'
             f'<span class="mh-ic" data-ic="pause">{I["pause"]}</span><span class="mh-ic" data-ic="play" hidden>{I["play"]}</span></button></div>\n')
 
 

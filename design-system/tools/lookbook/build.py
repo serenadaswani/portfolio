@@ -25,7 +25,7 @@ ART = {
 
 # The design-system tokens the hero CSS reads (values from design-system/css/tokens.css)
 TOKENS = """.dev { --mist: #E2E7EE; --silver: #C5CDD8; --steel: #A4B0C0; --white: #FFFFFF; --space-3: 12px; --radius-lg: 12px;
-  --weight-medium: 500; --font-sans: "Instrument Sans", sans-serif; }
+  --weight-medium: 500; --font-sans: "Manrope", sans-serif; }
 /* the landing's media slot: 16:10, the device centred and sized from the slot's width (1.48cqw a unit) */
 .dev .cx-img { display: block; }
 .dev .cx-shot__img--device { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; container-type: size; }"""

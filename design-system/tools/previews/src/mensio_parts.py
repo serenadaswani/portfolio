@@ -34,7 +34,7 @@ CLUSTERS = [  # (finding, what it meant, notes, quote) — three strongest notes
         ('a', '“Usually once in every three data requests.”'),
         ('a', '“Finding the reason or metric that we forgot takes a lot of reflection and discovery time (often around 1 hour).”')],
      ('There is no checklist, so you are trying to remember off the top of your head…', 'Analyst A')),
-    ('Customers didn’t understand the data model', 'Groupings and filters, such as programs vs. episodes, caused the most confusion.', [
+    ('Customers didn’t know the data model', 'Groupings and filters, such as programs vs. episodes, caused the most confusion.', [
         ('b', '“Understanding basic data groupings: Brands, Programs, Episodes, Asset Types, Logo Occurrences, Networks.”'),
         ('b', '“Users often don’t understand how to interpret the data when segmented in different ways.”'),
         ('a', '“Clients only get the Excel usually because they don’t know how to modify the chart.”')], None)]
@@ -130,9 +130,15 @@ def annotated(img, w, h, alt, notes, caption, pid, start=0):
     cards = ''.join(
         f'<li class="pm-card pm-card--outlined pr-card pr-note-card" data-ann-card="{i}"><span class="pr-mk pr-mk--key" aria-hidden="true">{start + i + 1}</span>'
         f'<div><h4 class="pm-card__title"><button type="button" class="pr-note-card__btn" data-ann-jump="{i}" aria-describedby="{pid}-{i}">{t}</button></h4>'
-        f'<p class="pm-card__summary" id="{pid}-{i}">{d}</p></div></li>' for i, (t, d, x, y) in enumerate(notes))
-    pins = ''.join(f'<button type="button" class="pr-mk pr-mk--btn" data-ann="{i}" style="left:{x}%;top:{y}%" aria-label="Annotation {start + i + 1}: {t}" aria-describedby="{pid}-{i}">{start + i + 1}</button>'
-                   for i, (t, d, x, y) in enumerate(notes))
+        f'<p class="pm-card__summary" id="{pid}-{i}">{d}</p></div></li>' for i, (t, d, x, y, *_) in enumerate(notes))
+    def pin(i, note):
+        t, x, y = note[0], note[2], note[3]
+        if len(note) > 4:  # a spotlight: (x0, y0, x1, y1) in % of the screen; the rest of the screen dims while it is lit
+            x0, y0, x1, y1 = note[4]
+            return (f'<button type="button" class="pr-mk--btn ms-spot" data-ann="{i}" style="left:{x0}%;top:{y0}%;width:{round(x1 - x0, 2)}%;height:{round(y1 - y0, 2)}%" '
+                    f'aria-label="Annotation {start + i + 1}: {t}" aria-describedby="{pid}-{i}"><span class="ms-spot__n">{start + i + 1}</span></button>')
+        return (f'<button type="button" class="pr-mk pr-mk--btn" data-ann="{i}" style="left:{x}%;top:{y}%" aria-label="Annotation {start + i + 1}: {t}" aria-describedby="{pid}-{i}">{start + i + 1}</button>')
+    pins = ''.join(pin(i, note) for i, note in enumerate(notes))
     return (f'<div class="pr-sfig ms-ann" data-ann-fig data-lb-item data-lb-caption="{caption}"><ol class="ms-ann__cards">{cards}</ol>'
             f'<div class="ms-pinwrap ms-ann__img"><img class="ms-shot" src="{img}" width="{w}" height="{h}" loading="lazy" alt="{alt}">{pins}'
             f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm pm-frame__expand cs-expand" data-lb-open aria-label="View larger: {caption}">{I["expand"]}</button></div></div>')
@@ -152,6 +158,42 @@ def annotated_tabs(screens):
         n += len(notes)
     return ('<div class="ms-at" data-at><div class="pm-tabs pm-tabs--segmented ms-seg2 ms-at__tabs"><div class="pm-tabs__list" role="group" aria-label="Old builder screen">'
             + btns + '</div></div>' + panels + '</div>')
+
+OS_SHORT = {'Too many options': 'Too many', 'No sense of order': 'No order', 'Unchecked choices': 'No checks'}  # segment labels stay one line
+def old_scroll(screens):
+    """The old builder as a self-playing tour (Serena, 2026-12-14; a scroll-driven version was tried and replaced): one screen at a
+    time, its problems marked in the solution's spec-callout language (ink dot on the UI, hairline leader, filled ink tag in the
+    margin, from 1280px; dots only below). It plays through the five problems on its own (5s each, a story-style progress bar
+    per problem, looping) while in view; Prev / Pause / Next and the bars move through by hand. Reduced motion starts paused.
+    screens: [(label, img, w, h, alt, [(title, text, x, y, (x0, y0, x1, y1))])]."""
+    shots, n, flat = '', 0, []
+    for k, (lab, img, w, h, alt, notes) in enumerate(screens):
+        tags, lis = '', ''
+        for (t, d, x, y, box) in notes:
+            x0, y0, x1, y1 = box
+            dx, dy = x1, (round((y0 + y1) / 2, 2) if y1 - y0 < 30 else 30)
+            tags += (f'<span class="ms-spec__t ms-spec__t--r ms-os__t" data-n="{n}" style="left:{dx}%;top:{dy}%">'
+                     f'<i class="ms-spec__dot"></i><span class="ms-spec__lab">{t}</span></span>')
+            lis += f'<li>{t}: {d}</li>'
+            flat.append((k, t, d)); n += 1
+        shots += (f'<div class="ms-os__shot" data-s="{k}" data-lb-item data-lb-caption="{lab}: the old builder"{"" if k == 0 else " hidden"}>'
+                  f'<div class="ms-spec ms-os__spec"><div class="ms-spec__img ms-os__img"><img src="{img}" width="{w}" height="{h}" loading="lazy" alt="{alt}">'
+                  f'<div class="ms-spec__tags" aria-hidden="true">{tags}</div>'
+                  f'<button type="button" class="pm-btn pm-btn--on-image pm-btn--icon pm-btn--sm pm-frame__expand cs-expand" data-lb-open aria-label="View larger: {lab}">{I["expand"]}</button></div></div>'
+                  f'<ul class="ms-os__sr">{lis}</ul></div>')
+    on1 = ' class="is-on"'
+    labs = ''.join(f'<span data-sl="{k}"{on1 if k == 0 else ""}>{k + 1} · {s_[0]}</span>' for k, s_ in enumerate(screens))
+    bars = ''.join(f'<button type="button" class="ms-os__bar" data-go="{i}" aria-label="Problem {i + 1}: {t}"><span class="ms-os__bl" aria-hidden="true">{OS_SHORT.get(t, t)}</span><i></i></button>'
+                   for i, (k, t, d) in enumerate(flat))  # a caps label over each segment (after magnific.com's log-in carousel)
+    now = ''.join(f'<div class="ms-os__nt{" is-on" if i == 0 else ""}" data-nt="{i}" data-ns="{k}"><p class="ms-os__nh"><b>{i + 1}</b>{t}</p><p class="ms-os__nd">{d}</p></div>'
+                  for i, (k, t, d) in enumerate(flat))
+    btn = lambda a, ic, lab: f'<button type="button" class="pm-btn pm-btn--secondary pm-btn--icon pm-btn--sm ms-os__b" data-{a} aria-label="{lab}">{ic}</button>'
+    ctl = ('<div class="ms-os__ctl"><div class="ms-os__bars" role="group" aria-label="Problems">' + bars + '</div>'
+           '<div class="ms-os__btns">'  # the labelled segments replace Prev / Next; Pause stays (WCAG 2.2.2)
+           + f'<button type="button" class="pm-btn pm-btn--secondary pm-btn--icon pm-btn--sm ms-os__b" data-play aria-label="Pause">{_l("pause", "pm-icon ms-os__ip")}{_l("play", "pm-icon ms-os__ipl")}</button>'
+           + '</div></div>')
+    return (f'<div class="ms-os" data-os><p class="ms-os__where" aria-hidden="true">{labs}</p><div class="ms-os__shots">{shots}</div>'
+            f'<div class="ms-os__now" aria-live="polite">{now}</div>{ctl}</div>')
 
 # ---------- Customer groups: usage vs. self-trust ----------
 # (name, subtitle, description, x %, y %, key group, share of users %): shares from Serena, 2026-12-01
@@ -201,7 +243,9 @@ def _vs(i, label, cls='', num=''):
     return f'<div class="ms-wf__vs{cls}"><span class="ms-wf__nd">{num or i}</span><span>{label}</span></div>'
 
 def _scene_paths():
-    return (f'<div class="ms-wf__win ms-wf__win--top">{_head("Create New Chart", "Chart setup")}<p class="ms-wf__t ms-wf__q">How would you like to create this chart?</p>'
+    # the chooser is a modal, so the page sits dimmed behind it (Serena, 2026-12-14)
+    page = f'<div class="ms-wf__page"><div class="ms-wf__pbar"><b>mensio</b></div><div class="ms-wf__pbody">{_bars(30)}<div class="ms-wf__chartph"></div></div><span class="ms-wf__dim ms-wf__dim--on"></span></div>'
+    return page + (f'<div class="ms-wf__win ms-wf__win--top">{_head("Create New Chart", "Chart setup")}<p class="ms-wf__t ms-wf__q">How would you like to create this chart?</p>'
             f'<div class="ms-wf__g2">{_opt("Guided Setup", "Step-by-step guidance", True)}{_opt("Preset Templates", "Start from a common question")}</div>'
             f'<div class="ms-a-out ms-a-out--box">{_opt("Custom Build", "Pick any metrics, groupings and filters", cls=" ms-wf__box--hi")}</div></div>')
 
@@ -235,7 +279,7 @@ def _scene_six():
 
 TURNS = [('paths', 'Three separate flows', 'Three paths became two', 'Custom folded into Guided Setup as “Frequently Selected Options.”', _scene_paths,
           'Create New Chart with three options, Guided Setup, Preset Templates and Custom Build; Custom Build fades away, leaving two.'),
-         ('modal', 'Full-page wizard', 'A full-page wizard became a modal', 'Creating and editing a chart now happen in one continuous flow, without leaving the chart.', _scene_modal,
+         ('modal', 'Full-page wizard', 'The wizard became a modal', 'Create and edit a chart in one flow, without leaving the chart.', _scene_modal,
           'A full-page chart wizard clears to its header, the page dims, and the same five steps open in a modal.'),
          ('six', 'Six-step flow', 'Six steps became five', 'Scheduling moved to the nav bar, so the modal stays on building a chart.', _scene_six,
           'A six-step wizard in a modal; the Schedule step lifts out and moves up into the page header as Schedule Report, and Review becomes step 5.')]
@@ -256,6 +300,73 @@ def explore(n0):
                 f'<figcaption class="pm-frame__caption"><span class="pm-frame__index">Fig. {n0 + i:02d}</span><span>{label}: explored, then final.</span></figcaption></div>'
                 f'<div class="ms-ex__txt"><p class="pm-meta-text">Key turn {i + 1}</p><h3 class="cs-h4">{t}</h3><p>{d}</p></div></figure>')
     return out + '</div>' + _pause('exs')
+
+def explore_bento(n0):
+    """Navigating the mess as a bento (Serena, 2026-12-14: more visible than tabs): the first key turn as one long cell
+    (wireframe beside its text), the other two as equal cells below (wireframe over text). Same animated wireframes, one Pause."""
+    out = '<div class="ms-exs ms-exb" data-exs>'
+    for i, (key, label, t, d, scene, alt) in enumerate(TURNS):
+        out += (f'<figure class="ms-exb__c ms-exb__c--{"long" if i == 0 else "half"}"><div class="ms-exb__media">'
+                f'<div class="ms-ex__top"><span class="ms-ex__state" aria-hidden="true"><span class="ms-ex__s1">Explored</span><span class="ms-ex__s2">Final</span></span>'
+                f'<span class="pm-badge pm-badge--meta">Reconstructed</span></div>'
+                f'<div class="ms-ex__wf"><div class="ms-wf ms-wf--{key}" role="img" aria-label="{alt}">{scene()}</div></div></div>'
+                f'<figcaption class="ms-exb__txt"><span class="pm-frame__index">Fig. {n0 + i:02d}</span><h3 class="ms-exb__h">{t}</h3><p>{d}</p></figcaption></figure>')
+    return out + '</div>' + _pause('exs')
+
+# ---------- The thesis (Serena, 2026-12-14; round 3): a typical request, the questions an analyst always had to ask, and the
+# Guided Setup step that now asks each. Built as aligned rows: a request bracket (one spine, equal ticks) into the questions, and
+# from one fixed column equal straight connectors into a Mensio-blue Guided Setup panel (the two filter questions curve into one
+# Filters row). One family (Instrument Sans) plus the page's caps labels. Draws itself once in view; a stacked list below 640px. ----------
+THESIS_Q = [('Which metrics?', 0), ('Over what dates?', 1), ('Broken out by asset or network?', 2), ('Live or replay?', 3), ('Against which competitors?', 3)]
+THESIS_S = ['Metrics', 'Date range', 'Data grouping', 'Filters']
+def thesis():
+    W, H = 760, 300
+    qy = [92, 136, 180, 224, 268]
+    sy = [92, 136, 180, 246]
+    sp, qx, cx0, px = 212, 236, 476, 556    # bracket spine, questions, connector start, panel left
+    nx = px + 24                             # node x
+    svg = (f'<svg class="ms-th__svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="ms-th-t"><title id="ms-th-t">A typical one-line request '
+           'leads to the five questions an analyst always had to ask; each connects to the Guided Setup step that now asks it.</title>')
+    svg += f'<rect class="ms-th__panel" x="{px}" y="0" width="{W - px}" height="{H}" rx="14"/>'
+    svg += (f'<text class="ms-th__k" data-k="0" x="0" y="44">A typical request</text><text class="ms-th__k" data-k="1" x="{qx}" y="44">What the analyst had to ask</text>'
+            f'<text class="ms-th__k ms-th__k--gs" data-k="2" x="{nx}" y="44">Guided Setup asks</text>')
+    req = ['“Can you send me a chart', 'of how Brand A did on', 'Monday Night Football?”']
+    cy = qy[2]
+    svg += f'<text class="ms-th__req" data-req x="0" y="{cy - 22 + 5}">' + ''.join(
+        f'<tspan x="0" dy="{0 if i == 0 else 22}">{t}</tspan>' for i, t in enumerate(req)) + '</text>'
+    # Lines (Serena, 2026-12-14: cleaner): one style, orthogonal runs with the same 8px rounded corner everywhere.
+    # Each question gets one route from the request (they share the trunk, so the draw-in branches out like a tree);
+    # connectors run straight, and the two Filters questions elbow into their one row.
+    R = 8
+    def elbow(x0, y0, xm, y1, x1, x2):  # x0,y0 -> across to xm, turn, down/up to y1, turn, across to x2 (x1 unused)
+        if y0 == y1: return f'M{x0},{y0} H{x2}'
+        d = 1 if y1 > y0 else -1
+        return (f'M{x0},{y0} H{xm - R} Q{xm},{y0} {xm},{y0 + d * R} V{y1 - d * R} Q{xm},{y1} {xm + R},{y1} H{x2}')
+    xm = px - 26                             # where the Filters elbows turn, just short of the panel
+    for i, (q, si) in enumerate(THESIS_Q):
+        y = qy[i]; y1 = sy[si]
+        route = elbow(sp - 20, cy, sp, y, None, qx - 12)
+        svg += f'<path class="ms-th__ln" style="--i:{2 + i}" pathLength="1" d="{route}"/>'
+        svg += f'<text class="ms-th__q" style="--i:{i}" x="{qx}" y="{y + 5}" data-q="{i}">{q}</text>'
+        d = elbow(cx0, y, xm, y1, None, nx)
+        svg += f'<path class="ms-th__ln ms-th__ln--to" style="--i:{7 + i}" pathLength="1" data-to="{i}" data-si="{si}" d="{d}"/>'
+        # blue overlays the hover trace draws: request -> this question, and this question -> its step
+        svg += f'<path class="ms-th__ov" pathLength="1" data-r="{i}" d="{route}"/>'
+        svg += f'<path class="ms-th__ov" pathLength="1" data-c="{i}" d="{d}"/>'
+    for j, st in enumerate(THESIS_S):
+        svg += f'<circle class="ms-th__node" style="--i:{j}" cx="{nx}" cy="{sy[j]}" r="4" data-node="{j}"/>'
+        svg += f'<text class="ms-th__s" style="--i:{j}" x="{nx + 16}" y="{sy[j] + 5}" data-step="{j}">{st}</text>'
+    # hover targets: one band per question (question to panel edge), one per step (several rows for Filters)
+    for i in range(len(THESIS_Q)):
+        svg += f'<rect class="ms-th__hit" data-row="{i}" x="{qx - 12}" y="{qy[i] - 22}" width="{px - qx + 12}" height="44"/>'
+    for j in range(len(THESIS_S)):
+        rows = ','.join(str(i) for i, (_, si) in enumerate(THESIS_Q) if si == j)
+        svg += f'<rect class="ms-th__hit" data-row="{rows}" x="{px}" y="{sy[j] - 22}" width="{W - px}" height="44"/>'
+    svg += '</svg>'
+    lst = ('<div class="ms-th__list"><p class="ms-th__k2">A typical request</p><p class="ms-th__lreq">“Can you send me a chart of how Brand A did on Monday Night Football?”</p>'
+           '<p class="ms-th__k2 ms-th__k2--two"><span>What the analyst had to ask</span><span>Guided Setup asks</span></p><ol>'
+           + ''.join(f'<li><span class="ms-th__lq">{q}</span><span class="ms-th__ls">{THESIS_S[si]}</span></li>' for q, si in THESIS_Q) + '</ol></div>')
+    return f'<figure class="ms-th" data-thesis>{svg}{lst}</figure>'
 
 # ---------- The solution: seven decisions, each with a crop of the real screen ----------
 SEG = ['Preset or Guided Setup', 'Metrics', 'Date Range', 'Data Grouping', 'Filters', 'Review &amp; Fetch']
@@ -291,6 +402,36 @@ def bento():
                   f'<div class="ms-bc__fr"><img src="{A}{img}" alt="{alt}" loading="lazy" decoding="async" width="{cw}" height="{ch}" '
                   f'style="width:{round(cw * CROP_K)}px"></div></article>')
     return f'<div class="ms-bento-wrap"><div class="ms-bento" data-bento>{cells}</div></div>' + _pause('bento')
+
+# Spec callouts on the solution crops: (x %, y % of the crop, side the tag sits on, what the decision is). DRAFT copy.
+# The dot sits in the clear space just right of what it names, never on it (Serena, 2026-12-15).
+SPECS = {
+    'hero': [(98, 16.2, 'r', 'Chart type named upfront'), (59.6, 42.8, 'r', 'An example before committing')],
+    'side': [(92.3, 19.3, 'r', 'Pre-selected, one tap to remove'), (72.2, 89.5, 'r', 'Asked as a question, not a category')],
+    'strip': [(98.5, 13, 'r', 'Trade-off, upfront'), (98.5, 32.4, 'r', 'Only where a choice limits others')],
+    'pairw': [(97.95, 40, 'r', 'Icons preview the shape'), (97.95, 78, 'r', 'New for clients: scatter, heatmap')],
+}
+
+def features():
+    """The six design decisions as alternating rows (Serena, 2026-12-14, after bradleyziffer.com): a screen on a soft plate
+    beside its title and one line, the sides swapping row by row; stacked on narrow screens."""
+    seg = ('<ol class="ms-seg-steps" aria-label="Six steps: ' + ', '.join(s.replace('&amp;', '&') for s in SEG) + '">'
+           + ''.join(f'<li><span class="ms-seg-steps__bar"><i></i></span><span class="ms-seg-steps__lab">{s}</span></li>' for s in SEG) + '</ol>')
+    # four rows (Serena, 2026-12-14): 'One path' and 'Seasons' are steps in Step by step, so they show there only
+    rows = []
+    for area, t, d, (img, cw, ch), alt, ns in BENTO:
+        if area == 'pairn': continue
+        im = f'<img src="{A}{img}" alt="{alt}" loading="lazy" decoding="async" width="{cw}" height="{ch}">'
+        sp = SPECS.get(area)
+        if sp:  # spec callouts (Serena, 2026-12-14, after byclaireli.com): tags with leader lines name the decision on the UI
+            tags = ''.join(f'<span class="ms-spec__t ms-spec__t--{side}" style="left:{x}%;top:{y}%;--i:{k}"><i class="ms-spec__dot"></i>'
+                           f'<span class="ms-spec__lab">{txt}</span></span>' for k, (x, y, side, txt) in enumerate(sp))
+            lst = '<ul class="ms-spec__list">' + ''.join(f'<li>{txt}</li>' for x, y, side, txt in sp) + '</ul>'
+            im = f'<div class="ms-spec" data-spec><div class="ms-spec__img">{im}<div class="ms-spec__tags" aria-hidden="true">{tags}</div></div></div>{lst}'
+        rows.append((im, t, d))
+    return ('<div class="ms-feats">' + ''.join(
+        f'<article class="ms-feat"><div class="ms-feat__media">{m}</div><div class="ms-feat__txt"><h3 class="ms-feat__h">{t}</h3><p>{d}</p></div></article>'
+        for m, t, d in rows) + '</div>')
 
 # ---------- Guided Setup, step by step (Serena, 2026-11-30): the whole path from question to chart on the real screens.
 # Numbered tabs with a progress track; plays through while in view unless paused; arrow keys move between steps.
@@ -702,6 +843,26 @@ MP_JS = r"""
     if (btn) btn.addEventListener('click', function () { paused = !paused; sync(); upd(); });
     msLoops[name] = upd; sync();
   }
+  // Thesis trace (Serena, 2026-12-14; replaces the flow loops, which weren't smooth): the diagram draws in once, then rests.
+  // Pointing at a question or a Guided Setup step traces its path in blue: request -> question -> step; the other rows dim.
+  // Hover only: it adds no information (every connection is drawn), so the figure's title carries it for assistive tech.
+  document.querySelectorAll('[data-thesis]').forEach(function (fig) {
+    function on(list) {
+      fig.classList.toggle('is-trace', !!list);
+      [].forEach.call(fig.querySelectorAll('.is-on'), function (e) { e.classList.remove('is-on'); });
+      if (!list) return;
+      list.forEach(function (i) {
+        var si = fig.querySelector('[data-to="' + i + '"]').getAttribute('data-si');
+        ['[data-r="' + i + '"]', '[data-c="' + i + '"]', '[data-q="' + i + '"]', '[data-step="' + si + '"]', '[data-node="' + si + '"]']
+          .forEach(function (sel) { fig.querySelector(sel).classList.add('is-on'); });
+      });
+    }
+    [].forEach.call(fig.querySelectorAll('[data-row]'), function (h) {
+      h.addEventListener('pointerenter', function () { on(h.getAttribute('data-row').split(',')); });
+      h.addEventListener('pointerleave', function () { on(null); });
+    });
+  });
+
   // re-check when the Detailed tab is shown or hidden
   document.querySelectorAll('[data-views] > [role="tablist"] > [role="tab"]').forEach(function (t) { t.addEventListener('click', function () { setTimeout(function () { for (var k in msLoops) msLoops[k](); }, 0); }); });
 
@@ -757,6 +918,113 @@ MP_JS = r"""
       if (!reduce && ps[i].animate) ps[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
     }); });
   });
+
+  // Old builder notes (Serena, 2026-12-14): one note is selected per screen (the first to start); clicking a note or its
+  // area selects it, hover or focus previews; the selected note reads in ink and its area stays lit on the screen
+  document.querySelectorAll('.ms-ann').forEach(function (fig) {
+    var spots = [].slice.call(fig.querySelectorAll('.ms-spot')), cards = [].slice.call(fig.querySelectorAll('[data-ann-card]'));
+    if (!spots.length) return;
+    function sel(i) {
+      spots.forEach(function (x, j) { x.classList.toggle('is-sel', j === i); });
+      cards.forEach(function (c, j) { c.classList.toggle('is-sel', j === i); var b = c.querySelector('[data-ann-jump]'); if (b) b.setAttribute('aria-pressed', String(j === i)); });
+    }
+    sel(0);
+    cards.forEach(function (c, i) { c.addEventListener('click', function () { sel(i); }); });
+    spots.forEach(function (x, i) { x.addEventListener('click', function () { sel(i); }); });
+    fig.classList.add('is-sel-ready');
+  });
+
+  // Scroll reveal and reading progress (Serena, 2026-12-14). Reveal: each block fades up 14px once as it enters (screens
+  // also settle from 98.5%), staggered 70ms within a batch; none with reduced motion. Progress: a 2px blue line under the
+  // masthead and, below 1280px (where no heading is pinned), the current section's number and name under it.
+  (function () {
+    var view = document.getElementById('view-detailed'), mast = document.querySelector('.lb-mast');
+    if (!view) return;
+    var secs = [].slice.call(view.querySelectorAll('.cs-main > .cs-section'));
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still && 'IntersectionObserver' in window) {
+      var sel = '.cs-glance > *, .cs-main > .cs-section > :not(.cs-eyebrow):not(dialog):not(.ms-feats):not(.ms-exs), .ms-feats > .ms-feat, .ms-exs > .ms-exb__c';
+      var els = [].slice.call(view.querySelectorAll(sel));
+      document.documentElement.classList.add('ms-rv');
+      els.forEach(function (e) { e.classList.add('rv'); });
+      var io = new IntersectionObserver(function (ents) {
+        ents.filter(function (en) { return en.isIntersecting; })
+          .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left; })
+          .forEach(function (en, i) {
+            var e = en.target; io.unobserve(e);
+            e.style.transitionDelay = Math.min(i, 5) * 70 + 'ms'; e.classList.add('is-in');
+            setTimeout(function () { e.classList.remove('rv', 'is-in'); e.style.transitionDelay = ''; }, 900 + Math.min(i, 5) * 70);
+          });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+      els.forEach(function (e) { io.observe(e); });
+    }
+    // spec callouts draw in once their crop is well in view
+    if (!still && 'IntersectionObserver' in window) {
+      var specs = [].slice.call(view.querySelectorAll('[data-spec]'));
+      if (specs.length) {
+        document.documentElement.classList.add('ms-spec-anim');
+        var sio = new IntersectionObserver(function (ents) { ents.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('is-shown'); sio.unobserve(en.target); } }); }, { threshold: 0.6 });
+        specs.forEach(function (t) { sio.observe(t); });
+      }
+    }
+    [].forEach.call(view.querySelectorAll('[data-os]'), function (os) {  // the old builder tour: plays itself, Prev / Pause / Next by hand
+      var q = function (sel) { return [].slice.call(os.querySelectorAll(sel)); };
+      var nts = q('[data-nt]'), shots = q('[data-s]'), tags = q('.ms-os__t'), bars = q('[data-go]'), sl = q('[data-sl]'),
+          play = os.querySelector('[data-play]'), N = nts.length, cur = 0, playing = !still, seen = false, t0 = 0, held = 0, DUR = 5000, raf = 0;
+      function set(i) { cur = (i + N) % N; var s = +nts[cur].getAttribute('data-ns');
+        nts.forEach(function (e, j) { e.classList.toggle('is-on', j === cur); });
+        shots.forEach(function (e, j) { e.hidden = j !== s; });
+        sl.forEach(function (e, j) { e.classList.toggle('is-on', j === s); });
+        tags.forEach(function (e) { e.classList.toggle('is-on', +e.getAttribute('data-n') === cur); });
+        bars.forEach(function (e, j) { e.classList.toggle('is-done', j < cur); e.classList.toggle('is-on', j === cur); e.style.setProperty('--p', j < cur ? 1 : 0);
+          if (j === cur) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); });
+        held = 0; t0 = performance.now(); }
+      function frame(now) { raf = 0; if (!playing || !seen || document.hidden) return;
+        var p = (held + now - t0) / DUR; if (p >= 1) { set(cur + 1); p = 0; }
+        bars[cur].style.setProperty('--p', Math.min(1, p)); raf = requestAnimationFrame(frame); }
+      function go() { if (!raf && playing && seen) { t0 = performance.now(); raf = requestAnimationFrame(frame); } }
+      function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; held += performance.now() - t0; } }
+      function setPlay(on) { playing = on; os.classList.toggle('is-paused', !on); play.setAttribute('aria-label', on ? 'Pause' : 'Play'); if (on) go(); else stop(); }
+      bars.forEach(function (b, i) { b.addEventListener('click', function () { stop(); set(i); go(); }); });
+      play.addEventListener('click', function () { setPlay(!playing); });
+      document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else go(); });
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen) go(); else stop(); }, { threshold: 0.5 }).observe(os);
+      else seen = true;
+      var fc = os.closest('figure') && os.closest('figure').querySelector('figcaption'), bt = os.querySelector('.ms-os__btns');
+      if (fc && bt) { fc.classList.add('ms-os__fc'); fc.appendChild(bt); }  // the buttons sit on the caption's row, right
+      os.classList.add('is-tour'); set(0); setPlay(playing);
+    });
+    if (!still && 'IntersectionObserver' in window) {  // the thesis diagram draws itself once
+      var ths = [].slice.call(view.querySelectorAll('[data-thesis]'));
+      if (ths.length) {
+        document.documentElement.classList.add('ms-th-anim');
+        var hio = new IntersectionObserver(function (ents) { ents.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('is-drawn'); hio.unobserve(en.target); } }); }, { threshold: 0.5 });
+        ths.forEach(function (t) { hio.observe(t); });
+      }
+    }
+    if (!mast || !secs.length) return;
+    var bar = document.createElement('div'); bar.className = 'ms-prog'; bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<i></i>';
+    var now = document.createElement('div'); now.className = 'ms-now lb-caps'; now.setAttribute('aria-hidden', 'true');
+    mast.appendChild(bar); mast.appendChild(now);
+    var fill = bar.firstChild, names = secs.map(function (s, i) {
+      var k = s.querySelector('.cs-eyebrow'); return k ? k.textContent.trim() : '';
+    }), cur = -1, tick = false;
+    function upd() {
+      tick = false;
+      var main = secs[0].parentNode, r = main.getBoundingClientRect(), vh = innerHeight, top = mast.getBoundingClientRect().bottom;
+      var p = Math.min(1, Math.max(0, (top - r.top) / Math.max(1, r.height - vh + top)));
+      fill.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      var on = r.top < top + 40 && r.bottom > top + 40;
+      bar.classList.toggle('is-on', on);
+      var i = -1; secs.forEach(function (s, j) { if (s.getBoundingClientRect().top < top + 120) i = j; });
+      if (i !== cur) { cur = i; if (i >= 0) now.textContent = names[i]; }
+      now.classList.toggle('is-on', on && i >= 0);
+    }
+    function req() { if (!tick) { tick = true; requestAnimationFrame(upd); } }
+    addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); upd();
+  })();
 
   // Customer map: the description sits beside the dot it belongs to (hover or focus)
   document.querySelectorAll('.ms-map').forEach(function (map) {

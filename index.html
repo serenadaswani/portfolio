@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Pinyon+Script&display=swap">
 <!--anim-head--><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap"><!-- Caveat: handwriting in the hero art only -->
 <!--/anim-head-->
 <style>/* page-turn transition into the case studies (each case study carries the same block, see design-system/tools/lookbook/make_cases.py) */
@@ -93,9 +93,10 @@ addEventListener("DOMContentLoaded", function () {
 /* Prototype only: brand fields are project art (BRAND in landing.py). */
 :root {
   --bg: #FAFAF9; --ink: #111315; --ink-2: #61666B; --ink-3: #9A9EA2; --line: #E6E6E3;
-  --display: "Instrument Sans", sans-serif; /* labels */
-  --serif: "Instrument Serif", Georgia, serif; /* titles and stats: two fonts in all (the name is an SVG wordmark) */
-  --text: "Instrument Sans", system-ui, sans-serif;
+  --display: "Manrope", sans-serif; /* labels; Manrope like the case studies (Serena, 2026-12-17) */
+  --serif: "Newsreader", Georgia, serif; /* titles and stats, the case studies' serif (Serena, 2026-12-17; was Instrument Serif) */
+  font-optical-sizing: auto;
+  --text: "Manrope", system-ui, sans-serif;
   --script: sans-serif; /* the name is the SVG wordmark (assets/logo/serena-daswani-wordmark.svg, Imperial Script outlined); font sizes here only set its em */
   --gut: clamp(16px, 2.6vw, 40px);
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -393,10 +394,10 @@ img { display: block; max-width: 100%; }
 .look__eyebrow { color: rgba(255,255,255,.72); margin: 0 0 14px; }
 .look__title { margin: 0; font: 400 clamp(40px, 3.9vw, 62px)/1 var(--serif); letter-spacing: -.01em; }
 /* every description is one short sentence set on exactly two lines (narrow measure, balanced, held to two) */
-.look__desc { margin: 14px 0 0; max-width: 40ch; font-size: 16px; line-height: 1.45; color: rgba(255,255,255,.82); text-wrap: pretty;
+.look__desc { margin: 14px 0 0; max-width: 28rem; /* was 40ch; Manrope runs wider (2026-12-17) */ font-size: 16px; line-height: 1.45; color: rgba(255,255,255,.82); text-wrap: pretty;
   min-height: 2.9em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .look__stat { text-align: right; }
-.look__stat b { display: block; font: 400 clamp(40px, 3.9vw, 62px)/1 var(--serif); letter-spacing: -.01em; }
+.look__stat b { display: block; font: 400 clamp(40px, 3.9vw, 62px)/1 var(--serif); letter-spacing: -.01em;  white-space: nowrap; }
 .look__stat span { display: block; margin-top: 6px; font-size: 13px; color: rgba(255,255,255,.7); max-width: 11rem; margin-left: auto; line-height: 1.35; }
 
 
@@ -479,7 +480,7 @@ img { display: block; max-width: 100%; }
             <p class="cover__lede cover__fade" style="animation-delay:1.4s">I start with the people behind the work, then <strong>design and build</strong> tools that turn complexity into confidence.</p>
           </div>
           <nav class="contents cover__fade" style="animation-delay:1.7s" aria-label="Selected work">
-            <a href="mensio/index.html"><b>Mensio</b><small>Web · 2026</small></a>
+            <a href="mensio/index.html"><b>Mensio</b><small>Deploy · Web · 2026</small></a>
             <a href="apple/index.html"><b>Apple</b><small>Internal tool · 2025</small></a>
             <a href="omnisynkai/index.html"><b>OmniSynkAI</b><small>AI · Web · 2024</small></a>
             <a href="procense/index.html"><b>Procense</b><small>Tablet · 2023</small></a>
@@ -494,7 +495,7 @@ img { display: block; max-width: 100%; }
             <div class="dev" aria-hidden="true"><!--anim:mensio--><div class="cx-img" data-active="false"><span class="cx-shot__img cx-shot__img--device"><div class="mh mh--card" data-mhc aria-hidden="true"><div class="md"><div class="md-lid"><span class="md-cam-dot"></span><div class="md-screen"><div class="md-cam" data-cam><div class="md-pg"><img class="md-bg" src="mensio/assets/screens/hero-empty-state.webp" alt="" width="1440" height="1024" decoding="async"><span class="md-edit" style="left:39.15%;top:69.9%;width:6.1%;height:3.45%" data-edit></span></div><span class="md-dim" data-dim></span><div class="mh-modal" data-modal><img class="mh-g" data-f="metrics-empty" src="mensio/assets/screens/hero-metrics-empty.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="metrics" src="mensio/assets/screens/hero-metrics.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="date-range" src="mensio/assets/screens/hero-date-range.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="data-grouping" src="mensio/assets/screens/hero-data-grouping.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="filters" src="mensio/assets/screens/hero-filters.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="review" src="mensio/assets/screens/hero-review.webp" alt="" width="1200" height="1138" decoding="async"><span class="mh-mask" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-mask="m"></span><span class="mh-mask" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-mask="d"></span><span class="mh-mask" style="left:68.06%;top:10.78%;width:9.93%;height:3.08%" data-mask="g"></span><span class="mh-mask" style="left:78.38%;top:10.78%;width:15.77%;height:3.08%" data-mask="f"></span><span class="mh-glow mh-glow--m" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-glow="m"></span><span class="mh-glow mh-glow--d" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-glow="d"></span><span class="mh-glow mh-glow--g" style="left:68.06%;top:10.78%;width:9.93%;height:3.08%" data-glow="g"></span><span class="mh-glow mh-glow--f" style="left:78.38%;top:10.78%;width:15.77%;height:3.08%" data-glow="f"></span><span class="mh-press" style="left:87.93%;top:94.92%;width:10.47%;height:3.29%" data-press></span></div><div class="md-page" data-page><img class="md-bg" src="mensio/assets/screens/hero-empty-state.webp" alt="" width="1440" height="1024" decoding="async"><span class="md-page__slot"></span><img class="md-page__card" src="mensio/assets/screens/hero-chart.webp" alt="" width="1400" height="583" decoding="async"></div></div></div></div><span class="md-base"></span><div class="mh-q"><p class="mh-q__who">Brand partner</p><p class="mh-q__t"><span class="mh-w"><i class="mh-c">I</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">n</i><i class="mh-c">e</i><i class="mh-c">e</i><i class="mh-c">d</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--f" data-ph="f"><i class="mh-c">B</i><i class="mh-c">r</i><i class="mh-c">a</i><i class="mh-c">n</i><i class="mh-c">d</i><i class="mh-c"> </i><i class="mh-c">A</i><i class="mh-c">’</i><i class="mh-c">s</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--m" data-ph="m"><i class="mh-c">m</i><i class="mh-c">e</i><i class="mh-c">d</i><i class="mh-c">i</i><i class="mh-c">a</i><i class="mh-c"> </i><i class="mh-c">v</i><i class="mh-c">a</i><i class="mh-c">l</i><i class="mh-c">u</i><i class="mh-c">e</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">f</i><i class="mh-c">o</i><i class="mh-c">r</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--d" data-ph="d"><i class="mh-c">t</i><i class="mh-c">h</i><i class="mh-c">e</i><i class="mh-c"> </i><i class="mh-c">l</i><i class="mh-c">a</i><i class="mh-c">s</i><i class="mh-c">t</i><i class="mh-c"> </i><i class="mh-c">3</i><i class="mh-c">0</i><i class="mh-c"> </i><i class="mh-c">d</i><i class="mh-c">a</i><i class="mh-c">y</i><i class="mh-c">s</i><i class="mh-c">.</i></span></p></div></div></div></span></div><!--/anim--></div>
             <div class="look__txt">
               <div>
-                <p class="look__eyebrow caps">Web</p>
+                <p class="look__eyebrow caps">Deploy · Web</p>
                 <h2 class="look__title">Mensio</h2>
                 <p class="look__desc">Self-serve charts for customers, no analyst needed.</p>
               </div>
@@ -570,8 +571,8 @@ img { display: block; max-width: 100%; }
     <div class="panel">
       <h2 id="about-h">The designer</h2>
       <div class="lede">
-        <p>I’m a <strong>product designer at Deploy</strong> with 3 years of experience building new products from 0 to 1 and redesigning established platforms across manufacturing, data analytics and e-commerce. I love questions without a straightforward answer, like when AI should step in or how a paper process becomes a screen. I’m always looking for the next challenge.</p>
-        <p><strong>I learn about people from how they use a product</strong>: where they hesitate, what they work around and what brings them back. Then I design and build until the tool feels clear, people feel confident, and it earns a lasting place in their work.</p>
+        <p>I’m a <strong>product designer at Deploy</strong> with 3 years of experience building new products from 0 to 1 and redesigning established platforms across manufacturing, data analytics and e-commerce. Most recently, I helped rebuild the look and feel of Deploy’s new brand and design system. I love questions without a straightforward answer, like when AI should step in or how a paper process becomes a screen. Next, I’m looking for <strong>product designer roles on enterprise, data and AI tools</strong>.</p>
+        <p><strong>I learn about people from how they use a product</strong>: where they hesitate, what they work around and what brings them back. Then I design in Figma and prototype in code until the tool feels clear, people feel confident, and it earns a lasting place in their work.</p>
         <p>Off the clock, <strong>I’m still building</strong>: a Lego set in progress, a playlist for every mood, an itinerary planned down to the last coffee stop.</p>
       </div>
       <ol class="xp" aria-label="Experience">
@@ -590,13 +591,13 @@ img { display: block; max-width: 100%; }
 
 
 <footer class="foot">
-  <p class="colophon">Designed and built by hand in San Francisco.</p>
+  <p class="colophon">Designed in Figma, prototyped in code with Claude Code.</p>
   <p>© 2026</p>
 </footer>
 
 <style>/*anim-css*/
 .dev { --mist: #E2E7EE; --silver: #C5CDD8; --steel: #A4B0C0; --white: #FFFFFF; --space-3: 12px; --radius-lg: 12px;
-  --weight-medium: 500; --font-sans: "Instrument Sans", sans-serif; }
+  --weight-medium: 500; --font-sans: "Manrope", sans-serif; }
 /* the landing's media slot: 16:10, the device centred and sized from the slot's width (1.48cqw a unit) */
 .dev .cx-img { display: block; }
 .dev .cx-shot__img--device { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; container-type: size; }
