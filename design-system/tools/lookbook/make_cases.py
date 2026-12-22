@@ -160,6 +160,8 @@ def build(p):
 
 def finish(p, s):
     """The shared rhythm, atoms, even sizes and typefaces; the unlocked Apple page goes through it too."""
+    m = '<meta charset="utf-8">'  # the favicon: the wordmark's S on the card holder's cobalt (Serena, 2026-12-22)
+    s = s.replace(m, m + '\n<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">\n<link rel="icon" href="../favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="../apple-touch-icon.png">', 1)
     if p in RHYTHM:
         m = '<meta charset="utf-8">'
         s = s.replace(m, m + '\n<style>' + RHYTHM[p] + '</style>', 1)
