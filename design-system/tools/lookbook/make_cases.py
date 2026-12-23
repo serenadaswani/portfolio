@@ -158,8 +158,45 @@ def build(p):
     return s
 
 
+# Accessibility pass (Serena, 2026-12-23), on every case study
+A11Y_CSS = """<style>
+html[data-theme="dark"]:not(#lb-x):not(#lb-y) body .cs-view.cs-view .pr-flow__risk { color: #F0A08C !important; }  /* was 2.7:1 on the dark card */
+html[data-theme="dark"]:not(#lb-x):not(#lb-y) body .cs-view.cs-view .om-stage .pr-flow__risk { color: #A99BFF !important; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):not(#lb-x):not(#lb-y) body .cs-view.cs-view .pr-flow__risk { color: #F0A08C !important; }
+  html:not([data-theme="light"]):not(#lb-x):not(#lb-y) body .cs-view.cs-view .om-stage .pr-flow__risk { color: #A99BFF !important; }
+}
+/* small text buttons and the tour's bars keep their look but take a bigger tap area */
+.cs-view .pm-btn--xs:not(.pm-btn--icon), .cs-view .ms-os__bar { position: relative; }
+.cs-view .pm-btn--xs:not(.pm-btn--icon)::after, .cs-view .ms-os__bar::after { content: ""; position: absolute; inset: -12px 0; }
+/* Back to top steps aside while the Up next panel is under it */
+html.at-next .cs-top { visibility: hidden !important; }
+</style>
+"""
+A11Y_JS = """
+<script>
+(function () { var n = document.querySelector('.cs-next'); if (!n || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (es) { document.documentElement.classList.toggle('at-next', es[es.length - 1].isIntersecting); }, { rootMargin: '0px 0px -80px 0px' }).observe(n); })();
+</script>
+"""
+
+
+def _heading_levels(s):
+    """An h4 straight under an h2 (sized for looks) is announced as level 3, so screen readers don't meet a skipped level."""
+    parts = re.split(r'(<(?:script|style)\b.*?</(?:script|style)>)', s, flags=re.S); prev = [1]
+    def f(m):
+        n = int(m.group(1))
+        if n == 4 and prev[0] in (2, 34) and 'aria-level' not in m.group(0):
+            prev[0] = 34
+            return m.group(0)[:3] + ' aria-level="3"' + m.group(0)[3:]
+        prev[0] = n
+        return m.group(0)
+    return ''.join(x if i % 2 else re.sub(r'<h([1-6])\b[^>]*>', f, x) for i, x in enumerate(parts))
+
+
 def finish(p, s):
     """The shared rhythm, atoms, even sizes and typefaces; the unlocked Apple page goes through it too."""
+    s = _heading_levels(s.replace('<link rel="canonical"', A11Y_CSS + '<link rel="canonical"', 1)).rstrip() + A11Y_JS
     m = '<meta charset="utf-8">'  # the favicon: the wordmark's S on the card holder's cobalt (Serena, 2026-12-22)
     s = s.replace(m, m + '\n<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">\n<link rel="icon" href="../favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="../apple-touch-icon.png">', 1)
     if p in RHYTHM:
@@ -240,7 +277,7 @@ html { overflow-x: clip; scroll-padding-top: 80px; }
   backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); transition: box-shadow .4s; }
 .lb-mast.is-scrolled { box-shadow: 0 1px 0 var(--color-border-subtle); }
 .lb-mast a { color: inherit; text-decoration: none; }
-.lb-mast nav { display: flex; gap: 26px; }
+.lb-mast nav { display: flex; gap: 26px; } .lb-mast nav a { padding: 12px 0; }
 @media (hover: hover) { .lb-mast nav a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; } }
 .lb-mast__mark { font-size: 33px; line-height: 1; }
 .lb-wm { display: inline-block; vertical-align: middle; width: 5.295em; height: .743em; overflow: visible; }
@@ -248,7 +285,12 @@ html { overflow-x: clip; scroll-padding-top: 80px; }
 .lb-open { display: flex; gap: 8px; align-items: center; color: var(--color-text-secondary); }
 .lb-dot { width: 7px; height: 7px; border-radius: 50%; background: #3FCB7E; }
 .lb-mast #cs-theme { color: inherit; }
+/* theme button (Serena, 2026-12-23): no pressed look; the icon is the mode it switches to; the tooltip shows on hover or keyboard focus only, below the bar */
+.lb-mast #cs-theme .cs-theme__moon { display: inline-flex; } .lb-mast #cs-theme .cs-theme__sun { display: none; }
+.lb-mast #cs-theme.is-dark .cs-theme__moon { display: none; } .lb-mast #cs-theme.is-dark .cs-theme__sun { display: block; }
+.lb-mast .pm-tooltip-anchor:focus-within:not(:hover):not(:has(:focus-visible)) > .pm-tooltip, .lb-mast .pm-tooltip-anchor.is-dismissed > .pm-tooltip { visibility: hidden; opacity: 0; }
 @media (max-width: 760px) { .lb-mast { grid-template-columns: auto 1fr; } .lb-mast__mark { order: -1; font-size: 27.5px; } .lb-mast nav { justify-self: end; gap: 16px; } .lb-mast__r { display: none; } }
+@media (max-width: 374px) { .lb-mast nav { gap: 12px; } }
 .cs-toc { top: 88px !important; }
 /* under 1024px the page nav is a bar: dock it flush under the masthead, its paper running edge to edge */
 @media (max-width: 1023px) { .cs-toc { top: 64px !important; z-index: 39 !important; background: var(--color-bg-canvas) !important;
@@ -300,7 +342,7 @@ html { overflow-x: clip; scroll-padding-top: 80px; }
 @media (max-width: 600px) { .cs-contents { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; } }
 .cs-foot { text-align: center; padding: 72px 0 48px; }
 .cs-foot p { margin: 4px 0; font-size: 13px; color: var(--color-text-tertiary); }
-.cs-foot .cs-foot__line { margin: 0 0 14px; font: 400 14px/1.5 "Instrument Sans", sans-serif; color: var(--color-text-secondary); }
+.cs-foot .cs-foot__line { text-wrap: balance; margin: 0 0 14px; font: 400 14px/1.5 "Instrument Sans", sans-serif; color: var(--color-text-secondary); }
 @media (prefers-reduced-motion: reduce) { .cs-next__bg, .cs-next__dev, .cs-next__go svg { transition: none; } }
 /* Back to top: solid so figures and screens don't show through it */
 html .pm-btn.cs-top { background: var(--color-bg-elevated); }
@@ -1386,6 +1428,7 @@ html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-fm__col { padding: var(-
    Kicker, FIG. numbers, sub-section labels (Impact on analysts…), callout labels and the board's key. */
 html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap .lb-caps, html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.cs-sub__k, .pm-frame__index, .ms-qi__k, .ms-fm__key, .ms-exb__txt .pm-frame__index), html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .ms-qi .ms-qi__k {
   font: 400 12px/1.3 "Instrument Sans", sans-serif !important; letter-spacing: .16em !important; text-transform: uppercase !important; color: var(--color-text-secondary) !important; }
+html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-wrap .cs-next .cs-next__eyebrow.lb-caps { color: #fff !important; }  /* on the project colour: white like its title, in both themes (Serena, 2026-12-23) */
 html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view .cs-sub__k { display: block; margin-bottom: var(--space-2) !important; }
 html:not(#lb-x):not(#lb-y):not(#lb-z) body .cs-view :is(.pm-frame__caption, .ms-exb__txt, figcaption) .pm-frame__index { color: var(--color-text-secondary) !important; letter-spacing: .16em !important; font-weight: 400 !important; }
 /* Rhythm, from 1280px (Serena, 2026-12-14): every other section opens out to one full-width figure, so the page alternates
@@ -1849,7 +1892,7 @@ def editorial(p, s, more_from=None):
            '      </div>\n'
            '    </a>\n'
            '    <nav class="cs-contents" aria-label="All case studies">%s</nav>\n'
-           '    <footer class="cs-foot"><p class="cs-foot__line">Designed and built by hand in San Francisco.</p><p class="cs-colophon">© 2026</p></footer>\n'
+           '    <footer class="cs-foot"><p class="cs-foot__line">Designed in Figma, prototyped in code with Claude Code.</p><p class="cs-colophon">© 2026</p></footer>\n'
            '  </section>' % (ARROW, n, nbg, dev, nk, nn, nd, nst, nsl, ''.join(items)))
     s = s[:m] + end + s[e:]
     s = re.sub(r'\s*<p class="pm-meta-text cs-colophon">.*?</p>', '', s, count=1)

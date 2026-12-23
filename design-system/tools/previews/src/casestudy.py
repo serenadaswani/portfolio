@@ -472,8 +472,8 @@ def render(p):
   <div class="cs-bar">
     <a class="pm-link cs-back" href="{LANDING}#work-{CARD_ID.get(p['out'].split('/')[0], '')}">{I["prev"]}All work</a>
     <span class="pm-tooltip-anchor">
-      <button type="button" class="pm-btn pm-btn--ghost pm-btn--icon pm-btn--xs" id="cs-theme" aria-pressed="false" aria-labelledby="cs-theme-tip">{I["moon"]}</button>
-      <span role="tooltip" id="cs-theme-tip" class="pm-tooltip" style="left:auto;right:0;transform:none">Dark theme</span>
+      <button type="button" class="pm-btn pm-btn--ghost pm-btn--icon pm-btn--xs" id="cs-theme" aria-labelledby="cs-theme-tip"><span class="cs-theme__moon">{I["moon"]}</span><svg class="cs-theme__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+      <span role="tooltip" id="cs-theme-tip" class="pm-tooltip pm-tooltip--bottom" style="left:auto;right:0;transform:none">Switch to dark mode</span>
     </span>
   </div>
 
@@ -521,8 +521,13 @@ def render(p):
   var root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var themeBtn = document.getElementById('cs-theme');
   function isDark() {{ var t = root.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }}
-  function sync() {{ themeBtn.setAttribute('aria-pressed', String(isDark())); }}
-  themeBtn.addEventListener('click', function () {{ var t = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', t); try {{ localStorage.setItem('pm-theme', t); }} catch (e) {{}} sync(); }});
+  // the button shows the mode it switches to (sun in dark, moon in light); its label is the tooltip's text (Serena, 2026-12-23)
+  var themeTip = document.getElementById('cs-theme-tip'), themeWrap = themeBtn.parentNode;
+  function sync() {{ var d = isDark(); themeBtn.classList.toggle('is-dark', d); themeTip.textContent = d ? 'Switch to light mode' : 'Switch to dark mode'; }}
+  themeWrap.addEventListener('mouseleave', function () {{ themeWrap.classList.remove('is-dismissed'); }});
+  themeBtn.addEventListener('blur', function () {{ themeWrap.classList.remove('is-dismissed'); }});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sync);
+  themeBtn.addEventListener('click', function () {{ var t = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', t); try {{ localStorage.setItem('pm-theme', t); }} catch (e) {{}} sync(); themeWrap.classList.add('is-dismissed'); }});
   sync();
 
   // View toggle (WAI-ARIA tabs, automatic activation)
