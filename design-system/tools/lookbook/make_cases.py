@@ -103,8 +103,8 @@ HOLD = {
 for p, k in ANIM.items():
     HOLD[p] = 'var h = document.querySelector("[data-%s]"); if (h) h.classList.remove("%s--anim");' % (k, k)
 
-# Mensio's hero is a JS rig: hold it on its final frame while leaving, and start from that frame when arriving.
-MENSIO_PATCH = [('    function frame(now) { if (start === null) start = now - at;', '    function frame(now) { if (hero.__hold) { render(rig.FINAL); raf = 0; return; } if (start === null) start = now - at;'), ('      var run = ready && inView && !user && !document.hidden;', '      var run = ready && !hero.__wait && inView && !user && !document.hidden;'), ("    render(0);\n    Promise.all([].map.call(hero.querySelectorAll('img')", "    var fromLb = !!window.__fromLb;\n    if (fromLb && !still) { at = rig.FINAL; ready = false; setTimeout(function () { hero.__wait = false; sync(); }, 900); hero.__wait = true; }\n    render(at);\n    Promise.all([].map.call(hero.querySelectorAll('img')")]
+# Mensio's hero is a JS rig: hold it on its final frame while leaving. It opens on that frame anyway.
+MENSIO_PATCH = [('    function frame(now) { if (start === null) start = now - at;', '    function frame(now) { if (hero.__hold) { render(rig.FINAL); raf = 0; return; } if (start === null) start = now - at;'), ('      var run = ready && inView && !user && !document.hidden;', '      var run = ready && !hero.__wait && inView && !user && !document.hidden;'), ("    render(at);\n", "    if (window.__fromLb) { hero.__wait = true; setTimeout(function () { hero.__wait = false; sync(); }, 900); }\n    render(at);\n")]
 
 
 def to_site(s):
