@@ -9,10 +9,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Archivo:wdth,wght@125,500..800&family=Barlow:wght@400;600&family=Caveat:wght@600&family=Courier+Prime:wght@400;700&family=Cutive+Mono&family=Graduate&family=Marcellus&family=Patrick+Hand+SC&family=Oswald:wght@400;500&family=Playfair+Display:ital,wght@1,900&family=Shrikhand&display=swap">
 <link rel="expect" href="#built" blocking="render">
 <script>{let seen;try{seen=sessionStorage.getItem('opened')}catch{}
-if((!seen||/[?&]opening\b/.test(location.search))&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.classList.add('opening');window.unstick=setTimeout(()=>document.documentElement.classList.remove('opening'),8000)}}</script>
+if((!seen||/[?&]opening\b/.test(location.search))&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.classList.add('opening');window.unstick=setTimeout(()=>document.documentElement.classList.remove('opening'),8000)}}
+addEventListener('pagereveal',e=>{const v=e.viewTransition,u=(e.activation||window.navigation?.activation)?.from?.url||document.referrer;if(!v||!u||/\/concerts\//.test(u))return;
+ const r=document.documentElement;r.dataset.from='portfolio';v.finished.finally(()=>delete r.dataset.from)})</script>
 <link rel="stylesheet" href="tickets.css">
 <link rel="stylesheet" href="app.css">
-<style>body{transition:background-color .6s;padding-bottom:0}
+<style>:root{--bg:#1f1114} 
+body{transition:background-color .6s;padding-bottom:0}
+html[data-from]::view-transition-old(root),html[data-from]::view-transition-new(root){mix-blend-mode:normal}
+html[data-from]::view-transition-old(root){animation:none}html[data-from]::view-transition-new(root){animation:from-in .5s ease-out both}@keyframes from-in{from{opacity:0}} 
+:is(.opening,[data-from]) #nav{view-transition-name:none}
 #foot{position:relative;background:#2b2523;margin:0;padding-top:32px}
 #open{display:none;position:fixed;inset:0;z-index:50;overflow:hidden;background:radial-gradient(75% 70% at 50% 42%,#3d3532,#2b2523 60%,#231d1c)}
 .opening{overflow:hidden}.opening #open{display:block}
