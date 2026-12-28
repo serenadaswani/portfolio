@@ -23,7 +23,23 @@
   ::view-transition-new(root) { animation: vt-in .5s cubic-bezier(0, 0, .2, 1) .35s both; }
   @keyframes vt-out { to { opacity: 0; } }
   @keyframes vt-in { from { opacity: 0; transform: translateY(16px); } }
+  
+  html[data-turn]::view-transition { background: var(--bk-paper, #FAFAF9); }
+  html[data-turn]::view-transition-image-pair(root) { perspective: 167vw; perspective-origin: 50% 45%; }
+  html[data-turn]::view-transition-old(root), html[data-turn]::view-transition-new(root) { mix-blend-mode: normal; }
+  html[data-turn="open"]::view-transition-old(root), html[data-turn="close"]::view-transition-new(root) { z-index: 2; transform-origin: 0 50%;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 0 90px 10px rgb(0 0 0 / 34%); }
+  html[data-turn="open"]::view-transition-old(root) { animation: bk-open 1.1s cubic-bezier(.3, .2, .55, 1) both; }
+  html[data-turn="open"]::view-transition-new(root) { animation: bk-page .7s ease-out .2s both; }
+  html[data-turn="close"]::view-transition-new(root) { animation: bk-close 1.1s cubic-bezier(.45, .1, .5, 1) both; }
+  html[data-turn="close"]::view-transition-old(root) { animation: bk-under 1.1s ease-in both; }
+  
+  @keyframes bk-open { from { transform: rotateY(var(--bk-from, 0deg)); filter: brightness(1); } 75% { box-shadow: 0 0 90px 10px rgb(0 0 0 / 34%); } to { transform: rotateY(-76deg); filter: brightness(.84); box-shadow: 0 0 90px 10px transparent; } }
+  @keyframes bk-close { from { transform: rotateY(-76deg); filter: brightness(.84); box-shadow: 0 0 90px 10px transparent; } 20% { box-shadow: 0 0 90px 10px rgb(0 0 0 / 34%); } to { transform: rotateY(0deg); filter: brightness(1); } }
+  @keyframes bk-page { from { opacity: 0; } }
+  @keyframes bk-under { to { filter: brightness(.86); } }
 }
+html { --bk-paper: var(--color-bg-canvas); }
 html.vt-on .mh-wrap .mh { view-transition-name: vt-stage; }
 html.vt-on .mh-wrap .md { view-transition-name: vt-device; }
 html.vt-on .mh-wrap .mh-q { view-transition-name: vt-req; }
@@ -36,25 +52,38 @@ html.vt-on .mh-wrap .mh-q { view-transition-name: vt-req; }
 
 <script>
 (function () {
-  var CSX = /\/(mensio|procense|omnisynkai|apple)\/(index\.html)?([#?]|$)/;
-  function isLB(u) { return !!u && /\/(index\.html)?([#?]|$)/.test(u) && !CSX.test(u); }  /* the landing: the site root */
-  function fromOrTo(e) { var a = e.activation || (window.navigation && navigation.activation); if (!a) return false;
-    return isLB(a.from && a.from.url) || isLB(a.entry && a.entry.url); }
-  var a = window.navigation && navigation.activation;
-  window.__fromLb = !!(a && a.from && isLB(a.from.url));
-  addEventListener("pagereveal", function (e) { if (e.viewTransition && fromOrTo(e)) { document.documentElement.classList.add("vt-on"); e.viewTransition.finished.then(function () { document.documentElement.classList.remove("vt-on"); }); } });
-  addEventListener("pagereveal", function (e) { if (!window.__fromLb) return; var go = function () { window.__lbArrived ? window.__lbArrived() : (window.__lbArrivedPending = true); };
-    if (e.viewTransition) e.viewTransition.finished.then(go, go); else go(); });
-  function toPanel(e) { var a = e.activation; if (!a || !a.entry) return true;
-    return a.navigationType === "traverse" || /#(w-[a-z]+|work)$/.test(a.entry.url) || !isLB(a.entry.url); }
+  var root = document.documentElement, CS = /\/(mensio|procense|omnisynkai|apple)\/(?:index\.html)?(?:[?#]|$)/;
+  function pid(u) { var m = CS.exec(u || ""); return m && m[1]; }
+  function act(e) { return e && e.activation || (window.navigation && navigation.activation) || null; }
+  function put(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function drop(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+  function turn(e, kind) { root.dataset.turn = kind; e.viewTransition.finished.then(function () { delete root.dataset.turn; }); }
+  function home(u) { return !!u && !pid(u) && /\/(?:index\.html)?(?:[?#]|$)/.test(u); }  /* the landing: the site root */
+  var a0 = act(); window.__fromLb = !!(a0 && a0.from && home(a0.from.url)) && get("bk-open") === null;
+  addEventListener("pagereveal", function (e) {
+    var a = act(e), from = !!a && home(a.from && a.from.url), deg = get("bk-open"); drop("bk-open"); delete root.dataset.turn;
+    if (e.viewTransition && (from || window.__fromCs)) {  /* __fromCs: from another study's Next spread, which grows into this hero */
+      if (from && deg !== null) { root.style.setProperty("--bk-from", (+deg || 0) + "deg"); turn(e, "open"); }
+      else { root.classList.add("vt-on"); e.viewTransition.finished.then(function () { root.classList.remove("vt-on"); }); }
+    }
+    if (!window.__fromLb) return;  /* once the page has turned, tell the hero it may play (see REPLAY) */
+    var go = function () { window.__lbArrived ? window.__lbArrived() : (window.__lbArrivedPending = true); };
+    if (e.viewTransition) e.viewTransition.finished.then(go, go); else go();
+  });
   addEventListener("pageswap", function (e) {
-    if (!e.viewTransition || !fromOrTo(e) || !toPanel(e)) return;
-    document.documentElement.classList.add("vt-on");
+    var a = act(e), u = a && a.entry && a.entry.url || ""; if (!e.viewTransition || !home(u)) return;
+    var back = a.navigationType === "traverse", hash = /#./.test(u);
+    if (back ? get("lb-at") === "cover" : !hash) { root.dataset.turn = "close"; return; }
+    if (!back && !/#(w-[a-z]+|work)$/.test(u)) return;
+    root.classList.add("vt-on");
     var h = document.querySelector("[data-mh]"); if (h) { h.__hold = true; if (h.mhRender) h.mhRender(12000); }  // leave on the final frame, the one the panel rests on
   });
-  addEventListener("pageshow", function (e) { if (e.persisted) document.documentElement.classList.remove("vt-on"); });
+  addEventListener("pageshow", function (e) { if (e.persisted) root.classList.remove("vt-on"); });
 })();
 </script>
+<link rel="expect" href="#cs-glance-h" blocking="render">
+<script type="speculationrules">{"prefetch":[{"source":"list","urls":["../index.html"],"eagerness":"moderate"}]}</script>
 <style>
 html .cs-title, html .cs-h2, html .pr-tl__h, html .cs-tldr__h, html .pm-stats__value { font-family: "Newsreader", Georgia, serif; font-weight: 400; font-stretch: normal; letter-spacing: -.01em; }
 html .cs-title { font-size: calc(var(--type-display-lg) * 1.2); line-height: 1.04; }
@@ -1116,13 +1145,13 @@ html[data-theme="dark"]:not(#lb-x):not(#lb-y) body .cs-view.cs-view .om-stage .p
 
 html.at-next .cs-top { visibility: hidden !important; }
 </style>
-<link rel="canonical" href="https://serenadaswani.com/mensio/">
+<link rel="canonical" href="https://serenadaswani.github.io/portfolio/mensio/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Serena Daswani">
 <meta property="og:title" content="Mensio: redesigning a custom chart builder for self-serve data analysis">
 <meta property="og:description" content="Empowered customers to explore and visualize data without analyst support.">
-<meta property="og:url" content="https://serenadaswani.com/mensio/">
-<meta property="og:image" content="https://serenadaswani.com/assets/og/mensio.jpg">
+<meta property="og:url" content="https://serenadaswani.github.io/portfolio/mensio/">
+<meta property="og:image" content="https://serenadaswani.github.io/portfolio/assets/og/mensio.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -3503,7 +3532,7 @@ html.ms-noscroll { overflow: hidden; }
       if (k === undefined) return; e.preventDefault(); select(tabs[(k + tabs.length) % tabs.length], true);
     });
   });
-  function openFromHash() { var h = document.getElementById(location.hash.slice(1)); if (h && h.closest('#view-detailed')) { select(document.getElementById('tab-detailed')); h.scrollIntoView(); return true; } return false; }
+  function openFromHash() { var h = location.hash && document.querySelector(location.hash); if (h && h.closest('#view-detailed')) { select(document.getElementById('tab-detailed')); h.scrollIntoView(); return true; } return false; }
   window.addEventListener('hashchange', openFromHash);
   if (!openFromHash() && !true) { try { var saved = sessionStorage.getItem('cs-view:' + location.pathname); if (saved && document.getElementById(saved)) select(document.getElementById(saved)); } catch (e) {} }
   document.querySelectorAll('#view-tldr a[href^="#"]').forEach(function (a) { a.addEventListener('click', function () { history.replaceState({ csView: 'tab-tldr', y: window.scrollY }, ''); }); });
@@ -4069,12 +4098,6 @@ html.ms-noscroll { overflow: hidden; }
 </script>
 <script>
 (function () {
-  var a = window.navigation && navigation.activation, from = a && a.from && a.from.url || "";
-  addEventListener("pagereveal", function (e) {
-    if (!e.viewTransition || !window.__fromCs) return;
-    document.documentElement.classList.add("vt-on");
-    e.viewTransition.finished.then(function () { document.documentElement.classList.remove("vt-on"); });
-  });
   addEventListener("pageswap", function (e) {
     var to = e.activation && e.activation.entry && e.activation.entry.url || "", next = document.querySelector(".cs-next");
     if (!e.viewTransition || !next || to.split("#")[0] !== next.href.split("#")[0]) return;

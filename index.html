@@ -28,58 +28,88 @@
   ::view-transition-group(vt-stage), ::view-transition-group(vt-device), ::view-transition-group(vt-req) { animation-duration: .85s; animation-timing-function: cubic-bezier(.7, 0, .2, 1); }
   ::view-transition-old(vt-stage), ::view-transition-new(vt-stage) { height: 100%; object-fit: cover; }
   ::view-transition-old(vt-device), ::view-transition-new(vt-device) { height: 100%; object-fit: contain; }
-  ::view-transition-old(vt-stage) { border-radius: 12px; } 
   ::view-transition-old(root) { animation: vt-out .4s cubic-bezier(.4, 0, 1, 1) both; }
   ::view-transition-new(root) { animation: vt-in .5s cubic-bezier(0, 0, .2, 1) .35s both; }
   @keyframes vt-out { to { opacity: 0; } }
   @keyframes vt-in { from { opacity: 0; transform: translateY(16px); } }
+  
+  html[data-turn]::view-transition { background: var(--bk-paper, #FAFAF9); }
+  html[data-turn]::view-transition-image-pair(root) { perspective: 167vw; perspective-origin: 50% 45%; }
+  html[data-turn]::view-transition-old(root), html[data-turn]::view-transition-new(root) { mix-blend-mode: normal; }
+  html[data-turn="open"]::view-transition-old(root), html[data-turn="close"]::view-transition-new(root) { z-index: 2; transform-origin: 0 50%;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 0 90px 10px rgb(0 0 0 / 34%); }
+  html[data-turn="open"]::view-transition-old(root) { animation: bk-open 1.1s cubic-bezier(.3, .2, .55, 1) both; }
+  html[data-turn="open"]::view-transition-new(root) { animation: bk-page .7s ease-out .2s both; }
+  html[data-turn="close"]::view-transition-new(root) { animation: bk-close 1.1s cubic-bezier(.45, .1, .5, 1) both; }
+  html[data-turn="close"]::view-transition-old(root) { animation: bk-under 1.1s ease-in both; }
+  
+  @keyframes bk-open { from { transform: rotateY(var(--bk-from, 0deg)); filter: brightness(1); } 75% { box-shadow: 0 0 90px 10px rgb(0 0 0 / 34%); } to { transform: rotateY(-76deg); filter: brightness(.84); box-shadow: 0 0 90px 10px transparent; } }
+  @keyframes bk-close { from { transform: rotateY(-76deg); filter: brightness(.84); box-shadow: 0 0 90px 10px transparent; } 20% { box-shadow: 0 0 90px 10px rgb(0 0 0 / 34%); } to { transform: rotateY(0deg); filter: brightness(1); } }
+  @keyframes bk-page { from { opacity: 0; } }
+  @keyframes bk-under { to { filter: brightness(.86); } }
 }
 .look.is-vt .look__bg { view-transition-name: vt-stage; }
 .look.is-vt :is(.md, .ph-obj, .od, .aq-lap) { view-transition-name: vt-device; }
 .look.is-vt .mh-q { view-transition-name: vt-req; }
+
+html.from-cs .cover :is(.cover__fade, .cover__rule) { animation: none; opacity: 1; transform: none; }
+html.from-cs .cover .cover__name span:first-child { animation: none; -webkit-mask: none; mask: none; }
 </style>
 <script>
-document.documentElement.classList.add("js");
+(function () {
+  var root = document.documentElement, CS = /\/(mensio|procense|omnisynkai|apple)\/(?:index\.html)?(?:[?#]|$)/;
+  function pid(u) { var m = CS.exec(u || ""); return m && m[1]; }
+  function act(e) { return e && e.activation || (window.navigation && navigation.activation) || null; }
+  function put(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function drop(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+  function turn(e, kind) { root.dataset.turn = kind; e.viewTransition.finished.then(function () { delete root.dataset.turn; }); }
+  var IDS = { mensio: "w-mensio", procense: "w-procense", omnisynkai: "w-omni", apple: "w-apple" }, src = "";
+  root.classList.add("js");
+  var a0 = act(); if (pid(a0 ? a0.from && a0.from.url : document.referrer)) root.classList.add("from-cs");
+  function onCover() { return !!window.__book && window.__book.onCover(); }
+  function panel(p) { var l = p && document.getElementById(IDS[p]); if (!l) return null;
+    var r = l.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight ? l : null; }  /* on screen only */
+  addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a"); src = a ? a.closest(".cover") ? "cover" : "page" : ""; }, true);
+  addEventListener("pageswap", function (e) {
+    var a = act(e), p = pid(a && a.entry && a.entry.url), cover = src === "cover" || (src !== "page" && onCover());
+    put("lb-at", cover ? "cover" : "page"); drop("bk-open");
+    if (!e.viewTransition || !p) return;
+    if (cover) { put("bk-open", window.__book.flat()); root.dataset.turn = "open"; return; }
+    var l = panel(p); if (!l) return;
+    l.classList.add("is-vt");
+    var shot = l.querySelector(".cx-img"); if (shot) shot.setAttribute("data-active", "false");
+    var c = l.querySelector("[data-mhc]"); if (c && c.mhRender) c.mhRender(12000);
+  });
+  addEventListener("pagereveal", function (e) {
+    var a = act(e), p = pid(a && a.from && a.from.url); src = ""; delete root.dataset.turn;
+    if (!e.viewTransition || !p) return;
+    var u = a.entry && a.entry.url || "", back = a.navigationType === "traverse";
+    if ((back || !/#./.test(u)) && onCover()) { turn(e, "close"); return; }  /* a link to About passes the cover by */
+    var l = (back || /#(w-[a-z]+|work)$/.test(u)) && panel(p); if (!l) return;
+    l.classList.add("is-vt"); e.viewTransition.finished.then(function () { l.classList.remove("is-vt"); });
+  });
+  function letGo() { var f = document.activeElement; if (f && f.matches && f.matches(".look, .contents a")) f.blur(); }
+  addEventListener("pagehide", letGo);
+  addEventListener("pageshow", function (e) { letGo(); if (!e.persisted) return; window.__book.lift();
+    [].forEach.call(document.querySelectorAll(".look.is-vt"), function (l) { l.classList.remove("is-vt"); }); });
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  addEventListener("pagehide", function () { put("lb3-y", String(scrollY));
+    put("lb3-r", document.getElementById("book").classList.contains("is-retired") ? "1" : ""); });
+  var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  window.__lbBack = !!((nav && nav.type === "back_forward") || (a0 && a0.navigationType === "traverse"));
+})();
+</script>
+<link rel="expect" href="#book-ready" blocking="render">
+<script type="speculationrules">{"prefetch":[{"source":"list","urls":["mensio/index.html","apple/index.html","omnisynkai/index.html","procense/index.html"],"eagerness":"moderate"}]}</script>
+
+<script>
 addEventListener("DOMContentLoaded", function () {
   var xp = document.querySelector(".xp"); if (!xp) return;
   if (!("IntersectionObserver" in window)) { xp.classList.add("is-in"); return; }
   var io = new IntersectionObserver(function (es) { if (es[0].intersectionRatio >= .35) { xp.classList.add("is-in"); io.disconnect(); } }, { threshold: [0, .35] });
   io.observe(xp);
 });
-(function () {
-  var IDS = { mensio: "w-mensio", procense: "w-procense", omnisynkai: "w-omni", apple: "w-apple" };
-  function look(e) { var a = e.activation || (window.navigation && navigation.activation); if (!a) return null;
-    var m = /\/(mensio|procense|omnisynkai|apple)\/(index\.html)?(?=[#? ]|$)/.exec([a.from && a.from.url, a.entry && a.entry.url].join(" "));
-    var l = m && document.getElementById(IDS[m[1]]); if (!l) return null;
-    var r = l.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight ? l : null; }  /* on screen only */
-  function standIn(u) {
-    var m = /\/(mensio|procense|omnisynkai|apple)\/(index\.html)?(?=[#? ]|$)/.exec(u || "");
-    var l = m && document.getElementById(IDS[m[1]]); if (!l) return null;
-    var r = l.getBoundingClientRect();
-    var ref = [].filter.call(document.querySelectorAll(".look"), function (o) { var q = o.getBoundingClientRect();
-      return o !== l && Math.abs(q.left - r.left) < 2 && q.bottom > 0 && q.top < innerHeight; })[0];
-    if (!ref) return null;
-    l.style.translate = "0 " + (ref.getBoundingClientRect().top - r.top) + "px"; return l; }
-  addEventListener("pageswap", function (e) {
-    var l = e.viewTransition && (look(e) || standIn(e.activation && e.activation.entry && e.activation.entry.url)); if (!l) return;
-    l.classList.add("is-vt");
-    var shot = l.querySelector(".cx-img"); if (shot) shot.setAttribute("data-active", "false");
-    var c = l.querySelector("[data-mhc]"); if (c && c.mhRender) c.mhRender(12000);
-  });
-  function toPanel(e) { var a = e.activation || (window.navigation && navigation.activation);
-    return !!a && (a.navigationType === "traverse" || /#(w-[a-z]+|work)$/.test(a.entry && a.entry.url || "")); }
-  addEventListener("pagereveal", function (e) { var a = e.activation || (window.navigation && navigation.activation);
-    var l = e.viewTransition && toPanel(e) && (look(e) || standIn(a && a.from && a.from.url)); if (!l) return;
-    l.classList.add("is-vt"); e.viewTransition.finished.then(function () { l.classList.remove("is-vt"); l.style.translate = ""; }); });
-  function letGo() { var f = document.activeElement; if (f && f.classList && f.classList.contains("look")) f.blur(); }
-  addEventListener("pagehide", letGo);
-  addEventListener("pageshow", function (e) { letGo(); if (e.persisted) [].forEach.call(document.querySelectorAll(".look.is-vt"), function (l) { l.classList.remove("is-vt"); l.style.translate = ""; }); });
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  addEventListener("pagehide", function () { try { sessionStorage.setItem("lb3-y", String(scrollY));
-    sessionStorage.setItem("lb3-r", document.getElementById("book").classList.contains("is-retired") ? "1" : ""); } catch (e) {} });
-  var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
-  window.__lbBack = !!((nav && nav.type === "back_forward") || (window.navigation && navigation.activation && navigation.activation.navigationType === "traverse"));
-})();
 </script>
 <style>
 
@@ -487,7 +517,7 @@ img { display: block; max-width: 100%; }
           
           <a class="look" id="w-mensio" data-anim="mensio" href="mensio/index.html">
             <span class="look__bg" style="background:var(--mensio)"></span>
-            <div class="dev" aria-hidden="true"><div class="cx-img" data-active="false"><span class="cx-shot__img cx-shot__img--device"><div class="mh mh--card" data-mhc aria-hidden="true"><div class="md"><div class="md-lid"><span class="md-cam-dot"></span><div class="md-screen"><div class="md-cam" data-cam><div class="md-pg"><img class="md-bg" src="mensio/assets/screens/hero-empty-state.webp" alt="" width="1440" height="1024" decoding="async"><span class="md-edit" style="left:39.15%;top:69.9%;width:6.1%;height:3.45%" data-edit></span></div><span class="md-dim" data-dim></span><div class="mh-modal" data-modal><img class="mh-g" data-f="metrics-empty" src="mensio/assets/screens/hero-metrics-empty.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="metrics" src="mensio/assets/screens/hero-metrics.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="date-range" src="mensio/assets/screens/hero-date-range.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="data-grouping" src="mensio/assets/screens/hero-data-grouping.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="filters" src="mensio/assets/screens/hero-filters.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="review" src="mensio/assets/screens/hero-review.webp" alt="" width="1200" height="1138" decoding="async"><span class="mh-mask" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-mask="m"></span><span class="mh-mask" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-mask="d"></span><span class="mh-mask" style="left:68.06%;top:10.78%;width:9.93%;height:3.08%" data-mask="g"></span><span class="mh-mask" style="left:78.38%;top:10.78%;width:15.77%;height:3.08%" data-mask="f"></span><span class="mh-glow mh-glow--m" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-glow="m"></span><span class="mh-glow mh-glow--d" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-glow="d"></span><span class="mh-glow mh-glow--g" style="left:68.06%;top:10.78%;width:9.93%;height:3.08%" data-glow="g"></span><span class="mh-glow mh-glow--f" style="left:78.38%;top:10.78%;width:15.77%;height:3.08%" data-glow="f"></span><span class="mh-press" style="left:87.93%;top:94.92%;width:10.47%;height:3.29%" data-press></span></div><div class="md-page" data-page><img class="md-bg" src="mensio/assets/screens/hero-empty-state.webp" alt="" width="1440" height="1024" decoding="sync" fetchpriority="high"><span class="md-page__slot"></span><img class="md-page__card" src="mensio/assets/screens/hero-chart.webp" alt="" width="1400" height="583" decoding="sync" fetchpriority="high"></div></div></div></div><span class="md-base"></span><div class="mh-q"><p class="mh-q__who">Brand partner</p><p class="mh-q__t"><span class="mh-w"><i class="mh-c">I</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">n</i><i class="mh-c">e</i><i class="mh-c">e</i><i class="mh-c">d</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--f" data-ph="f"><i class="mh-c">B</i><i class="mh-c">r</i><i class="mh-c">a</i><i class="mh-c">n</i><i class="mh-c">d</i><i class="mh-c"> </i><i class="mh-c">A</i><i class="mh-c">’</i><i class="mh-c">s</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--m" data-ph="m"><i class="mh-c">m</i><i class="mh-c">e</i><i class="mh-c">d</i><i class="mh-c">i</i><i class="mh-c">a</i><i class="mh-c"> </i><i class="mh-c">v</i><i class="mh-c">a</i><i class="mh-c">l</i><i class="mh-c">u</i><i class="mh-c">e</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">f</i><i class="mh-c">o</i><i class="mh-c">r</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--d" data-ph="d"><i class="mh-c">t</i><i class="mh-c">h</i><i class="mh-c">e</i><i class="mh-c"> </i><i class="mh-c">l</i><i class="mh-c">a</i><i class="mh-c">s</i><i class="mh-c">t</i><i class="mh-c"> </i><i class="mh-c">3</i><i class="mh-c">0</i><i class="mh-c"> </i><i class="mh-c">d</i><i class="mh-c">a</i><i class="mh-c">y</i><i class="mh-c">s</i><i class="mh-c">.</i></span></p></div></div></div></span></div></div>
+            <div class="dev" aria-hidden="true"><div class="cx-img" data-active="false"><span class="cx-shot__img cx-shot__img--device"><div class="mh mh--card" data-mhc aria-hidden="true"><div class="md"><div class="md-lid"><span class="md-cam-dot"></span><div class="md-screen"><div class="md-cam" data-cam><div class="md-pg"><img class="md-bg" src="mensio/assets/screens/hero-empty-state.webp" alt="" width="1440" height="1024" decoding="async"><span class="md-edit" style="left:39.15%;top:69.9%;width:6.1%;height:3.45%" data-edit></span></div><span class="md-dim" data-dim></span><div class="mh-modal" data-modal><img class="mh-g" data-f="metrics-empty" src="mensio/assets/screens/hero-metrics-empty.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="metrics" src="mensio/assets/screens/hero-metrics.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="date-range" src="mensio/assets/screens/hero-date-range.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="data-grouping" src="mensio/assets/screens/hero-data-grouping.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="filters" src="mensio/assets/screens/hero-filters.webp" alt="" width="1200" height="1138" decoding="async"><img class="mh-g" data-f="review" src="mensio/assets/screens/hero-review.webp" alt="" width="1200" height="1138" decoding="async"><span class="mh-mask" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-mask="m"></span><span class="mh-mask" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-mask="d"></span><span class="mh-mask" style="left:68.06%;top:10.78%;width:9.93%;height:3.08%" data-mask="g"></span><span class="mh-mask" style="left:78.38%;top:10.78%;width:15.77%;height:3.08%" data-mask="f"></span><span class="mh-glow mh-glow--m" style="left:23.27%;top:10.78%;width:23.37%;height:3.08%" data-glow="m"></span><span class="mh-glow mh-glow--d" style="left:47.03%;top:10.78%;width:20.64%;height:3.08%" data-glow="d"></span><span class="mh-glow mh-glow--g" style="left:68.06%;top:10.78%;width:9.93%;height:3.08%" data-glow="g"></span><span class="mh-glow mh-glow--f" style="left:78.38%;top:10.78%;width:15.77%;height:3.08%" data-glow="f"></span><span class="mh-press" style="left:87.93%;top:94.92%;width:10.47%;height:3.29%" data-press></span></div><div class="md-page" data-page><img class="md-bg" src="mensio/assets/screens/hero-empty-state.webp" alt="" width="1440" height="1024" decoding="sync"><span class="md-page__slot"></span><img class="md-page__card" src="mensio/assets/screens/hero-chart.webp" alt="" width="1400" height="583" decoding="sync"></div></div></div></div><span class="md-base"></span><div class="mh-q"><p class="mh-q__who">Brand partner</p><p class="mh-q__t"><span class="mh-w"><i class="mh-c">I</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">n</i><i class="mh-c">e</i><i class="mh-c">e</i><i class="mh-c">d</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--f" data-ph="f"><i class="mh-c">B</i><i class="mh-c">r</i><i class="mh-c">a</i><i class="mh-c">n</i><i class="mh-c">d</i><i class="mh-c"> </i><i class="mh-c">A</i><i class="mh-c">’</i><i class="mh-c">s</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--m" data-ph="m"><i class="mh-c">m</i><i class="mh-c">e</i><i class="mh-c">d</i><i class="mh-c">i</i><i class="mh-c">a</i><i class="mh-c"> </i><i class="mh-c">v</i><i class="mh-c">a</i><i class="mh-c">l</i><i class="mh-c">u</i><i class="mh-c">e</i></span><i class="mh-c"> </i><span class="mh-w"><i class="mh-c">f</i><i class="mh-c">o</i><i class="mh-c">r</i></span><i class="mh-c"> </i><span class="mh-w mh-ph mh-ph--d" data-ph="d"><i class="mh-c">t</i><i class="mh-c">h</i><i class="mh-c">e</i><i class="mh-c"> </i><i class="mh-c">l</i><i class="mh-c">a</i><i class="mh-c">s</i><i class="mh-c">t</i><i class="mh-c"> </i><i class="mh-c">3</i><i class="mh-c">0</i><i class="mh-c"> </i><i class="mh-c">d</i><i class="mh-c">a</i><i class="mh-c">y</i><i class="mh-c">s</i><i class="mh-c">.</i></span></p></div></div></div></span></div></div>
             <div class="look__txt">
               <div>
                 <p class="look__eyebrow caps">Deploy · Web</p>
@@ -862,6 +892,7 @@ img { display: block; max-width: 100%; }
 .mh-q { position: absolute; z-index: 3; left: calc(-10 * var(--u)); top: calc(22 * var(--u)); width: calc(20 * var(--u)); padding: calc(1.1 * var(--u)) calc(1.3 * var(--u)) calc(1.3 * var(--u));
   border-radius: calc(.9 * var(--u)); background: var(--white); box-shadow: 0 calc(.2 * var(--u)) calc(.6 * var(--u)) rgb(0 0 0 / 12%), 0 calc(1.4 * var(--u)) calc(3.4 * var(--u)) rgb(4 30 110 / 32%); }
 .mh-q__who { margin: 0 0 calc(.45 * var(--u)); font-size: calc(.78 * var(--u)); line-height: 1.3; color: #5B6472; }
+@container (max-width: 1199px) { .mh:not(.mh--card) .mh-q__who { display: none; } }  
 .mh-q__t { margin: 0; font-size: calc(1.32 * var(--u)); line-height: 1.35; font-weight: var(--weight-medium); letter-spacing: -.01em; color: #0F1726; }
 .mh-c { font-style: normal; position: relative; }
 
@@ -1003,6 +1034,18 @@ img { display: block; max-width: 100%; }
     })(t0);
   }, 2600);
 
+  window.__book = {
+    onCover: function () { return bookMode() ? !retired && scrollY < runway() * .45 : scrollY < cover.offsetHeight * .5; },
+    flat: function () {
+      if (!bookMode()) return 0;
+      var deg = easeIO(Math.min(1, scrollY / runway())) * -90 + (parseFloat((getComputedStyle(cover).rotate || "").split(" ").pop()) || 0);
+      stopAuto(); cover.style.transition = "none"; cover.style.rotate = "none";
+      noSmooth(function () { scrollTo({ top: 0, behavior: "instant" }); }); onScroll();
+      return deg.toFixed(2);
+    },
+    lift: function () { cover.style.rotate = ""; cover.style.transition = ""; }
+  };
+
   document.addEventListener("click", function (ev) {
     var a = ev.target.closest('a[href^="#w-"], a[href="#work"]'); if (!a) return;
     if (!bookMode()) {  // no book (phones, reduced motion): Work goes past the cover to the first project
@@ -1038,6 +1081,7 @@ img { display: block; max-width: 100%; }
     land();
     addEventListener("load", function () { if (Math.abs(scrollY - landY()) > 4) land(); onScroll(); });  // after the browser's own jump to the anchor
   }
+  else if (document.documentElement.classList.contains("from-cs")) { touched = true; sig.classList.add("is-written"); }  // back on the cover: it stays closed until they open it
   addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); onScroll();
 
   var LEN = { mensio: 13000, apple: 9000, omni: 16500, procense: 5000 }; // ms, about one run of each card
@@ -1262,4 +1306,5 @@ img { display: block; max-width: 100%; }
   })();
 
 /*/anim-js*/</script>
+<i id="book-ready" hidden></i>
 </html>
