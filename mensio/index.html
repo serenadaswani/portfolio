@@ -63,6 +63,7 @@ html.vt-on .mh-wrap .mh-q { view-transition-name: vt-req; }
   var a0 = act(); window.__fromLb = !!(a0 && a0.from && home(a0.from.url)) && get("bk-open") === null;
   addEventListener("pagereveal", function (e) {
     var a = act(e), from = !!a && home(a.from && a.from.url), deg = get("bk-open"); drop("bk-open"); delete root.dataset.turn;
+    window.__shown = true; window.__turn = e.viewTransition && e.viewTransition.finished;  /* Apple's unlock waits for the turn (casestudy_apple_public.py) */
     if (e.viewTransition && (from || window.__fromCs)) {  /* __fromCs: from another study's Next spread, which grows into this hero */
       if (from && deg !== null) { root.style.setProperty("--bk-from", (+deg || 0) + "deg"); turn(e, "open"); }
       else { root.classList.add("vt-on"); e.viewTransition.finished.then(function () { root.classList.remove("vt-on"); }); }

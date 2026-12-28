@@ -57,6 +57,7 @@ html.vt-on .aq-wrap .aq-lap { view-transition-name: vt-device; }
   var a0 = act(); window.__fromLb = !!(a0 && a0.from && home(a0.from.url)) && get("bk-open") === null;
   addEventListener("pagereveal", function (e) {
     var a = act(e), from = !!a && home(a.from && a.from.url), deg = get("bk-open"); drop("bk-open"); delete root.dataset.turn;
+    window.__shown = true; window.__turn = e.viewTransition && e.viewTransition.finished;  /* Apple's unlock waits for the turn (casestudy_apple_public.py) */
     if (e.viewTransition && (from || window.__fromCs)) {  /* __fromCs: from another study's Next spread, which grows into this hero */
       if (from && deg !== null) { root.style.setProperty("--bk-from", (+deg || 0) + "deg"); turn(e, "open"); }
       else { root.classList.add("vt-on"); e.viewTransition.finished.then(function () { root.classList.remove("vt-on"); }); }
@@ -1139,13 +1140,13 @@ html[data-theme="dark"]:not(#lb-x):not(#lb-y) body .cs-view.cs-view .om-stage .p
 
 html.at-next .cs-top { visibility: hidden !important; }
 </style>
-<link rel="canonical" href="https://serenadaswani.github.io/portfolio/apple/">
+<link rel="canonical" href="https://serenadaswani.com/apple/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Serena Daswani">
 <meta property="og:title" content="Redesigning QA report creation for internal teams">
 <meta property="og:description" content="Simplified report creation, organization, and review across internal QA teams.">
-<meta property="og:url" content="https://serenadaswani.github.io/portfolio/apple/">
-<meta property="og:image" content="https://serenadaswani.github.io/portfolio/assets/og/apple.jpg">
+<meta property="og:url" content="https://serenadaswani.com/apple/">
+<meta property="og:image" content="https://serenadaswani.com/assets/og/apple.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -2405,7 +2406,7 @@ body { margin: 0; font-family: var(--font-sans); background: var(--color-bg-canv
 .aq-key__msg { flex-basis: 100%; margin: 0; font-size: var(--type-label); line-height: var(--line-label); color: var(--color-text-secondary); }
 .aq-key__msg:empty { display: none; }
 .aq-key__msg.is-error { color: var(--color-state-error-text, var(--color-state-error)); }
-html.nda-wait .cs { visibility: hidden; }
+html.nda-wait .cs { visibility: hidden; } html.nda-wait .cs :is(.cs-hero-well, .cs-head) { visibility: visible; }  
 .aq-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .pm-card--showcase.lp-tint, .pm-card--showcase.lp-tint:hover, .pm-card--showcase.lp-tint:focus-within { background: var(--lp-bg); box-shadow: none; isolation: isolate; }
@@ -2733,7 +2734,7 @@ html.nda-wait .cs { visibility: hidden; }
       if (k === undefined) return; e.preventDefault(); select(tabs[(k + tabs.length) % tabs.length], true);
     });
   });
-  function openFromHash() { var h = location.hash && document.querySelector(location.hash); if (h && h.closest('#view-detailed')) { select(document.getElementById('tab-detailed')); h.scrollIntoView(); return true; } return false; }
+  function openFromHash() { var h = document.getElementById(location.hash.slice(1)); if (h && h.closest('#view-detailed')) { select(document.getElementById('tab-detailed')); h.scrollIntoView(); return true; } return false; }
   window.addEventListener('hashchange', openFromHash);
   if (!openFromHash() && !true) { try { var saved = sessionStorage.getItem('cs-view:' + location.pathname); if (saved && document.getElementById(saved)) select(document.getElementById(saved)); } catch (e) {} }
   document.querySelectorAll('#view-tldr a[href^="#"]').forEach(function (a) { a.addEventListener('click', function () { history.replaceState({ csView: 'tab-tldr', y: window.scrollY }, ''); }); });
@@ -2805,7 +2806,11 @@ html.nda-wait .cs { visibility: hidden; }
         })).then(function () { return html; });
       }).then(function (html) {
         try { localStorage.setItem(STORE, hex(kb)); } catch (e) {}
-        document.open(); document.write(html); document.close();
+        var late = !!window.__shown, go = function () {
+          if (late) html = html.replace('</head>', '<style>@media (prefers-reduced-motion: no-preference) { .cs { animation: nda-in .45s ease-out; } @keyframes nda-in { from { opacity: 0; } } }</style></head>');
+          document.open(); document.write(html); document.close();
+        };
+        window.__turn ? window.__turn.then(go, go) : go();
       });
     }
     var saved = null; try { saved = localStorage.getItem(STORE); } catch (e) {}
