@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex,noimageindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make a Ticket</title>
+<link rel="expect" href="#built" blocking="render">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Courier+Prime:wght@400;700&family=Oswald:wght@400;500&display=swap">
+<link rel="stylesheet" href="tickets.css">
+<link rel="stylesheet" href="app.css">
+<style>:root{--bg:#2b2523;--tint:#b9a79d;--soft:rgba(255,244,236,.84)}
+.glass{background:rgba(255,240,230,.1)}
+body{padding-bottom:72px}
+#desk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px 64px;align-items:start;margin-top:12px}
+#side{position:sticky;top:32px}#press{z-index:2}
+#slot{height:6px;border-radius:3px;background:#120e0d;box-shadow:0 1px 0 rgba(255,255,255,.12)}
+#feed{overflow-x:visible;overflow-y:clip;padding:0 12px 32px}
+#out{padding-top:20px}
+#out.go{animation:feed 1.5s steps(16) both}@keyframes feed{from{transform:translateY(-110%)}}
+form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 12px}
+.f{grid-column:span 6;display:grid;gap:6px;font-size:14px;color:var(--soft);align-content:start}.f.h{grid-column:span 3}.f.t{grid-column:span 2}
+.f input{width:100%;height:44px;font-size:16px;color:#fff;padding:0 14px;border:0;border-radius:10px;background:rgba(255,255,255,.14);-webkit-appearance:none;appearance:none}
+.f input::placeholder{color:rgba(255,244,236,.6)}
+fieldset{grid-column:span 6;border:0;margin:0;padding:0}legend{font-size:14px;color:var(--soft);padding:0;margin-bottom:6px}
+.hint{grid-column:span 6;font-size:14px;color:var(--soft);margin-top:-10px}
+#styles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#styles label{position:relative;display:block;padding:12px 12px 10px;border-radius:12px;font-size:14px;cursor:pointer;background:rgba(255,255,255,.07)}
+#styles label:hover{background:rgba(255,255,255,.12)}#styles label:has(:checked){background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px #fff}
+#styles b{display:block;font-weight:500;margin-top:8px}
+#inks{display:grid;grid-template-columns:repeat(7,44px);justify-content:space-between;max-width:372px}
+#inks label{position:relative;width:44px;height:44px;border-radius:50%;cursor:pointer;background:linear-gradient(90deg,var(--p) 50%,var(--d) 50%);border:5px solid var(--bg);box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+#inks label:has(:checked){box-shadow:0 0 0 2px #fff}
+:is(#styles,#inks) input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+:is(#styles,#inks) label:has(:focus-visible){outline:3px solid #fff;outline-offset:4px}
+#do{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px 12px}
+#do button{min-height:44px;padding:0 20px;border-radius:22px;font-weight:600;background:rgba(255,255,255,.14)}#do button:hover{background:rgba(255,255,255,.24)}
+#ripbar{justify-content:start;margin-left:12px}#ripbar[hidden]{display:none}
+#do .main,#do .main:hover{background:#fff;color:#2b2523}#do [hidden]{display:none}
+#say{font-size:14px;color:var(--soft);min-height:20px;margin-left:12px}
+@media(max-width:899px){
+ #desk{grid-template-columns:minmax(0,1fr);gap:20px}
+ #side{display:contents}form{order:1}#ripbar{order:2;margin:-12px 0}#do,#say{order:3;margin:0}#say{margin-top:-8px}
+ #press{position:sticky;top:0;padding-top:12px;margin-inline:-20px;padding-inline:20px;background:linear-gradient(var(--bg) 88%,transparent)}
+ #feed{padding:0 4px 20px}#out{padding-top:12px}
+ form :is(input,label){scroll-margin-top:240px}}
+</style>
+</head>
+<body>
+<div class="wrap"><header class="head">
+  <nav id="nav" class="glass" aria-label="Main"><a href="index.html">Home</a><a href="tickets.html">Tickets</a><a href="make.html" aria-current=page>Make a Ticket</a></nav>
+  <h1>Make a Ticket</h1><p class="soft">For a show you went to</p>
+</header>
+<main id="desk">
+  <div id="side">
+    <div id="press"><div id="slot"></div><div id="feed"><div id="out" role="img"></div></div></div>
+    <div id="do"><button class="main" id="print" form="form">Print ticket</button><button type="button" class="main" id="save" hidden>Save image</button><button type="button" id="again" hidden>Make another</button></div>
+    <div id="ripbar" hidden></div>
+    <p id="say" role="status">What you type stays in your browser.</p>
+  </div>
+  <form id="form" autocomplete="off">
+    <label class="f">Artist<input name="artist" required maxlength="40"></label>
+    <label class="f">Tour (optional)<input name="tour" maxlength="48"></label>
+    <label class="f h">Venue<input name="venue" required maxlength="40"></label>
+    <label class="f h">City<input name="city" required maxlength="28"></label>
+    <label class="f">Date<input name="date" type="date" required min="1950-01-01" max="2099-12-31"></label>
+    <label class="f t">Section<input name="sec" maxlength="5"></label>
+    <label class="f t">Row<input name="row" maxlength="3"></label>
+    <label class="f t">Seat<input name="num" maxlength="3"></label>
+    <p class="hint">Leave these blank for general admission.</p>
+    <fieldset><legend>Style</legend><div id="styles"></div></fieldset>
+    <fieldset><legend>Color</legend><div id="inks"></div></fieldset>
+  </form>
+</main></div>
+<footer id="foot"><p class="wrap">A personal, non-commercial project. Not affiliated with the artists, venues or Apple. All images belong to their owners.</p></footer>
+<script src="shows.js"></script>
+<script src="notes.js"></script>
+<script src="tickets.js"></script>
+<script src="tear.js"></script>
+<script>{
+const $=i=>document.getElementById(i),form=$('form'),out=$('out');
+const STYLE={A:'Box office',B1:'Cream stock',B2:'Playbill',B3:'Coliseum'};
+const tk=(s,k)=>`<span class="tk" style="--k:${k}"><span>${front(s)}</span></span>`;
+$('styles').innerHTML=Object.entries(STYLE).map(([k,v],i)=>`<label><input type="radio" name="st" value="${k}"${i===1?' checked':''}><span aria-hidden="true"></span><b>${v}</b></label>`).join('');
+$('inks').innerHTML=MIX.map(([p,d],i)=>`<label style="--p:${PAPER[p]};--d:${DYE[d]}"><input type="radio" name="mix" value="${i}" aria-label="${p} and ${d}"${i?'':' checked'}></label>`).join('');
+const read=()=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]));
+let s;const rip=ripper();rip.lock=true;rip.bar($('ripbar'));rip.done=()=>{$('say').textContent='Torn. The saved image will show it this way.'};
+function draw(){const v=read();s=guest(v);const k=Math.min(1.35,(out.clientWidth)/460);
+ out.innerHTML=tk(s,k);out.setAttribute('aria-label',`Your ticket: ${s.artist}, ${s.tour}, ${s.venue}, ${s.city}, ${s.long}`);
+ [...$('styles').children].forEach(l=>{const x=l.children[1];x.innerHTML=tk(guest({...v,st:l.firstElementChild.value}),(l.clientWidth-24)/460)});
+ rip.mount(out.querySelector('.tk>span'),s);shrink(out);shrink($('styles'))}
+form.oninput=()=>{draw();$('say').textContent=''};
+form.onsubmit=e=>{e.preventDefault();document.activeElement?.blur?.();
+ rip.reset();rip.lock=false;draw();out.classList.remove('go');out.offsetWidth;out.classList.add('go');
+ $('print').hidden=true;$('save').hidden=$('again').hidden=$('ripbar').hidden=false;$('say').textContent='Printed. Pull the stub to tear it off, or keep it whole.';
+ $('press').scrollIntoView({block:'nearest'});$('save').focus({preventScroll:true})};
+$('again').onclick=()=>{form.reset();rip.reset();rip.lock=true;draw();$('ripbar').hidden=true;$('print').hidden=false;$('save').hidden=$('again').hidden=true;$('say').textContent='';form.artist.focus()};
+const has=(ranges,text)=>!ranges||[...text].some(c=>{const n=c.codePointAt(0);return ranges.split(',').some(r=>{const[a,b]=r.trim().replace(/^U\+/i,'').split('-');return n>=parseInt(a.replace(/\?/g,'0'),16)&&n<=parseInt(b||a.replace(/\?/g,'F'),16)})});
+const pack=new Map(),data=u=>{if(!pack.has(u)){const p=fetch(u).then(r=>{if(!r.ok)throw r.status;return r.blob()}).then(b=>new Promise(k=>{const f=new FileReader;f.onload=()=>k(f.result);f.readAsDataURL(b)}));p.catch(()=>pack.delete(u));pack.set(u,p)}return pack.get(u)};
+const plain=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.text()});
+async function fonts(text){const css=await plain(document.querySelector('link[href*="fonts.googleapis"]').href),faces=(css.match(/@font-face\s*{[^}]*}/g)||[]).filter(f=>has(f.match(/unicode-range:\s*([^;}]+)/)?.[1],text));
+ return(await Promise.all(faces.map(async f=>{const u=f.match(/url\(([^)]+)\)/)[1];return f.replace(u,await data(u))}))).join('')}
+async function picture(){const face=document.createElement('span'),W=1600,H=900,k=3,pad=40;face.append(out.querySelector('.p').cloneNode(true));
+ const css='*{box-sizing:border-box;min-width:0}'+await plain('tickets.css')+await fonts(face.textContent+'ABC');
+ const body=new XMLSerializer().serializeToString(face),w=460+pad*2,h=176+pad*2;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w*k}" height="${h*k}"><foreignObject x="0" y="0" width="${w*k}" height="${h*k}"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</style><div style="zoom:${k};position:absolute;left:${pad}px;top:${pad}px;width:460px;height:176px">${body}</div></div></foreignObject></svg>`;
+ const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();
+ const c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=H;
+ const flat=document.createElement('canvas'),z=flat.getContext('2d');flat.width=w*k;flat.height=h*k;
+ for(let i=0;i<2;i++){z.clearRect(0,0,w*k,h*k);z.drawImage(im,0,0,w*k,h*k);if(!i)await new Promise(r=>setTimeout(r,250))}
+ x.fillStyle='#2b2523';x.fillRect(0,0,W,H);x.translate(W/2,H/2);x.rotate(-.04);x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=44;x.shadowOffsetY=20;
+ if(!rip.torn)x.drawImage(flat,-w*k/2,-h*k/2);
+ else{const g=rip.seam(s),cx=g.side>0?(g.x+460)/2:g.x/2,path=(z,a)=>{z.beginPath();a.forEach(([X,Y])=>z.lineTo((X+pad)*k,(Y+pad)*k));z.closePath()};
+  for(const q of[-1,1]){const c2=document.createElement('canvas'),z=c2.getContext('2d');c2.width=w*k;c2.height=h*k;z.save();path(z,rip.half(g,q));z.clip();z.drawImage(flat,0,0);z.restore();z.fillStyle='#fbf7ec';path(z,rip.fibre(g,q,0,176));z.fill();
+   x.save();if(q>0){const X=(cx-230)*k;x.translate(X+g.side*rip.REST.x*k,rip.REST.y*k);x.rotate(g.side*rip.REST.a*Math.PI/180);x.translate(-X,0)}else x.translate(-g.side*4*k,0);x.drawImage(c2,-w*k/2,-h*k/2);x.restore()}}
+ return new Promise((y,no)=>c.toBlob(b=>b?y(b):no(),'image/png'))}
+window.picture=picture;
+$('save').onclick=async()=>{if(!form.reportValidity())return;const b=$('save');b.disabled=true;$('say').textContent='Saving your ticket';
+ try{const p=await picture(),name=(s.artist.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'concert')+'-ticket.png',f=new File([p],name,{type:'image/png'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});$('say').textContent=''}catch{$('say').textContent=''}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(p);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('say').textContent='Saved to your downloads.'}
+ }catch{$('say').textContent='The image could not be saved. Check your connection and try again.'}
+ b.disabled=false};
+draw();document.fonts?.ready.then(draw);document.fonts?.addEventListener?.('loadingdone',()=>{shrink(out);shrink($('styles'))});
+let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;draw()}});
+}
+</script>
+<i id="built" hidden></i>
+</body>
+</html>
