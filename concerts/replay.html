@@ -25,6 +25,7 @@ body{padding:0;overflow:hidden;--pad:max(20px,min(6vw,96px));background:#0b0b0d}
 #top{position:fixed;z-index:20;inset:0 0 auto;padding:18px var(--pad) 0;display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;pointer-events:none}
 #top>*{pointer-events:auto}
 #top::before{content:"";position:absolute;z-index:-1;inset:0 0 -8px;background:linear-gradient(rgba(0,0,0,.4),transparent);pointer-events:none}.first:not(.s3) #top::before{bottom:-70px;background:linear-gradient(rgba(0,0,0,.8),rgba(0,0,0,.5) 55%,transparent)}
+.first.s3 #top::before{bottom:-30px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
 #dots{grid-column:1/-1;display:flex;gap:6px}
 #dots button{flex:1;height:20px;position:relative}
 #dots button::before{content:"";position:absolute;inset:8px 0;background:rgba(255,255,255,.34);transition:background-color .3s}
@@ -99,7 +100,7 @@ body{padding:0;overflow:hidden;--pad:max(20px,min(6vw,96px));background:#0b0b0d}
  #c3 .body{justify-content:flex-start}
  #grid{margin-top:22px;gap:10px}.line{grid-template-columns:minmax(0,1fr);gap:4px;font-size:16px}.cells{gap:2px}.cells span{height:22px}.heads b{display:none}.heads{position:static}
  #key{margin-top:16px;font-size:14px}
- #pair{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--n),minmax(0,1fr))}
+ #pair{min-height:740px;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--n),minmax(0,1fr))}
  #c4 header{top:122px;left:20px;right:20px}
  .half{padding:0 20px 20px}.half:last-child{padding-bottom:96px}.half::before{background-size:cover;background-position:var(--cm)}
  .half::after{background:linear-gradient(rgba(0,0,0,.4),transparent 40%,var(--pbg))}

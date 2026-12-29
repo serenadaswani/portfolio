@@ -100,6 +100,7 @@ select{appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.14) 
 @media(max-width:860px){#recap .wrap{grid-template-columns:minmax(0,1fr)}.slip{width:100%;max-width:420px;margin:auto}}
 @media(max-width:600px){#duel{grid-template-columns:1fr;gap:24px}}
 @media(max-width:480px){.pill{padding:0 14px}.seg .pill{padding:0 11px;font-size:14px}#top div{grid-template-columns:120px minmax(0,1fr) 20px}.nav{margin-bottom:28px;gap:6px}.nav .pill{padding:0 12px;font-size:14px}}
+@media(max-width:350px){.seg .pill{padding:0 7px}.acts{gap:4px}.acts .pill{padding:0 10px}}
 </style>
 </head>
 <body>
@@ -202,7 +203,7 @@ function lay(){
   for(const[k,a]of L){const cols=mode==='year'?Math.min(my,a.length):1,fan=mode==='year'?0:1,
     gw=(cols-1)*cw+w,gh=48+(fan?(a.length-1)*h*.36+h:(Math.ceil(a.length/cols)-1)*ch+h)+g;
    if(X&&X+gw>W+1){X=0;Y+=RH;RH=0}
-   const e=document.createElement('h2');e.style.cssText=`left:${X+ox}px;top:${Y}px;max-width:${w+26}px;overflow:hidden;text-overflow:ellipsis`;e.textContent=k;if(a.length>1){const q=document.createElement('small');q.textContent=a.length+' shows';e.append(q)}scene.append(e);
+   const e=document.createElement('h2');e.style.cssText=`left:${X+ox}px;top:${Y}px;max-width:${w}px;display:flex;align-items:baseline`;e.innerHTML='<span style="overflow:hidden;text-overflow:ellipsis"></span>';e.firstChild.textContent=k; if(a.length>1){const q=document.createElement('small');q.textContent=a.length+' shows';q.style.flex='none';e.append(q)}scene.append(e);
    a.forEach((s,j)=>{const r=rnd(s.i+50),c=j%cols,ro=j/cols|0;put(s.i,X+w/2+c*cw,Y+48+h/2+(fan?j*h*.36:ro*ch),(r()-.5)*(fan?4:8),sc,20+j)});
    X+=gw+28;RH=Math.max(RH,gh)}
   H=Y+RH}
